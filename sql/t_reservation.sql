@@ -1,0 +1,28 @@
+
+CREATE TABLE t_reservation (
+    id BIGINT NOT NULL AUTO_INCREMENT COMMENT '预约ID',
+    user_id BIGINT NOT NULL COMMENT '预约人ID',
+    user_name VARCHAR(50) DEFAULT NULL COMMENT '预约人姓名',
+    resource_type CHAR(1) NOT NULL COMMENT '资源类型（1场地 2设备 3耗材）',
+    resource_id BIGINT NOT NULL COMMENT '资源ID',
+    resource_name VARCHAR(100) DEFAULT NULL COMMENT '资源名称',
+    dept_id BIGINT DEFAULT NULL COMMENT '所属院系ID',
+    start_time DATETIME DEFAULT NULL COMMENT '开始时间（场地/设备）',
+    end_time DATETIME DEFAULT NULL COMMENT '结束时间（场地/设备）',
+    quantity INT DEFAULT 1 COMMENT '预约数量（耗材）',
+    purpose VARCHAR(500) DEFAULT NULL COMMENT '预约用途',
+    status CHAR(1) DEFAULT '0' COMMENT '预约状态（0待审批 1已通过 2已驳回 3已取消 4已完成 5超时）',
+    reject_reason VARCHAR(500) DEFAULT NULL COMMENT '驳回原因',
+    overtime_reminded TINYINT DEFAULT 0 COMMENT '是否已超时提醒（0否 1是）',
+    safety_confirmed TINYINT DEFAULT 0 COMMENT '是否已确认安全须知（0否 1是）',
+    create_by VARCHAR(64) DEFAULT '' COMMENT '创建者',
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    update_by VARCHAR(64) DEFAULT '' COMMENT '更新者',
+    update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    remark VARCHAR(500) DEFAULT NULL COMMENT '备注',
+    PRIMARY KEY (id),
+    KEY idx_user_id (user_id),
+    KEY idx_resource (resource_type, resource_id),
+    KEY idx_start_time (start_time),
+    KEY idx_status (status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='资源预约申请表';

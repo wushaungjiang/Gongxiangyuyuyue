@@ -1,0 +1,1 @@
+import{y as t}from"./index-C0t_8SEd.js";function e(r){return t({url:"/approvals/pending",method:"get",params:r})}function p(r){return t({url:"/approvals",method:"post",data:r})}function a(r){return t({url:"/approvals/batch",method:"post",data:r})}export{p as a,a as b,e as g};

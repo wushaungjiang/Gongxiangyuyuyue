@@ -1,0 +1,14 @@
+CREATE TABLE t_role (
+    id BIGINT NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+    role_name VARCHAR(50) NOT NULL COMMENT '角色名称',
+    role_key VARCHAR(50) NOT NULL COMMENT '角色权限字符',
+    sort_order INT DEFAULT 0 COMMENT '显示顺序',
+    status CHAR(1) DEFAULT '0' COMMENT '角色状态（0正常 1停用）',
+    create_by VARCHAR(64) DEFAULT '' COMMENT '创建者',
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    update_by VARCHAR(64) DEFAULT '' COMMENT '更新者',
+    update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    remark VARCHAR(500) DEFAULT NULL COMMENT '备注',
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_role_key (role_key)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='角色表';

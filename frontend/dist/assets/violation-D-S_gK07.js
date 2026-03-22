@@ -1,0 +1,1 @@
+import{y as o}from"./index-C0t_8SEd.js";function e(t){return o({url:"/api/violations",method:"get",params:t})}function a(t){return o({url:"/api/violations",method:"post",data:t})}function n(t){return o({url:`/api/violations/${t}/release`,method:"put"})}function r(t){return o({url:"/api/violations/my",method:"get",params:t})}export{e as a,a as c,r as g,n as r};

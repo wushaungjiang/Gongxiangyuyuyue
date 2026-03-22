@@ -1,0 +1,18 @@
+
+CREATE TABLE t_usage_record (
+    id BIGINT NOT NULL AUTO_INCREMENT COMMENT '登记ID',
+    user_id BIGINT NOT NULL COMMENT '使用人ID',
+    user_name VARCHAR(50) DEFAULT NULL COMMENT '使用人姓名',
+    resource_type CHAR(1) NOT NULL COMMENT '资源类型（1场地 2设备）',
+    resource_id BIGINT NOT NULL COMMENT '资源ID',
+    resource_name VARCHAR(100) DEFAULT NULL COMMENT '资源名称',
+    start_time DATETIME DEFAULT NULL COMMENT '使用开始时间',
+    end_time DATETIME DEFAULT NULL COMMENT '使用结束时间',
+    usage_content VARCHAR(1000) DEFAULT NULL COMMENT '使用内容',
+    create_by VARCHAR(64) DEFAULT '' COMMENT '创建者',
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    update_by VARCHAR(64) DEFAULT '' COMMENT '更新者',
+    update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    remark VARCHAR(500) DEFAULT NULL COMMENT '备注',
+    PRIMARY KEY (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='实验室使用登记表';

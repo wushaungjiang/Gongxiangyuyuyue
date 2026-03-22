@@ -1,0 +1,353 @@
+import { createRouter, createWebHistory } from 'vue-router'
+import Layout from '@/layout/index.vue'
+import { useUserStore } from '@/stores/user'
+
+const routes = [
+  {
+    path: '/login',
+    name: 'Login',
+    component: () => import('@/views/login/index.vue'),
+    meta: { title: '登录' }
+  },
+  {
+    path: '/register',
+    name: 'Register',
+    component: () => import('@/views/register/index.vue'),
+    meta: { title: '注册' }
+  },
+  {
+    path: '/',
+    component: Layout,
+    redirect: '/dashboard',
+    children: [
+      {
+        path: 'dashboard',
+        name: 'Dashboard',
+        component: () => import('@/views/dashboard/index.vue'),
+        meta: { title: '首页', icon: 'House' }
+      }
+    ]
+  },
+  // ========== 学生端路由 ==========
+  {
+    path: '/student',
+    component: Layout,
+    meta: { roles: ['student'] },
+    children: [
+      // 场地预约
+      {
+        path: 'lab-room-reservation',
+        name: 'StudentLabRoomReservation',
+        component: () => import('@/views/reservation/index.vue'),
+        meta: { title: '场地预约', icon: 'Location', resourceType: 'lab_room' }
+      },
+      // 设备预约
+      {
+        path: 'equipment-reservation',
+        name: 'StudentEquipmentReservation',
+        component: () => import('@/views/reservation/index.vue'),
+        meta: { title: '设备预约', icon: 'Monitor', resourceType: 'equipment' }
+      },
+      // 耗材预约
+      {
+        path: 'consumable-reservation',
+        name: 'StudentConsumableReservation',
+        component: () => import('@/views/consumable-reservation/index.vue'),
+        meta: { title: '耗材预约', icon: 'Box', resourceType: 'consumable' }
+      },
+      // 我的预约
+      {
+        path: 'my-reservation',
+        name: 'StudentMyReservation',
+        component: () => import('@/views/my-reservations/index.vue'),
+        meta: { title: '我的预约', icon: 'Calendar' }
+      },
+      // 使用记录
+      {
+        path: 'usage-record',
+        name: 'StudentUsageRecord',
+        component: () => import('@/views/usage-records/index.vue'),
+        meta: { title: '使用记录', icon: 'Document' }
+      },
+      // 违规记录
+      {
+        path: 'violation',
+        name: 'StudentViolation',
+        component: () => import('@/views/violation/index.vue'),
+        meta: { title: '违规记录', icon: 'Warning' }
+      },
+      // 安全须知确认
+      {
+        path: 'safety-confirm',
+        name: 'StudentSafetyConfirm',
+        component: () => import('@/views/safety-confirm/index.vue'),
+        meta: { title: '安全须知', icon: 'DocumentChecked' }
+      },
+      // 公告通知
+      {
+        path: 'announcement',
+        name: 'StudentAnnouncement',
+        component: () => import('@/views/announcement/index.vue'),
+        meta: { title: '公告通知', icon: 'Bell' }
+      },
+      // 个人中心
+      {
+        path: 'profile',
+        name: 'StudentProfile',
+        component: () => import('@/views/profile-center/index.vue'),
+        meta: { title: '个人中心', icon: 'User' }
+      }
+    ]
+  },
+  // ========== 教师端路由 ==========
+  {
+    path: '/teacher',
+    component: Layout,
+    meta: { roles: ['teacher'] },
+    children: [
+      // 场地管理
+      {
+        path: 'lab-room-manage',
+        name: 'TeacherLabRoomManage',
+        component: () => import('@/views/lab-room/index.vue'),
+        meta: { title: '场地管理', icon: 'Location' }
+      },
+      // 场地预约（本人）
+      {
+        path: 'lab-room-reservation',
+        name: 'TeacherLabRoomReservation',
+        component: () => import('@/views/reservation/index.vue'),
+        meta: { title: '场地预约', icon: 'Location', resourceType: 'lab_room' }
+      },
+      // 设备管理
+      {
+        path: 'equipment-manage',
+        name: 'TeacherEquipmentManage',
+        component: () => import('@/views/equipment/index.vue'),
+        meta: { title: '设备管理', icon: 'Monitor' }
+      },
+      // 设备预约（本人）
+      {
+        path: 'equipment-reservation',
+        name: 'TeacherEquipmentReservation',
+        component: () => import('@/views/reservation/index.vue'),
+        meta: { title: '设备预约', icon: 'Monitor', resourceType: 'equipment' }
+      },
+      // 设备报修
+      {
+        path: 'equipment-repair',
+        name: 'TeacherEquipmentRepair',
+        component: () => import('@/views/equipment-repair/index.vue'),
+        meta: { title: '设备报修', icon: 'Tools' }
+      },
+      // 耗材管理
+      {
+        path: 'consumable-manage',
+        name: 'TeacherConsumableManage',
+        component: () => import('@/views/consumable/index.vue'),
+        meta: { title: '耗材管理', icon: 'Box' }
+      },
+      // 耗材预约（本人）
+      {
+        path: 'consumable-reservation',
+        name: 'TeacherConsumableReservation',
+        component: () => import('@/views/consumable-reservation/index.vue'),
+        meta: { title: '耗材预约', icon: 'Box', resourceType: 'consumable' }
+      },
+      // 预约管理（审核）
+      {
+        path: 'approval',
+        name: 'TeacherApproval',
+        component: () => import('@/views/approval/index.vue'),
+        meta: { title: '预约审核', icon: 'Checked' }
+      },
+      // 我的预约
+      {
+        path: 'my-reservation',
+        name: 'TeacherMyReservation',
+        component: () => import('@/views/my-reservations/index.vue'),
+        meta: { title: '我的预约', icon: 'Calendar' }
+      },
+      // 使用记录
+      {
+        path: 'usage-record',
+        name: 'TeacherUsageRecord',
+        component: () => import('@/views/usage-records/index.vue'),
+        meta: { title: '使用记录', icon: 'Document' }
+      },
+      // 违规记录登记
+      {
+        path: 'violation',
+        name: 'TeacherViolation',
+        component: () => import('@/views/violation/index.vue'),
+        meta: { title: '违规管理', icon: 'Warning' }
+      },
+      // 资源使用统计
+      {
+        path: 'statistics',
+        name: 'TeacherStatistics',
+        component: () => import('@/views/statistics/index.vue'),
+        meta: { title: '使用统计', icon: 'DataAnalysis' }
+      },
+      // 公告通知
+      {
+        path: 'announcement',
+        name: 'TeacherAnnouncement',
+        component: () => import('@/views/announcement/index.vue'),
+        meta: { title: '公告通知', icon: 'Bell' }
+      },
+      // 个人中心
+      {
+        path: 'profile',
+        name: 'TeacherProfile',
+        component: () => import('@/views/profile-center/index.vue'),
+        meta: { title: '个人中心', icon: 'User' }
+      }
+    ]
+  },
+  // ========== 管理员端路由 ==========
+  {
+    path: '/admin',
+    component: Layout,
+    meta: { roles: ['admin', 'super_admin', 'lab_manager'] },
+    children: [
+      // 账户管理
+      {
+        path: 'user-manage',
+        name: 'AdminUserManage',
+        component: () => import('@/views/user-manage/index.vue'),
+        meta: { title: '账户管理', icon: 'User' }
+      },
+      // 场地管理
+      {
+        path: 'lab-room-manage',
+        name: 'AdminLabRoomManage',
+        component: () => import('@/views/lab-room/index.vue'),
+        meta: { title: '场地管理', icon: 'Location' }
+      },
+      // 设备管理
+      {
+        path: 'equipment-manage',
+        name: 'AdminEquipmentManage',
+        component: () => import('@/views/equipment/index.vue'),
+        meta: { title: '设备管理', icon: 'Monitor' }
+      },
+      // 设备报修管理
+      {
+        path: 'equipment-repair',
+        name: 'AdminEquipmentRepair',
+        component: () => import('@/views/equipment-repair/index.vue'),
+        meta: { title: '设备报修', icon: 'Tools' }
+      },
+      // 耗材管理
+      {
+        path: 'consumable-manage',
+        name: 'AdminConsumableManage',
+        component: () => import('@/views/consumable/index.vue'),
+        meta: { title: '耗材管理', icon: 'Box' }
+      },
+      // 预约管理
+      {
+        path: 'reservation-manage',
+        name: 'AdminReservationManage',
+        component: () => import('@/views/my-reservations/index.vue'),
+        meta: { title: '预约管理', icon: 'Calendar' }
+      },
+      // 审核管理
+      {
+        path: 'approval',
+        name: 'AdminApproval',
+        component: () => import('@/views/approval/index.vue'),
+        meta: { title: '审核管理', icon: 'Checked' }
+      },
+      // 使用记录
+      {
+        path: 'usage-record',
+        name: 'AdminUsageRecord',
+        component: () => import('@/views/usage-records/index.vue'),
+        meta: { title: '使用记录', icon: 'Document' }
+      },
+      // 违规管理
+      {
+        path: 'violation',
+        name: 'AdminViolation',
+        component: () => import('@/views/violation/index.vue'),
+        meta: { title: '违规管理', icon: 'Warning' }
+      },
+      // 数据统计
+      {
+        path: 'statistics',
+        name: 'AdminStatistics',
+        component: () => import('@/views/data-export/index.vue'),
+        meta: { title: '数据统计', icon: 'DataAnalysis' }
+      },
+      // 公告管理
+      {
+        path: 'announcement',
+        name: 'AdminAnnouncement',
+        component: () => import('@/views/announcement-manage/index.vue'),
+        meta: { title: '公告管理', icon: 'Bell' }
+      },
+      // 系统设置
+      {
+        path: 'system-settings',
+        name: 'AdminSystemSettings',
+        component: () => import('@/views/system-settings-manage/index.vue'),
+        meta: { title: '系统设置', icon: 'Setting' }
+      },
+      // 操作日志
+      {
+        path: 'operation-log',
+        name: 'AdminOperationLog',
+        component: () => import('@/views/operation-log-manage/index.vue'),
+        meta: { title: '操作日志', icon: 'Tickets' }
+      },
+      // 个人中心
+      {
+        path: 'profile',
+        name: 'AdminProfile',
+        component: () => import('@/views/profile-center/index.vue'),
+        meta: { title: '个人中心', icon: 'User' }
+      }
+    ]
+  }
+]
+
+const router = createRouter({
+  history: createWebHistory(),
+  routes
+})
+
+// 路由守卫
+router.beforeEach((to, from, next) => {
+  // 设置页面标题
+  document.title = to.meta.title ? `${to.meta.title} - 实验室资源共享预约系统` : '实验室资源共享预约系统'
+  
+  // 白名单路由
+  const whiteList = ['/login', '/register']
+  
+  if (whiteList.includes(to.path)) {
+    next()
+    return
+  }
+  
+  const userStore = useUserStore()
+  const token = userStore.token || localStorage.getItem('token')
+  
+  if (!token) {
+    next('/login')
+    return
+  }
+  
+  // 检查角色权限
+  const userRole = userStore.currentRole
+  if (to.meta.roles && !to.meta.roles.includes(userRole)) {
+    // 根据角色重定向到对应的首页
+    next('/dashboard')
+    return
+  }
+  
+  next()
+})
+
+export default router

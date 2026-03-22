@@ -1,0 +1,21 @@
+
+CREATE TABLE t_lab_room (
+    id BIGINT NOT NULL AUTO_INCREMENT COMMENT '场地ID',
+    room_name VARCHAR(100) NOT NULL COMMENT '场地名称',
+    room_code VARCHAR(50) DEFAULT NULL COMMENT '场地编号',
+    category_id BIGINT DEFAULT NULL COMMENT '分类ID',
+    dept_id BIGINT DEFAULT NULL COMMENT '所属院系ID',
+    location VARCHAR(200) DEFAULT NULL COMMENT '场地位置',
+    area DECIMAL(10,2) DEFAULT NULL COMMENT '面积(平方米)',
+    capacity INT DEFAULT 0 COMMENT '容纳人数',
+    status CHAR(1) DEFAULT '0' COMMENT '状态（0空闲 1占用 2维护中）',
+    is_cross_dept CHAR(1) DEFAULT '0' COMMENT '是否可跨院系（0否 1是）',
+    image_url VARCHAR(500) DEFAULT NULL COMMENT '场地图片路径',
+    manager_id BIGINT DEFAULT NULL COMMENT '负责人ID',
+    create_by VARCHAR(64) DEFAULT '' COMMENT '创建者',
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    update_by VARCHAR(64) DEFAULT '' COMMENT '更新者',
+    update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    remark VARCHAR(500) DEFAULT NULL COMMENT '备注',
+    PRIMARY KEY (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='实验室场地表';

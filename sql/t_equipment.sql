@@ -1,0 +1,22 @@
+
+CREATE TABLE t_equipment (
+    id BIGINT NOT NULL AUTO_INCREMENT COMMENT '设备ID',
+    equipment_name VARCHAR(100) NOT NULL COMMENT '设备名称',
+    equipment_no VARCHAR(50) DEFAULT NULL COMMENT '设备编号',
+    category_id BIGINT DEFAULT NULL COMMENT '分类ID',
+    dept_id BIGINT DEFAULT NULL COMMENT '所属院系ID',
+    model VARCHAR(100) DEFAULT NULL COMMENT '规格型号',
+    brand VARCHAR(50) DEFAULT NULL COMMENT '品牌',
+    purchase_date DATE DEFAULT NULL COMMENT '购置日期',
+    price DECIMAL(10,2) DEFAULT NULL COMMENT '价格',
+    status CHAR(1) DEFAULT '0' COMMENT '状态（0空闲 1占用 2维护中 3已报废）',
+    is_cross_dept CHAR(1) DEFAULT '0' COMMENT '是否可跨院系（0否 1是）',
+    image_url VARCHAR(500) DEFAULT NULL COMMENT '设备图片路径',
+    manager_id BIGINT DEFAULT NULL COMMENT '负责人ID',
+    create_by VARCHAR(64) DEFAULT '' COMMENT '创建者',
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    update_by VARCHAR(64) DEFAULT '' COMMENT '更新者',
+    update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    remark VARCHAR(500) DEFAULT NULL COMMENT '备注',
+    PRIMARY KEY (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='实验设备表';
