@@ -17,13 +17,13 @@ INSERT INTO `t_department` (`id`, `dept_name`, `leader`, `phone`, `del_flag`) VA
 (2, '电子信息工程学院', '李院长', '010-12345679', '0'),
 (3, '机械工程学院', '王院长', '010-12345680', '0');
 
--- 3. 用户初始数据（密码均为：123456）
+-- 3. 用户初始数据（密码均为：123456，使用BCrypt加密）
 INSERT INTO `t_user` (`id`, `user_name`, `real_name`, `password`, `gender`, `phone`, `email`, `dept_id`, `status`, `user_type`, `auth_status`, `del_flag`) VALUES
-(1, 'admin', '超级管理员', '$2a$10$N.zmdr9k7uOCQb376NoUnuTJ8iAt6Z5EHsM8lE9lBOsl7iAt6Z5EH', '0', '13800000001', 'admin@lab.edu.cn', NULL, '0', '2', '2', '0'),
-(2, 'sysadmin', '系统管理员', '$2a$10$N.zmdr9k7uOCQb376NoUnuTJ8iAt6Z5EHsM8lE9lBOsl7iAt6Z5EH', '0', '13800000002', 'sysadmin@lab.edu.cn', NULL, '0', '2', '2', '0'),
-(3, 'labmanager', '实验室管理员', '$2a$10$N.zmdr9k7uOCQb376NoUnuTJ8iAt6Z5EHsM8lE9lBOsl7iAt6Z5EH', '0', '13800000003', 'labmanager@lab.edu.cn', 1, '0', '2', '2', '0'),
-(4, 'T2024001', '张老师', '$2a$10$N.zmdr9k7uOCQb376NoUnuTJ8iAt6Z5EHsM8lE9lBOsl7iAt6Z5EH', '0', '13800000005', 'zhanglaoshi@lab.edu.cn', 1, '0', '2', '2', '0'),
-(5, 'S2024001', '王小明', '$2a$10$N.zmdr9k7uOCQb376NoUnuTJ8iAt6Z5EHsM8lE9lBOsl7iAt6Z5EH', '0', '13800000007', 'wangxiaoming@lab.edu.cn', 1, '0', '1', '2', '0');
+(1, 'admin', '超级管理员', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZRGdjGj/n3.rsQ5pPjZ5yVlWK5WAe', '0', '13800000001', 'admin@lab.edu.cn', NULL, '0', '2', '2', '0'),
+(2, 'sysadmin', '系统管理员', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZRGdjGj/n3.rsQ5pPjZ5yVlWK5WAe', '0', '13800000002', 'sysadmin@lab.edu.cn', NULL, '0', '2', '2', '0'),
+(3, 'labmanager', '实验室管理员', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZRGdjGj/n3.rsQ5pPjZ5yVlWK5WAe', '0', '13800000003', 'labmanager@lab.edu.cn', 1, '0', '2', '2', '0'),
+(4, 'T2024001', '张老师', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZRGdjGj/n3.rsQ5pPjZ5yVlWK5WAe', '0', '13800000005', 'zhanglaoshi@lab.edu.cn', 1, '0', '2', '2', '0'),
+(5, 'S2024001', '王小明', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZRGdjGj/n3.rsQ5pPjZ5yVlWK5WAe', '0', '13800000007', 'wangxiaoming@lab.edu.cn', 1, '0', '1', '2', '0');
 
 -- 4. 用户角色关联
 INSERT INTO `t_user_role` (`user_id`, `role_id`) VALUES

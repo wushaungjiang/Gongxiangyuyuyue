@@ -86,6 +86,7 @@ com\shiyanshiziyuan\dto\EquipmentRepairDTO.class
 com\shiyanshiziyuan\interceptor\entity\MaintenancePlanDO.class
 com\shiyanshiziyuan\dto\EquipmentQueryDTO.class
 com\shiyanshiziyuan\repository\EquipmentRepairRepository.class
+com\shiyanshiziyuan\service\impl\CategoryServiceImpl.class
 com\shiyanshiziyuan\config\JpaAuditingConfig$AuditorAwareImpl.class
 com\shiyanshiziyuan\util\PasswordGenerator.class
 com\shiyanshiziyuan\repository\ReservationRepository.class
@@ -99,6 +100,7 @@ com\shiyanshiziyuan\dto\UserManageDTO$UserManageDTOBuilder.class
 com\shiyanshiziyuan\interceptor\entity\ConsumableReservationDO.class
 com\shiyanshiziyuan\controller\UserImportController.class
 com\shiyanshiziyuan\dto\EquipmentRepairHandleDTO.class
+com\shiyanshiziyuan\dto\ExportRecordDTO.class
 com\shiyanshiziyuan\interceptor\entity\OvertimeReminderDO.class
 com\shiyanshiziyuan\service\impl\OperationLogServiceImpl.class
 com\shiyanshiziyuan\controller\LabRoomScheduleController.class
@@ -146,6 +148,7 @@ com\shiyanshiziyuan\controller\SafetyKnowledgeController.class
 com\shiyanshiziyuan\controller\UserController.class
 com\shiyanshiziyuan\repository\ConsumableRepository.class
 com\shiyanshiziyuan\dto\ReservationVO.class
+com\shiyanshiziyuan\controller\CategoryController.class
 com\shiyanshiziyuan\controller\SafetyConfirmController.class
 com\shiyanshiziyuan\controller\ViolationRecordController.class
 com\shiyanshiziyuan\dto\EquipmentDamageVO.class
@@ -187,6 +190,7 @@ com\shiyanshiziyuan\dto\StatisticsDTO$StatisticsDTOBuilder.class
 com\shiyanshiziyuan\service\impl\SafetyKnowledgeServiceImpl.class
 com\shiyanshiziyuan\controller\ViolationController.class
 com\shiyanshiziyuan\dto\ConsumableStockInDTO.class
+com\shiyanshiziyuan\service\CategoryService.class
 com\shiyanshiziyuan\dto\ImportRecordDTO.class
 com\shiyanshiziyuan\service\impl\UserServiceImpl.class
 com\shiyanshiziyuan\service\EquipmentRepairService.class
@@ -202,10 +206,12 @@ com\shiyanshiziyuan\service\SafetyConfirmationService.class
 com\shiyanshiziyuan\GongxiangyuyuyueApplication.class
 com\shiyanshiziyuan\service\ApprovalService.class
 com\shiyanshiziyuan\common\constant\SystemConstants.class
+com\shiyanshiziyuan\dto\CategoryVO.class
 com\shiyanshiziyuan\dto\ReservationCreateDTO.class
 com\shiyanshiziyuan\dto\MaintenanceRecordDTO.class
 com\shiyanshiziyuan\dto\OperationLogDTO.class
 com\shiyanshiziyuan\service\impl\EquipmentRepairServiceImpl.class
+com\shiyanshiziyuan\dto\CategoryDTO.class
 com\shiyanshiziyuan\repository\SystemConfigRepository.class
 com\shiyanshiziyuan\interceptor\entity\UsageRecordDO.class
 com\shiyanshiziyuan\service\OvertimeReminderService.class

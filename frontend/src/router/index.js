@@ -319,35 +319,28 @@ const router = createRouter({
 })
 
 // 路由守卫
-router.beforeEach((to, from, next) => {
-  // 设置页面标题
-  document.title = to.meta.title ? `${to.meta.title} - 实验室资源共享预约系统` : '实验室资源共享预约系统'
-  
-  // 白名单路由
-  const whiteList = ['/login', '/register']
-  
-  if (whiteList.includes(to.path)) {
-    next()
-    return
-  }
-  
+router.beforeEach(async (to, from, next) => {
   const userStore = useUserStore()
-  const token = userStore.token || localStorage.getItem('token')
-  
-  if (!token) {
+  const token = localStorage.getItem('token')
+
+  if (token && !userStore.userInfo) {
+    try {
+      await userStore.getUserInfoAction()
+    } catch (error) {
+      console.error('获取用户信息失败:', error)
+      localStorage.removeItem('token')
+      next('/login')
+      return
+    }
+  }
+
+  if (to.meta.requiresAuth && !token) {
     next('/login')
-    return
-  }
-  
-  // 检查角色权限
-  const userRole = userStore.currentRole
-  if (to.meta.roles && !to.meta.roles.includes(userRole)) {
-    // 根据角色重定向到对应的首页
+  } else if (to.path === '/login' && token) {
     next('/dashboard')
-    return
+  } else {
+    next()
   }
-  
-  next()
 })
 
 export default router

@@ -101,13 +101,14 @@ public class ConsumableController {
     }
 
     /**
-     * 查询库存预警耗材列表
-     * 
-     * @return 预警耗材列表
+     * 获取库存预警列表
+     *
+     * @return 预警列表
      */
     @GetMapping("/warnings")
-    public Result<List<ConsumableWarningVO>> listLowStockWarnings() {
-        log.info("查询库存预警耗材列表");
+    @RequireRole({SystemConstants.ROLE_ADMIN, SystemConstants.ROLE_TEACHER})
+    public Result<List<ConsumableWarningVO>> getWarnings() {
+        log.info("获取库存预警列表");
         List<ConsumableWarningVO> warnings = consumableService.listLowStockWarnings();
         return Result.success(warnings);
     }

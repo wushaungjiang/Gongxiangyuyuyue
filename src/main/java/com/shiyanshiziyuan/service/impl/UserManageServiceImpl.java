@@ -52,11 +52,13 @@ public class UserManageServiceImpl implements UserManageService {
         List<UserDO> allUsers = userRepository.findAll();
         
         // 过滤
+        // 前端: 1正常 0禁用 -> 数据库: 0正常 1停用
+        String dbStatus = status == null ? null : (status == 1 ? "0" : "1");
         List<UserDO> filteredUsers = allUsers.stream()
                 .filter(u -> username == null || (u.getUserName() != null && u.getUserName().contains(username)))
                 .filter(u -> realName == null || (u.getRealName() != null && u.getRealName().contains(realName)))
                 .filter(u -> deptId == null || deptId.equals(u.getDeptId()))
-                .filter(u -> status == null || String.valueOf(status).equals(u.getStatus()))
+                .filter(u -> dbStatus == null || dbStatus.equals(u.getStatus()))
                 .collect(Collectors.toList());
         
         // 按角色过滤
@@ -75,7 +77,14 @@ public class UserManageServiceImpl implements UserManageService {
         // 分页
         int start = (int) pageable.getOffset();
         int end = Math.min((start + pageable.getPageSize()), dtoList.size());
-        List<UserManageDTO> pageContent = dtoList.subList(start, end);
+        
+        // 边界检查：如果起始位置超出列表大小，返回空列表
+        List<UserManageDTO> pageContent;
+        if (start >= dtoList.size()) {
+            pageContent = new ArrayList<>();
+        } else {
+            pageContent = dtoList.subList(start, end);
+        }
         
         return new PageImpl<>(pageContent, pageable, dtoList.size());
     }
@@ -90,19 +99,27 @@ public class UserManageServiceImpl implements UserManageService {
     @Transactional
     public Result<UserManageDTO> createUser(UserManageDTO userDTO) {
         // 检查用户名是否已存在
-        if (userRepository.findByUsername(userDTO.getUsername()).isPresent()) {
+        String username = userDTO.getUsername();
+        if (username == null || username.isEmpty()) {
+            username = userDTO.getUserNo(); // 支持前端字段别名：userNo作为userName
+        }
+        if (userRepository.findByUsername(username).isPresent()) {
             return Result.error("用户名已存在");
         }
         
         // 创建用户
         UserDO user = new UserDO();
-        user.setUserName(userDTO.getUsername());
-        user.setPassword(passwordEncoder.encode("123456")); // 默认密码
+        user.setUserName(username);
+        // 使用前端传来的密码，如果没有则使用默认密码
+        String password = (userDTO.getPassword() != null && !userDTO.getPassword().isEmpty()) 
+            ? userDTO.getPassword() : "123456";
+        user.setPassword(passwordEncoder.encode(password));
         user.setRealName(userDTO.getRealName());
         user.setEmail(userDTO.getEmail());
         user.setPhone(userDTO.getPhone());
         user.setDeptId(userDTO.getDeptId());
-        user.setStatus(userDTO.getStatus() != null ? String.valueOf(userDTO.getStatus()) : "0");
+        // 前端: 1正常 0禁用 -> 数据库: 0正常 1停用
+        user.setStatus(userDTO.getStatus() != null ? (userDTO.getStatus() == 1 ? "0" : "1") : "0"); // 默认正常状态
         user.setAuthStatus("0"); // 默认未认证
         user.setCreateTime(LocalDateTime.now());
         user.setUpdateTime(LocalDateTime.now());
@@ -111,7 +128,13 @@ public class UserManageServiceImpl implements UserManageService {
         
         // 分配角色
         if (userDTO.getRoleId() != null) {
-            assignRole(user.getId(), userDTO.getRoleId());
+            assignRoleInternal(user.getId(), userDTO.getRoleId());
+        } else if (userDTO.getRoleKey() != null) {
+            // 支持通过角色key分配角色
+            RoleDO role = roleRepository.findByRoleKey(userDTO.getRoleKey()).orElse(null);
+            if (role != null) {
+                assignRoleInternal(user.getId(), role.getId());
+            }
         }
         
         log.info("创建用户成功: {}", user.getUserName());
@@ -141,18 +164,26 @@ public class UserManageServiceImpl implements UserManageService {
             user.setDeptId(userDTO.getDeptId());
         }
         if (userDTO.getStatus() != null) {
-            user.setStatus(String.valueOf(userDTO.getStatus()));
+            // 前端: 1正常 0禁用 -> 数据库: 0正常 1停用
+            user.setStatus(userDTO.getStatus() == 1 ? "0" : "1");
         }
         user.setUpdateTime(LocalDateTime.now());
         
         user = userRepository.save(user);
         
         // 更新角色
-        if (userDTO.getRoleId() != null) {
+        if (userDTO.getRoleId() != null || userDTO.getRoleKey() != null) {
             // 删除旧角色
             userRoleRepository.deleteByUserId(id);
             // 分配新角色
-            assignRole(id, userDTO.getRoleId());
+            if (userDTO.getRoleId() != null) {
+                assignRoleInternal(id, userDTO.getRoleId());
+            } else if (userDTO.getRoleKey() != null) {
+                RoleDO role = roleRepository.findByRoleKey(userDTO.getRoleKey()).orElse(null);
+                if (role != null) {
+                    assignRoleInternal(id, role.getId());
+                }
+            }
         }
         
         log.info("更新用户成功: {}", user.getUserName());
@@ -415,17 +446,30 @@ public class UserManageServiceImpl implements UserManageService {
         return permissions.stream().distinct().collect(Collectors.toList());
     }
     
+    /**
+     * 内部方法：为用户分配角色（不检查参数）
+     */
+    private void assignRoleInternal(Long userId, Long roleId) {
+        UserRoleDO userRole = new UserRoleDO();
+        userRole.setUserId(userId);
+        userRole.setRoleId(roleId);
+        userRole.setCreateTime(LocalDateTime.now());
+        userRoleRepository.save(userRole);
+    }
+    
     private UserManageDTO convertToDTO(UserDO user) {
         UserManageDTO dto = new UserManageDTO();
         dto.setId(user.getId());
         dto.setUsername(user.getUserName());
         dto.setRealName(user.getRealName());
+        dto.setUserNo(user.getUserName()); // 学号/工号使用userName字段
         dto.setEmail(user.getEmail());
         dto.setPhone(user.getPhone());
         dto.setDeptId(user.getDeptId());
-        dto.setStatus("0".equals(user.getStatus()) ? 1 : 0);
+        dto.setStatus("1".equals(user.getStatus()) ? 0 : 1); // 数据库: 0正常 1停用 -> 前端: 1正常 0禁用
         dto.setVerified("2".equals(user.getAuthStatus()));
         dto.setCreateTime(user.getCreateTime());
+        dto.setCreatedAt(user.getCreateTime()); // 设置前端字段别名
         dto.setLastLoginTime(user.getLastLoginTime());
         
         // 获取院系名称
@@ -438,12 +482,20 @@ public class UserManageServiceImpl implements UserManageService {
         
         // 获取角色信息
         List<Long> roleIds = userRoleRepository.findRoleIdsByUserId(user.getId());
+        log.info("用户 {} 的角色ID列表: {}", user.getUserName(), roleIds);
         if (!roleIds.isEmpty()) {
             dto.setRoleId(roleIds.get(0));
             RoleDO role = roleRepository.findById(roleIds.get(0)).orElse(null);
+            log.info("查询到的角色对象: {}", role);
             if (role != null) {
+                log.info("角色详情 - ID: {}, roleName: {}, roleKey: {}", role.getId(), role.getRoleName(), role.getRoleKey());
                 dto.setRoleName(role.getRoleName());
+                dto.setRoleKey(role.getRoleKey());
+            } else {
+                log.warn("未找到角色ID {} 对应的角色", roleIds.get(0));
             }
+        } else {
+            log.warn("用户 {} 没有关联的角色", user.getUserName());
         }
         
         // 获取违规次数 - 暂时设为0

@@ -10,9 +10,25 @@ const request = axios.create({
 // 请求拦截器
 request.interceptors.request.use(
   config => {
-    const token = localStorage.getItem('token')
-    if (token) {
-      config.headers['Authorization'] = `Bearer ${token}`
+    // 白名单路径，不需要添加token
+    const whiteList = [
+      '/api/users/login',
+      '/api/users/register',
+      '/api/auth/login',
+      '/api/auth/register',
+      '/api/captcha',
+      '/api/public/'
+    ]
+    
+    // 检查当前请求路径是否在白名单中
+    const url = config.url || ''
+    const isWhiteListed = whiteList.some(path => url.startsWith(path) || url === path)
+    
+    if (!isWhiteListed) {
+      const token = localStorage.getItem('token')
+      if (token) {
+        config.headers['Authorization'] = `Bearer ${token}`
+      }
     }
     return config
   },

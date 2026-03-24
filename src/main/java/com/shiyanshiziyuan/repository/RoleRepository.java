@@ -32,7 +32,7 @@ public class RoleRepository {
      */
     public List<RoleDO> findRolesByUserId(Long userId) {
         log.info("查询用户角色，用户ID: {}", userId);
-        String sql = "SELECT r.id, r.role_name, r.role_key, r.sort_order, r.status, r.create_time, r.update_time, r.remark " +
+        String sql = "SELECT r.id, r.role_name, r.role_key, r.sort_order, r.status, r.create_time, r.update_time, r.remark, '0' as del_flag, '' as create_by, '' as update_by " +
                 "FROM t_role r " +
                 "INNER JOIN t_user_role ur ON r.id = ur.role_id " +
                 "WHERE ur.user_id = ?";
@@ -53,7 +53,7 @@ public class RoleRepository {
      */
     public Optional<RoleDO> findByRoleName(String roleName) {
         log.info("根据角色名称查询角色: {}", roleName);
-        String sql = "SELECT id, role_name, role_key, sort_order, status, create_time, update_time, remark FROM t_role WHERE role_name = ?";
+        String sql = "SELECT id, role_name, role_key, sort_order, status, create_time, update_time, remark, '0' as del_flag, '' as create_by, '' as update_by FROM t_role WHERE role_name = ?";
         List<RoleDO> roles = jdbcTemplate.query(sql, new BeanPropertyRowMapper<>(RoleDO.class), roleName);
         if (roles != null && !roles.isEmpty()) {
             return Optional.of(roles.get(0));
@@ -69,7 +69,7 @@ public class RoleRepository {
      */
     public Optional<RoleDO> findByRoleKey(String roleKey) {
         log.info("根据角色权限字符查询角色: {}", roleKey);
-        String sql = "SELECT id, role_name, role_key, sort_order, status, create_time, update_time, remark FROM t_role WHERE role_key = ?";
+        String sql = "SELECT id, role_name, role_key, sort_order, status, create_time, update_time, remark, '0' as del_flag, '' as create_by, '' as update_by FROM t_role WHERE role_key = ?";
         List<RoleDO> roles = jdbcTemplate.query(sql, new BeanPropertyRowMapper<>(RoleDO.class), roleKey);
         if (roles != null && !roles.isEmpty()) {
             return Optional.of(roles.get(0));
@@ -85,7 +85,7 @@ public class RoleRepository {
      */
     public Optional<RoleDO> findById(Long id) {
         log.info("根据ID查询角色: {}", id);
-        String sql = "SELECT id, role_name, role_key, sort_order, status, create_time, update_time, remark FROM t_role WHERE id = ?";
+        String sql = "SELECT id, role_name, role_key, sort_order, status, create_time, update_time, remark, '0' as del_flag, '' as create_by, '' as update_by FROM t_role WHERE id = ?";
         List<RoleDO> roles = jdbcTemplate.query(sql, new BeanPropertyRowMapper<>(RoleDO.class), id);
         if (roles != null && !roles.isEmpty()) {
             return Optional.of(roles.get(0));

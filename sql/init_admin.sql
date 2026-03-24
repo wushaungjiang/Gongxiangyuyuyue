@@ -26,10 +26,10 @@ SELECT '管理者', 'manager', 4, '0', 'system', '管理者角色'
 WHERE NOT EXISTS (SELECT 1 FROM t_role WHERE role_key = 'manager');
 
 -- 5. 创建管理员用户
--- 密码为：admin123（使用BCrypt加密）
--- BCrypt加密后的密码（admin123）
+-- 密码为：123456（使用BCrypt加密）
+-- BCrypt加密后的密码（123456）
 INSERT INTO t_user (user_name, real_name, password, gender, phone, email, status, create_by, remark)
-SELECT 'admin', '系统管理员', '$2a$10$EqKcp1WFKVQISheBxmXNGexPR.i7QYXOJC.OFfQDT8iSaHuuPdlrW', '0', '13800138000', 'admin@example.com', '0', 'system', '系统默认管理员账户'
+SELECT 'admin', '系统管理员', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZRGdjGj/n3.rsQ5pPjZ5yVlWK5WAe', '0', '13800138000', 'admin@example.com', '0', 'system', '系统默认管理员账户'
 WHERE NOT EXISTS (SELECT 1 FROM t_user WHERE user_name = 'admin');
 
 -- 6. 为管理员用户分配admin角色
@@ -48,7 +48,7 @@ WHERE u.user_name = 'admin'
 -- 1. 在MySQL数据库中执行此脚本
 -- 2. 使用以下账号登录系统：
 --    用户名：admin
---    密码：admin123
+--    密码：123456
 -- 3. 登录后即可访问 /users 等管理员专属页面
 -- 
 -- 安全建议：

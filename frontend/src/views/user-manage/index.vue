@@ -26,16 +26,18 @@
           <el-input v-model="searchForm.realName" placeholder="请输入姓名" clearable />
         </el-form-item>
         <el-form-item label="角色">
-          <el-select v-model="searchForm.role" placeholder="请选择角色" clearable>
-            <el-option label="学生" value="student" />
-            <el-option label="教师" value="teacher" />
-            <el-option label="管理员" value="admin" />
+          <el-select v-model="searchForm.roleId" placeholder="请选择角色" clearable>
+            <el-option label="学生" :value="5" />
+            <el-option label="教师" :value="4" />
+            <el-option label="实验室管理员" :value="3" />
+            <el-option label="系统管理员" :value="2" />
+            <el-option label="超级管理员" :value="1" />
           </el-select>
         </el-form-item>
         <el-form-item label="状态">
           <el-select v-model="searchForm.status" placeholder="请选择状态" clearable>
-            <el-option label="正常" value="1" />
-            <el-option label="禁用" value="0" />
+            <el-option label="正常" :value="1" />
+            <el-option label="禁用" :value="0" />
           </el-select>
         </el-form-item>
         <el-form-item>
@@ -51,7 +53,7 @@
         <el-table-column prop="userNo" label="学号/工号" width="120" />
         <el-table-column prop="roleName" label="角色" width="100">
           <template #default="{ row }">
-            <el-tag :type="getRoleTag(row.role)">
+            <el-tag :type="getRoleTag(row.roleKey)">
               {{ row.roleName }}
             </el-tag>
           </template>
@@ -68,12 +70,9 @@
         </el-table-column>
         <el-table-column prop="status" label="状态" width="80">
           <template #default="{ row }">
-            <el-switch
-              v-model="row.status"
-              :active-value="'1'"
-              :inactive-value="'0'"
-              @change="handleStatusChange(row)"
-            />
+            <el-tag :type="row.status === 1 ? 'success' : 'danger'">
+              {{ row.status === 1 ? '正常' : '禁用' }}
+            </el-tag>
           </template>
         </el-table-column>
         <el-table-column prop="createdAt" label="创建时间" width="160">
@@ -81,9 +80,16 @@
             {{ formatDateTime(row.createdAt) }}
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="200" fixed="right">
+        <el-table-column label="操作" width="280" fixed="right">
           <template #default="{ row }">
             <el-button type="primary" size="small" @click="handleEdit(row)">编辑</el-button>
+            <el-button 
+              :type="row.status === 1 ? 'warning' : 'success'" 
+              size="small" 
+              @click="handleStatusChange(row)"
+            >
+              {{ row.status === 1 ? '禁用' : '启用' }}
+            </el-button>
             <el-button type="warning" size="small" @click="handleResetPassword(row)">重置密码</el-button>
             <el-button type="danger" size="small" @click="handleDelete(row)">删除</el-button>
           </template>
@@ -119,7 +125,9 @@
           <el-select v-model="userForm.role" placeholder="请选择角色" style="width: 100%">
             <el-option label="学生" value="student" />
             <el-option label="教师" value="teacher" />
-            <el-option label="管理员" value="admin" />
+            <el-option label="实验室管理员" value="lab_manager" />
+            <el-option label="系统管理员" value="admin" />
+            <el-option label="超级管理员" value="super_admin" />
           </el-select>
         </el-form-item>
         <el-form-item label="所属院系" prop="deptId">
@@ -197,7 +205,7 @@
 import { ref, reactive, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Plus, Upload, Download, UploadFilled } from '@element-plus/icons-vue'
-import { getUserList, createUser, updateUser, deleteUser, resetPassword } from '@/api/user'
+import { getUserList, createUser, updateUser, deleteUser, resetPassword } from '@/api/user-manage'
 import { getDepartmentList } from '@/api/system'
 
 // 数据
@@ -213,7 +221,7 @@ const submitLoading = ref(false)
 const searchForm = reactive({
   username: '',
   realName: '',
-  role: '',
+  roleId: '',
   status: ''
 })
 
@@ -256,7 +264,7 @@ const loadUsers = async () => {
   loading.value = true
   try {
     const params = {
-      page: pagination.page,
+      page: pagination.page - 1,  // Spring Data JPA 页码从0开始
       size: pagination.size,
       ...searchForm
     }
@@ -287,7 +295,7 @@ const handleSearch = () => {
 const resetSearch = () => {
   searchForm.username = ''
   searchForm.realName = ''
-  searchForm.role = ''
+  searchForm.roleId = ''
   searchForm.status = ''
   handleSearch()
 }
@@ -312,6 +320,8 @@ const handleEdit = (row) => {
   isEdit.value = true
   dialogTitle.value = '编辑账户'
   Object.assign(userForm, row)
+  // 将roleKey赋值给role字段，用于表单回显
+  userForm.role = row.roleKey
   dialogVisible.value = true
 }
 
@@ -319,11 +329,27 @@ const handleSubmit = async () => {
   await userFormRef.value.validate()
   submitLoading.value = true
   try {
+    // 将role字段映射为roleKey
+    const submitData = {
+      ...userForm,
+      roleKey: userForm.role
+    }
+    
+    // 如果是编辑模式，需要根据roleKey查询roleId
     if (isEdit.value) {
-      await updateUser(userForm)
+      // 角色映射表：roleKey -> roleId
+      const roleMap = {
+        'super_admin': 1,
+        'admin': 2,
+        'lab_manager': 3,
+        'teacher': 4,
+        'student': 5
+      }
+      submitData.roleId = roleMap[userForm.role]
+      await updateUser(userForm.id, submitData)
       ElMessage.success('修改成功')
     } else {
-      await createUser(userForm)
+      await createUser(submitData)
       ElMessage.success('创建成功')
     }
     dialogVisible.value = false
@@ -364,10 +390,12 @@ const handleResetPassword = (row) => {
 
 const handleStatusChange = async (row) => {
   try {
-    await updateUser({ id: row.id, status: row.status })
+    // 切换状态：1正常 <-> 0禁用
+    const newStatus = row.status === 1 ? 0 : 1
+    await updateUser(row.id, { status: newStatus })
+    row.status = newStatus
     ElMessage.success('状态更新成功')
   } catch (error) {
-    row.status = row.status === '1' ? '0' : '1'
     ElMessage.error('状态更新失败')
   }
 }
@@ -413,11 +441,13 @@ const formatDateTime = (dateTime) => {
 
 const getRoleTag = (role) => {
   const map = {
-    'student': '',
+    'super_admin': 'danger',
+    'admin': 'warning',
+    'lab_manager': 'primary',
     'teacher': 'success',
-    'admin': 'danger'
+    'student': 'info'
   }
-  return map[role] || ''
+  return map[role] || 'info'
 }
 
 // 生命周期

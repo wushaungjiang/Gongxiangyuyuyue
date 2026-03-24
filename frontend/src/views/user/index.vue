@@ -49,7 +49,7 @@
         <el-table-column prop="email" label="邮箱" min-width="180" />
         <el-table-column prop="roleName" label="角色" width="100">
           <template #default="{ row }">
-            <el-tag :type="getRoleType(row.roleCode)">
+            <el-tag :type="getRoleType(row.roleKey)">
               {{ row.roleName }}
             </el-tag>
           </template>
@@ -107,8 +107,10 @@ const queryParams = reactive({
 
 const getRoleType = (roleCode) => {
   const map = {
+    super_admin: 'danger',
     admin: 'danger',
-    teacher: 'warning',
+    lab_manager: 'warning',
+    teacher: 'success',
     student: 'primary'
   }
   return map[roleCode] || 'info'

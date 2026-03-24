@@ -9,19 +9,23 @@
 
       <!-- 搜索区域 -->
       <el-form :model="searchForm" inline style="margin-bottom: 20px">
-        <el-form-item label="用户姓名">
-          <el-input v-model="searchForm.name" placeholder="请输入用户姓名" clearable />
+        <el-form-item label="用户名">
+          <el-input v-model="searchForm.username" placeholder="请输入用户名" clearable />
         </el-form-item>
-        <el-form-item label="用户类型">
-          <el-select v-model="searchForm.userType" placeholder="请选择" clearable>
-            <el-option label="学生" value="STUDENT" />
-            <el-option label="教师" value="TEACHER" />
+        <el-form-item label="姓名">
+          <el-input v-model="searchForm.realName" placeholder="请输入姓名" clearable />
+        </el-form-item>
+        <el-form-item label="角色">
+          <el-select v-model="searchForm.role" placeholder="请选择" clearable>
+            <el-option label="学生" value="1" />
+            <el-option label="教师" value="2" />
+            <el-option label="管理员" value="3" />
           </el-select>
         </el-form-item>
         <el-form-item label="状态">
           <el-select v-model="searchForm.status" placeholder="请选择" clearable>
-            <el-option label="正常" value="ACTIVE" />
-            <el-option label="禁用" value="DISABLED" />
+            <el-option label="正常" :value="1" />
+            <el-option label="禁用" :value="0" />
           </el-select>
         </el-form-item>
         <el-form-item>
@@ -185,8 +189,9 @@ export default {
     const uploadFile = ref(null)
 
     const searchForm = reactive({
-      name: '',
-      userType: '',
+      username: '',
+      realName: '',
+      role: '',
       status: ''
     })
 
@@ -248,8 +253,9 @@ export default {
     }
 
     const handleReset = () => {
-      searchForm.name = ''
-      searchForm.userType = ''
+      searchForm.username = ''
+      searchForm.realName = ''
+      searchForm.role = ''
       searchForm.status = ''
       handleSearch()
     }

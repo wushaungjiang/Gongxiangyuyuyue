@@ -54,6 +54,14 @@ export function resetUserPassword(userId) {
   })
 }
 
+// 重置密码（别名）
+export function resetPassword(userId) {
+  return request({
+    url: `/api/admin/users/${userId}/password/reset`,
+    method: 'put'
+  })
+}
+
 // 分配角色
 export function assignRole(userId, roleIds) {
   return request({

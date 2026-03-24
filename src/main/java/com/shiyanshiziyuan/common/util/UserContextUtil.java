@@ -1,7 +1,10 @@
 package com.shiyanshiziyuan.common.util;
 
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 
 /**
  * 用户上下文工具类
@@ -18,27 +21,36 @@ public class UserContextUtil {
 
     /**
      * 获取当前用户ID
-     * 
-     * @return 用户ID，未登录返回null
+     * 从JWT认证信息或请求属性中获取
      */
     public static Long getCurrentUserId() {
+        // 首先尝试从SecurityContext获取
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (authentication != null && authentication.isAuthenticated()) {
+        if (authentication != null && authentication.getPrincipal() != null) {
             Object principal = authentication.getPrincipal();
             if (principal instanceof Long) {
                 return (Long) principal;
             }
-            // 如果principal是字符串（用户名），尝试从details获取用户ID
-            if (authentication.getDetails() instanceof java.util.Map) {
-                @SuppressWarnings("unchecked")
-                java.util.Map<String, Object> details = (java.util.Map<String, Object>) authentication.getDetails();
-                Object userId = details.get("userId");
-                if (userId instanceof Long) {
-                    return (Long) userId;
-                }
+        }
+        
+        // 然后尝试从请求属性获取
+        HttpServletRequest request = getCurrentRequest();
+        if (request != null) {
+            Object userIdAttr = request.getAttribute("userId");
+            if (userIdAttr instanceof Long) {
+                return (Long) userIdAttr;
             }
         }
+        
         return null;
+    }
+
+    /**
+     * 获取当前请求对象
+     */
+    public static HttpServletRequest getCurrentRequest() {
+        ServletRequestAttributes attributes = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
+        return attributes != null ? attributes.getRequest() : null;
     }
 
     /**

@@ -28,7 +28,7 @@ public class UserManageDTO {
      * 用户名
      */
     private String username;
-    
+
     /**
      * 真实姓名
      */
@@ -38,6 +38,11 @@ public class UserManageDTO {
      * 学号/工号
      */
     private String studentNo;
+
+    /**
+     * 学号/工号（前端字段别名）
+     */
+    private String userNo;
     
     /**
      * 邮箱
@@ -63,7 +68,12 @@ public class UserManageDTO {
      * 角色ID
      */
     private Long roleId;
-    
+
+    /**
+     * 角色标识（如student、teacher、admin）
+     */
+    private String roleKey;
+
     /**
      * 角色名称
      */
@@ -90,6 +100,11 @@ public class UserManageDTO {
     private LocalDateTime createTime;
     
     /**
+     * 创建时间（前端字段别名）
+     */
+    private LocalDateTime createdAt;
+    
+    /**
      * 最后登录时间
      */
     private LocalDateTime lastLoginTime;
@@ -98,4 +113,9 @@ public class UserManageDTO {
      * 备注
      */
     private String remark;
+
+    /**
+     * 密码（创建用户时使用）
+     */
+    private String password;
 }

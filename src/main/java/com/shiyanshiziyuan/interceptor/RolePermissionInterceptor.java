@@ -31,30 +31,31 @@ public class RolePermissionInterceptor implements HandlerInterceptor {
 
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
-        log.info("===== RolePermissionInterceptor 开始 =====");
-        log.info("请求路径: {}", request.getRequestURI());
-        log.info("handler类型: {}", handler.getClass().getName());
+        log.debug("===== RolePermissionInterceptor 开始 =====");
+        log.debug("请求URI: {}", request.getRequestURI());
+        log.debug("请求方法: {}", request.getMethod());
+        log.debug("请求路径: {}", request.getRequestURI());
         
         // 如果不是映射到方法，直接通过
         if (!(handler instanceof HandlerMethod)) {
-            log.info("不是HandlerMethod，直接通过");
+            log.debug("不是HandlerMethod，直接通过");
             return true;
         }
 
         HandlerMethod handlerMethod = (HandlerMethod) handler;
-        log.info("目标方法: {}.{}", handlerMethod.getBeanType().getSimpleName(), handlerMethod.getMethod().getName());
+        log.debug("目标方法: {}.{}", handlerMethod.getBeanType().getSimpleName(), handlerMethod.getMethod().getName());
 
         // 获取方法上的注解
         RequireRole methodAnnotation = handlerMethod.getMethodAnnotation(RequireRole.class);
-        log.info("方法上的注解: {}", methodAnnotation);
+        log.debug("方法上的注解: {}", methodAnnotation);
 
         // 如果方法上没有注解，获取类上的注解
         RequireRole classAnnotation = handlerMethod.getBeanType().getAnnotation(RequireRole.class);
-        log.info("类上的注解: {}", classAnnotation);
+        log.debug("类上的注解: {}", classAnnotation);
 
         // 如果都没有注解，直接通过
         if (methodAnnotation == null && classAnnotation == null) {
-            log.info("没有@RequireRole注解，直接通过");
+            log.debug("没有@RequireRole注解，直接通过");
             return true;
         }
 
@@ -65,8 +66,11 @@ public class RolePermissionInterceptor implements HandlerInterceptor {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
         if (authentication == null || !authentication.isAuthenticated()) {
-            log.warn("用户未认证，拒绝访问");
-            throw new BusinessException("用户未认证，请先登录");
+            log.warn("用户未认证，拒绝访问: {}", request.getRequestURI());
+            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+            response.setContentType("application/json;charset=UTF-8");
+            response.getWriter().write("{\"code\":401,\"message\":\"用户未认证，请先登录\"}");
+            return false;
         }
 
         // 获取用户拥有的角色
@@ -74,11 +78,11 @@ public class RolePermissionInterceptor implements HandlerInterceptor {
                 .map(GrantedAuthority::getAuthority)
                 .collect(Collectors.toSet());
         
-        log.info("用户角色: {}", userRoles);
+        log.debug("用户角色: {}", userRoles);
 
         // 超级管理员拥有所有权限，直接通过
         if (userRoles.contains("ROLE_super_admin")) {
-            log.info("超级管理员绕过权限检查");
+            log.debug("超级管理员绕过权限检查");
             return true;
         }
 
@@ -106,8 +110,11 @@ public class RolePermissionInterceptor implements HandlerInterceptor {
         }
 
         if (!hasPermission) {
-            log.warn("用户权限不足，所需角色：{}，用户角色：{}", Arrays.toString(requiredRoles), userRoles);
-            throw new BusinessException("权限不足，无法访问该资源");
+            log.warn("用户权限不足，所需角色：{}，用户角色：{}，请求路径：{}", Arrays.toString(requiredRoles), userRoles, request.getRequestURI());
+            response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+            response.setContentType("application/json;charset=UTF-8");
+            response.getWriter().write("{\"code\":403,\"message\":\"权限不足，无法访问该资源\"}");
+            return false;
         }
 
         log.debug("权限校验通过，用户角色：{}", userRoles);

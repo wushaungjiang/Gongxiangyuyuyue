@@ -10,6 +10,7 @@ E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\service\Equipm
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\dto\SystemConfigDTO.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\interceptor\entity\EquipmentDamageDO.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\dto\LabRoomScheduleDTO.java
+E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\dto\ExportRecordDTO.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\service\MaintenanceService.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\service\DataExportService.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\controller\UserManageController.java
@@ -54,7 +55,9 @@ E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\repository\App
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\service\SystemSettingsService.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\dto\EquipmentVO.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\controller\StatisticsController.java
+E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\dto\CategoryVO.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\repository\SafetyKnowledgeRepository.java
+E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\controller\CategoryController.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\dto\EquipmentRepairCreateDTO.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\service\UserManageService.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\dto\EquipmentMaintenanceDTO.java
@@ -111,6 +114,7 @@ E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\service\WebSoc
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\service\ConsumableStockLogService.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\repository\SystemConfigRepository.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\controller\LabRoomController.java
+E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\service\impl\CategoryServiceImpl.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\dto\LabRoomVO.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\repository\ConsumableWarningRepository.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\service\impl\SystemSettingsServiceImpl.java
@@ -203,6 +207,7 @@ E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\dto\Consumable
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\controller\EquipmentController.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\service\ViolationService.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\interceptor\entity\EquipmentMaintenanceDO.java
+E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\dto\CategoryDTO.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\task\ReservationReminderTask.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\dto\EquipmentQueryDTO.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\dto\LabRoomQueryDTO.java
@@ -222,6 +227,7 @@ E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\dto\Consumable
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\repository\LabRoomRepository.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\controller\SystemController.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\service\ApprovalService.java
+E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\service\CategoryService.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\dto\EquipmentDamageVO.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\interceptor\entity\ConsumableWarningDO.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\controller\LabRoomScheduleController.java

@@ -235,9 +235,15 @@ const getList = async () => {
         params[key] = queryParams[key]
       }
     })
+    // 页码从1开始,后端从0开始,需要减1
+    params.page = params.pageNum - 1
+    delete params.pageNum
+    params.size = params.pageSize
+    delete params.pageSize
+    
     const res = await getEquipmentList(params)
-    tableData.value = res.data.records
-    total.value = res.data.total
+    tableData.value = res.data.records || res.data.content
+    total.value = res.data.total || res.data.totalElements
   } catch (error) {
     console.error(error)
   } finally {

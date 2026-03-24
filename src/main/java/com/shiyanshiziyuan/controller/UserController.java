@@ -3,7 +3,9 @@ package com.shiyanshiziyuan.controller;
 import com.shiyanshiziyuan.annotation.RequireRole;
 import com.shiyanshiziyuan.common.PageResult;
 import com.shiyanshiziyuan.common.Result;
+import com.shiyanshiziyuan.common.exception.BusinessException;
 import com.shiyanshiziyuan.common.util.JwtUtils;
+import com.shiyanshiziyuan.common.util.UserContextUtil;
 import com.shiyanshiziyuan.constant.SystemConstants;
 import com.shiyanshiziyuan.dto.*;
 import com.shiyanshiziyuan.interceptor.entity.RoleDO;
@@ -75,11 +77,19 @@ public class UserController {
     }
 
     /**
-     * 获取当前用户信息
+     * 获取当前登录用户信息
+     * 
+     * @return 用户信息
      */
     @GetMapping("/info")
+    @Operation(summary = "获取当前用户信息", description = "获取当前登录用户的详细信息")
     public Result<UserVO> getCurrentUserInfo() {
-        return Result.success(userService.getCurrentUserInfo());
+        Long userId = UserContextUtil.getCurrentUserId();
+        if (userId == null) {
+            throw new BusinessException("用户未登录");
+        }
+        UserVO user = userService.getUserById(userId);
+        return Result.success(user);
     }
 
     /**

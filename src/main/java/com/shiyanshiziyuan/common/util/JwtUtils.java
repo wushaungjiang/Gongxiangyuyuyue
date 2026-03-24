@@ -11,6 +11,7 @@ import org.springframework.util.StringUtils;
 
 import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
+import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -115,21 +116,41 @@ public class JwtUtils {
     }
 
     /**
-     * 从JWT令牌中获取角色标识列表
+     * 从Token中获取角色列表
+     * 
+     * @param token JWT Token
+     * @return 角色列表
      */
-    @SuppressWarnings("unchecked")
     public List<String> getRoleKeysFromToken(String token) {
-        Claims claims = getClaimsFromToken(token);
-        List<String> roleKeys = claims.get("roleKeys", List.class);
-        if (roleKeys != null) {
-            return roleKeys;
+        try {
+            Claims claims = getClaimsFromToken(token);
+            Object rolesObj = claims.get("roleKeys");
+            
+            if (rolesObj instanceof List) {
+                @SuppressWarnings("unchecked")
+                List<String> roles = (List<String>) rolesObj;
+                log.debug("从Token中解析到角色: {}", roles);
+                return roles;
+            } else if (rolesObj instanceof String) {
+                // 兼容旧版本：单个角色字符串
+                String role = (String) rolesObj;
+                log.debug("从Token中解析到单个角色: {}", role);
+                return Collections.singletonList(role);
+            }
+            
+            // 兼容旧版本：尝试从 roleKey 字段获取
+            String singleRole = claims.get("roleKey", String.class);
+            if (singleRole != null) {
+                log.debug("从Token中解析到单个角色(roleKey): {}", singleRole);
+                return Collections.singletonList(singleRole);
+            }
+            
+            log.warn("Token中未找到角色信息");
+            return Collections.emptyList();
+        } catch (Exception e) {
+            log.error("解析Token角色失败: {}", e.getMessage());
+            return Collections.emptyList();
         }
-        // 兼容旧版本：如果没有 roleKeys，尝试从 roleKey 获取
-        String roleKey = claims.get("roleKey", String.class);
-        if (roleKey != null) {
-            return List.of(roleKey);
-        }
-        return List.of();
     }
 
     /**

@@ -226,7 +226,19 @@ const loadRecentReservations = async () => {
   }
 }
 
-onMounted(() => {
+onMounted(async () => {
+  // 确保用户信息已加载
+  const userStore = useUserStore()
+  if (!userStore.userInfo) {
+    try {
+      await userStore.getUserInfoAction()
+    } catch (error) {
+      console.error('获取用户信息失败:', error)
+      return
+    }
+  }
+  
+  // 加载数据
   loadStatistics()
   loadRecentReservations()
 })

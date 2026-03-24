@@ -104,8 +104,9 @@ public class UserServiceImpl implements UserService {
         UserDO user = userRepository.findByUserName(loginDTO.getUserName())
                 .orElseThrow(() -> new BusinessException("账号或密码错误"));
 
-        // 校验用户状态
+        // 检查用户状态
         if (SystemConstants.STATUS_DISABLE.equals(user.getStatus())) {
+            log.warn("用户账号已被停用: {}", loginDTO.getUserName());
             throw new BusinessException("账号已被停用，请联系管理员");
         }
 
