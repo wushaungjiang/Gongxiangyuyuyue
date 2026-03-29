@@ -101,7 +101,7 @@ public class ConsumableReservationResponseDTO {
     /**
      * 创建时间
      */
-    private LocalDateTime createdAt;
+    private LocalDateTime createTime;
 
     /**
      * 备注

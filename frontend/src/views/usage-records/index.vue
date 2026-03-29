@@ -53,7 +53,7 @@
             <template #default="{ row }">
               <div>
                 <el-tag :type="getTypeTag(row.resourceType)" size="small" class="type-tag">
-                  {{ getTypeName(row.resourceType) }}
+                  {{ row.resourceTypeName || getTypeName(row.resourceType) }}
                 </el-tag>
                 {{ row.resourceName }}
               </div>
@@ -69,25 +69,10 @@
               </div>
             </template>
           </el-table-column>
-          <el-table-column prop="quantity" label="数量" width="100">
+          <el-table-column prop="usageContent" label="使用内容" min-width="150" show-overflow-tooltip />
+          <el-table-column prop="createTime" label="创建时间" width="160">
             <template #default="{ row }">
-              <span v-if="row.resourceType === 'consumable'">
-                {{ row.quantity }} {{ row.unit }}
-              </span>
-              <span v-else>-</span>
-            </template>
-          </el-table-column>
-          <el-table-column prop="purpose" label="使用目的" min-width="150" show-overflow-tooltip />
-          <el-table-column prop="status" label="状态" width="100">
-            <template #default="{ row }">
-              <el-tag :type="row.status === 'normal' ? 'success' : 'danger'">
-                {{ row.status === 'normal' ? '正常' : '异常' }}
-              </el-tag>
-            </template>
-          </el-table-column>
-          <el-table-column prop="createdAt" label="创建时间" width="160">
-            <template #default="{ row }">
-              {{ formatDateTime(row.createdAt) }}
+              {{ formatDateTime(row.createTime) }}
             </template>
           </el-table-column>
           <el-table-column label="操作" width="100" fixed="right">
@@ -128,26 +113,25 @@
           </el-table-column>
           <el-table-column prop="violationType" label="违规类型" width="120">
             <template #default="{ row }">
-              <el-tag type="danger">{{ row.violationTypeName }}</el-tag>
+              <el-tag type="danger">{{ getViolationTypeName(row.violationType) }}</el-tag>
             </template>
           </el-table-column>
-          <el-table-column prop="violationTime" label="违规时间" width="160">
+          <el-table-column prop="violationDesc" label="违规描述" min-width="200" show-overflow-tooltip />
+          <el-table-column label="处罚措施" min-width="150">
             <template #default="{ row }">
-              {{ formatDateTime(row.violationTime) }}
+              {{ getPenaltyText(row) }}
             </template>
           </el-table-column>
-          <el-table-column prop="description" label="违规描述" min-width="200" show-overflow-tooltip />
-          <el-table-column prop="penalty" label="处罚措施" min-width="150" show-overflow-tooltip />
           <el-table-column prop="status" label="处理状态" width="100">
             <template #default="{ row }">
-              <el-tag :type="row.status === '0' ? 'warning' : 'success'">
-                {{ row.status === '0' ? '待处理' : '已处理' }}
+              <el-tag :type="getViolationStatusTag(row.status)">
+                {{ getViolationStatusName(row.status) }}
               </el-tag>
             </template>
           </el-table-column>
-          <el-table-column prop="createdAt" label="记录时间" width="160">
+          <el-table-column prop="createTime" label="记录时间" width="160">
             <template #default="{ row }">
-              {{ formatDateTime(row.createdAt) }}
+              {{ formatDateTime(row.createTime) }}
             </template>
           </el-table-column>
           <el-table-column label="操作" width="100" fixed="right">
@@ -178,7 +162,7 @@
       <el-descriptions :column="2" border v-if="currentDetail">
         <el-descriptions-item label="资源类型">
           <el-tag :type="getTypeTag(currentDetail.resourceType)">
-            {{ getTypeName(currentDetail.resourceType) }}
+            {{ currentDetail.resourceTypeName || getTypeName(currentDetail.resourceType) }}
           </el-tag>
         </el-descriptions-item>
         <el-descriptions-item label="资源名称">{{ currentDetail.resourceName }}</el-descriptions-item>
@@ -190,19 +174,11 @@
             {{ formatDateTime(currentDetail.startTime) }} ~ {{ formatDateTime(currentDetail.endTime) }}
           </div>
         </el-descriptions-item>
-        <el-descriptions-item label="数量" v-if="currentDetail.resourceType === 'consumable'">
-          {{ currentDetail.quantity }} {{ currentDetail.unit }}
+        <el-descriptions-item label="使用内容" :span="2">
+          {{ currentDetail.usageContent || '-' }}
         </el-descriptions-item>
-        <el-descriptions-item label="使用目的" :span="2">
-          {{ currentDetail.purpose || '-' }}
-        </el-descriptions-item>
-        <el-descriptions-item label="状态">
-          <el-tag :type="currentDetail.status === 'normal' ? 'success' : 'danger'">
-            {{ currentDetail.status === 'normal' ? '正常' : '异常' }}
-          </el-tag>
-        </el-descriptions-item>
-        <el-descriptions-item label="备注" :span="2">
-          {{ currentDetail.remark || '-' }}
+        <el-descriptions-item label="创建时间">
+          {{ formatDateTime(currentDetail.createTime) }}
         </el-descriptions-item>
       </el-descriptions>
     </el-dialog>
@@ -217,20 +193,20 @@
         </el-descriptions-item>
         <el-descriptions-item label="资源名称">{{ currentViolation.resourceName }}</el-descriptions-item>
         <el-descriptions-item label="违规类型">
-          <el-tag type="danger">{{ currentViolation.violationTypeName }}</el-tag>
+          <el-tag type="danger">{{ getViolationTypeName(currentViolation.violationType) }}</el-tag>
         </el-descriptions-item>
         <el-descriptions-item label="违规时间">
-          {{ formatDateTime(currentViolation.violationTime) }}
+          {{ formatDateTime(currentViolation.violationTime) || '-' }}
         </el-descriptions-item>
         <el-descriptions-item label="违规描述" :span="2">
-          {{ currentViolation.description }}
+          {{ currentViolation.violationDesc || '-' }}
         </el-descriptions-item>
         <el-descriptions-item label="处罚措施" :span="2">
-          {{ currentViolation.penalty || '-' }}
+          {{ getPenaltyText(currentViolation) }}
         </el-descriptions-item>
         <el-descriptions-item label="处理状态">
-          <el-tag :type="currentViolation.status === '0' ? 'warning' : 'success'">
-            {{ currentViolation.status === '0' ? '待处理' : '已处理' }}
+          <el-tag :type="getViolationStatusTag(currentViolation.status)">
+            {{ getViolationStatusName(currentViolation.status) }}
           </el-tag>
         </el-descriptions-item>
         <el-descriptions-item label="处理时间">
@@ -297,7 +273,7 @@ const loadRecords = async () => {
       endTime: searchForm.dateRange ? searchForm.dateRange[1] : null
     }
     const res = await getUsageRecordList(params)
-    recordList.value = res.data.data
+    recordList.value = res.data.list || []
     pagination.total = res.data.total
   } catch (error) {
     ElMessage.error('加载数据失败')
@@ -314,7 +290,7 @@ const loadViolations = async () => {
       size: violationPagination.size
     }
     const res = await getMyViolations(params)
-    violationList.value = res.data.data
+    violationList.value = res.data.list || []
     violationPagination.total = res.data.total
   } catch (error) {
     ElMessage.error('加载违规记录失败')
@@ -394,6 +370,36 @@ const getTypeTag = (type) => {
     'consumable': 'warning'
   }
   return map[type] || ''
+}
+
+const getViolationTypeName = (type) => {
+  const map = {
+    'damage': '设备损坏',
+    'late_return': '逾期归还',
+    'misuse': '违规使用',
+    'safety': '安全违规',
+    'other': '其他'
+  }
+  return map[type] || '未知'
+}
+
+const getViolationStatusTag = (status) => {
+  const map = { 'PENDING': 'warning', 'RESOLVED': 'success', 'active': 'warning', 'resolved': 'success' }
+  return map[status] || 'info'
+}
+
+const getViolationStatusName = (status) => {
+  const map = { 'PENDING': '待处理', 'RESOLVED': '已处理', 'active': '生效中', 'resolved': '已解除' }
+  return map[status] || '未知'
+}
+
+const getPenaltyText = (row) => {
+  if (!row.penaltyType) return '-'
+  const typeMap = { 'warning': '警告', 'ban': '禁用', 'score': '扣分' }
+  let text = typeMap[row.penaltyType] || row.penaltyType
+  if (row.penaltyDays) text += ` ${row.penaltyDays}天`
+  if (row.penaltyScore) text += ` ${row.penaltyScore}分`
+  return text
 }
 
 // 生命周期

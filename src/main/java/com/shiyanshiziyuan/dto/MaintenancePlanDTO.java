@@ -15,6 +15,8 @@ import java.time.LocalDateTime;
 @Data
 public class MaintenancePlanDTO {
 
+    private Long id;
+
     /**
      * 资源类型（1场地 2设备）
      */
@@ -34,15 +36,15 @@ public class MaintenancePlanDTO {
     private String planName;
 
     /**
+     * 计划类型（daily日常 weekly周度 monthly月度 quarterly季度 yearly年度）
+     */
+    private String planType;
+
+    /**
      * 计划维护时间
      */
     @NotNull(message = "计划维护时间不能为空")
     private LocalDateTime planTime;
-
-    /**
-     * 维护范围
-     */
-    private String scope;
 
     /**
      * 维护内容
@@ -50,13 +52,37 @@ public class MaintenancePlanDTO {
     private String content;
 
     /**
-     * 执行人ID
+     * 负责人ID
      */
-    private Long executorId;
+    private Long managerId;
 
     /**
-     * 执行人姓名
+     * 负责人姓名
      */
-    private String executorName;
+    private String managerName;
 
+    /**
+     * 状态（pending待执行 executing执行中 completed已完成 cancelled已取消）
+     */
+    private String status;
+
+    /**
+     * 创建人ID
+     */
+    private Long creatorId;
+
+    /**
+     * 创建人姓名
+     */
+    private String creatorName;
+
+    /**
+     * 创建时间
+     */
+    private LocalDateTime createTime;
+
+    /**
+     * 更新时间
+     */
+    private LocalDateTime updateTime;
 }

@@ -64,4 +64,22 @@ public class UsageRecordDO extends BaseEntity {
     @Column(name = "usage_content", length = 1000)
     private String usageContent;
 
+    /**
+     * 状态（ACTIVE-进行中, COMPLETED-已完成, CANCELLED-已取消）
+     */
+    @Column(name = "status", length = 20)
+    private String status = "ACTIVE";
+
+    /**
+     * 是否已归档
+     */
+    @Column(name = "is_archived")
+    private Boolean archived = false;
+
+    /**
+     * 归档时间
+     */
+    @Column(name = "archive_time")
+    private java.time.LocalDateTime archiveTime;
+
 }

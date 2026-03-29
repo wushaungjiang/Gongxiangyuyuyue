@@ -3,9 +3,11 @@ package com.shiyanshiziyuan.controller;
 import com.shiyanshiziyuan.annotation.RequireRole;
 import com.shiyanshiziyuan.common.PageResult;
 import com.shiyanshiziyuan.common.Result;
+import com.shiyanshiziyuan.common.util.UserContextUtil;
 import com.shiyanshiziyuan.constant.SystemConstants;
 import com.shiyanshiziyuan.dto.*;
 import com.shiyanshiziyuan.service.ViolationService;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -17,6 +19,8 @@ import org.springframework.web.bind.annotation.*;
  */
 @RestController
 @RequestMapping("/api/violations")
+@Tag(name = "违规管理", description = "违规记录相关接口")
+@CrossOrigin(origins = "*")
 public class ViolationController {
     
     @Autowired
@@ -41,8 +45,11 @@ public class ViolationController {
     public Result<PageResult<ViolationRecordDTO>> queryMyViolations(
             @RequestParam(defaultValue = "1") Integer pageNum,
             @RequestParam(defaultValue = "10") Integer pageSize) {
-        // TODO: 从当前登录用户获取userId
-        Long userId = 1L;
+        // 从当前登录用户获取userId
+        Long userId = UserContextUtil.getCurrentUserId();
+        if (userId == null) {
+            return Result.error("用户未登录");
+        }
         return Result.success(violationService.queryByUserId(userId, pageNum, pageSize));
     }
     
@@ -61,8 +68,8 @@ public class ViolationController {
      */
     @PutMapping("/{id}/handle")
     @RequireRole(SystemConstants.ROLE_ADMIN)
-    public Result<Void> handleViolation(@PathVariable Long id, @RequestParam String handleResult) {
-        violationService.handleViolation(id, handleResult);
+    public Result<Void> handleViolation(@PathVariable Long id, @RequestParam String handleResult, @RequestParam(required = false) String handleComment) {
+        violationService.handleViolation(id, handleResult, handleComment);
         return Result.success();
     }
     

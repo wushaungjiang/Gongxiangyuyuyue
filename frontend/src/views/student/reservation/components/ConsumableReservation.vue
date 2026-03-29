@@ -8,7 +8,7 @@
         </el-form-item>
         <el-form-item label="耗材分类">
           <el-select v-model="searchForm.categoryId" placeholder="请选择分类" clearable>
-            <el-option v-for="cat in categoryList" :key="cat.id" :label="cat.name" :value="cat.id" />
+            <el-option v-for="cat in categoryList" :key="cat.id" :label="cat.categoryName || cat.name" :value="cat.id" />
           </el-select>
         </el-form-item>
         <el-form-item>
@@ -21,29 +21,30 @@
     <!-- 耗材列表 -->
     <el-card class="list-card">
       <el-table :data="consumableList" v-loading="loading" border>
-        <el-table-column prop="name" label="耗材名称" />
-        <el-table-column prop="categoryName" label="分类" />
-        <el-table-column prop="specification" label="规格" />
+        <el-table-column prop="consumableName" label="耗材名称" />
+        <el-table-column prop="categoryName" label="资源类型">
+          <template #default="{ row }">
+            {{ row.categoryName || '-' }}
+          </template>
+        </el-table-column>
+        <el-table-column prop="deptName" label="所属院系">
+          <template #default="{ row }">
+            {{ row.deptName || '-' }}
+          </template>
+        </el-table-column>
+        <el-table-column prop="specification" label="规格型号" />
         <el-table-column prop="unit" label="单位" />
-        <el-table-column prop="stock" label="库存">
+        <el-table-column prop="stockQuantity" label="库存数量">
           <template #default="{ row }">
-            <el-tag :type="getStockType(row)">{{ row.stock }} / {{ row.minStock }}</el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="maxReservation" label="单次限领">
-          <template #default="{ row }">
-            {{ row.maxReservation || '无限制' }} {{ row.unit }}
-          </template>
-        </el-table-column>
-        <el-table-column prop="dailyLimit" label="每日限领">
-          <template #default="{ row }">
-            {{ row.dailyLimit || '无限制' }} {{ row.unit }}
+            <el-tag :type="row.stockQuantity > 10 ? 'success' : row.stockQuantity > 0 ? 'warning' : 'danger'">
+              {{ row.stockQuantity }}
+            </el-tag>
           </template>
         </el-table-column>
         <el-table-column label="操作" width="150">
           <template #default="{ row }">
-            <el-button type="primary" size="small" @click="handleReserve(row)" 
-                       :disabled="row.stock <= 0">领用申请</el-button>
+            <el-button type="success" size="small" @click="handleReserve(row)" 
+                       :disabled="row.stockQuantity <= 0">领用</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -75,20 +76,20 @@
       
       <el-form :model="reserveForm" :rules="reserveRules" ref="reserveFormRef" label-width="100px">
         <el-form-item label="耗材名称">
-          <el-input :value="currentConsumable?.name" disabled />
+          <el-input :value="currentConsumable?.consumableName" disabled />
         </el-form-item>
         <el-form-item label="规格">
           <el-input :value="currentConsumable?.specification" disabled />
         </el-form-item>
         <el-form-item label="当前库存">
-          <el-input :value="`${currentConsumable?.stock} ${currentConsumable?.unit}`" disabled />
+          <el-input :value="`${currentConsumable?.stockQuantity} ${currentConsumable?.unit}`" disabled />
         </el-form-item>
         <el-form-item label="领用数量" prop="quantity">
           <el-input-number v-model="reserveForm.quantity" :min="1" :max="maxQuantity" />
           <span style="margin-left: 10px">{{ currentConsumable?.unit }}</span>
         </el-form-item>
-        <el-form-item label="领用原因" prop="reason">
-          <el-input v-model="reserveForm.reason" type="textarea" :rows="3" placeholder="请输入领用原因" />
+        <el-form-item label="领用原因" prop="purpose">
+          <el-input v-model="reserveForm.purpose" type="textarea" :rows="3" placeholder="请输入领用原因" />
         </el-form-item>
       </el-form>
       <template #footer>
@@ -96,15 +97,44 @@
         <el-button type="primary" @click="submitReserve" :loading="submitting">提交申请</el-button>
       </template>
     </el-dialog>
+
+    <!-- 预约记录 -->
+    <el-card class="reservation-card" style="margin-top: 20px">
+      <template #header>
+        <span>我的领用记录</span>
+      </template>
+      <el-table :data="myReservations" border>
+        <el-table-column prop="consumableName" label="耗材名称" />
+        <el-table-column prop="quantity" label="领用数量" />
+        <el-table-column prop="purpose" label="领用原因" />
+        <el-table-column prop="status" label="状态">
+          <template #default="{ row }">
+            <el-tag :type="row.status === '1' ? 'success' : row.status === '0' ? 'warning' : 'danger'">
+              {{ reservationStatusMap[row.status] || '未知' }}
+            </el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column prop="createTime" label="申请时间" />
+      </el-table>
+      <el-pagination
+        v-model:current-page="reservationPagination.page"
+        v-model:page-size="reservationPagination.size"
+        :total="reservationPagination.total"
+        :page-sizes="[10, 20, 50]"
+        layout="total, sizes, prev, pager, next, jumper"
+        @size-change="loadMyReservations"
+        @current-change="loadMyReservations"
+      />
+    </el-card>
   </div>
 </template>
 
 <script>
 import { ref, reactive, computed, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
-import { getConsumableList } from '@/api/consumable'
+import { getAvailableConsumablesPage } from '@/api/consumable'
 import { getCategoryList } from '@/api/category'
-import { createConsumableReservation } from '@/api/consumableReservation'
+import { createConsumableReservation, getMyConsumableReservations } from '@/api/consumableReservation'
 
 export default {
   name: 'ConsumableReservation',
@@ -131,40 +161,65 @@ export default {
     const reserveForm = reactive({
       consumableId: null,
       quantity: 1,
-      reason: ''
+      purpose: ''
     })
 
     const reserveRules = {
-      quantity: [{ required: true, message: '请输入领用数量', trigger: 'change' }],
-      reason: [{ required: true, message: '请输入领用原因', trigger: 'blur' }]
+      quantity: [{ required: true, message: '请输入领用数量', trigger: 'blur' }],
+      purpose: [{ required: true, message: '请输入领用原因', trigger: 'blur' }]
+    }
+
+    const myReservations = ref([])
+    const reservationPagination = reactive({
+      page: 1,
+      size: 10,
+      total: 0
+    })
+    const reservationStatusMap = {
+      '0': '待审批',
+      '1': '已通过',
+      '2': '已驳回',
+      '3': '已取消',
+      '4': '已完成'
     }
 
     const maxQuantity = computed(() => {
-      if (!currentConsumable.value) return 999
-      const consumable = currentConsumable.value
-      let max = consumable.stock
-      if (consumable.maxReservation && consumable.maxReservation < max) {
-        max = consumable.maxReservation
-      }
-      return max
+      const stock = currentConsumable.value?.stockQuantity || 0
+      const maxReservation = currentConsumable.value?.maxReservation || stock
+      return Math.min(stock, maxReservation)
     })
 
     const getStockType = (row) => {
-      if (row.stock <= 0) return 'danger'
-      if (row.stock <= row.minStock) return 'warning'
+      const stock = row.stockQuantity || row.stock
+      const minStock = row.warningThreshold || row.minStock
+      if (stock <= 0) return 'danger'
+      if (stock <= minStock) return 'warning'
       return 'success'
     }
 
     const loadData = async () => {
       loading.value = true
       try {
-        const res = await getConsumableList({
+        const res = await getAvailableConsumablesPage({
           pageNum: pagination.page,
           pageSize: pagination.size,
-          ...searchForm
+          consumableName: searchForm.name,
+          categoryId: searchForm.categoryId
         })
-        consumableList.value = res.data.content
-        pagination.total = res.data.totalElements
+        const pageData = res.data || {}
+        consumableList.value = (pageData.records || pageData.list || []).map(item => ({
+          id: item.id,
+          consumableName: item.consumableName,
+          categoryName: item.categoryName,
+          deptName: item.deptName,
+          specification: item.specification,
+          unit: item.unit,
+          stockQuantity: item.stockQuantity,
+          minStock: item.warningThreshold,
+          maxReservation: item.maxReservation,
+          dailyLimit: item.dailyLimit
+        }))
+        pagination.total = pageData.total || 0
       } catch (error) {
         ElMessage.error('加载数据失败')
       } finally {
@@ -174,8 +229,8 @@ export default {
 
     const loadCategoryList = async () => {
       try {
-        const res = await getCategoryList({ type: 'CONSUMABLE' })
-        categoryList.value = res.data
+        const res = await getCategoryList({ type: '3' })
+        categoryList.value = res.data || []
       } catch (error) {
         console.error('加载分类失败', error)
       }
@@ -196,8 +251,22 @@ export default {
       currentConsumable.value = row
       reserveForm.consumableId = row.id
       reserveForm.quantity = 1
-      reserveForm.reason = ''
+      reserveForm.purpose = ''
       reserveDialogVisible.value = true
+    }
+
+    const loadMyReservations = async () => {
+      try {
+        const res = await getMyConsumableReservations({
+          pageNum: reservationPagination.page,
+          pageSize: reservationPagination.size
+        })
+        const pageData = res.data || {}
+        myReservations.value = pageData.records || pageData.list || []
+        reservationPagination.total = pageData.total || 0
+      } catch (error) {
+        console.error('加载预约记录失败', error)
+      }
     }
 
     const submitReserve = async () => {
@@ -215,6 +284,7 @@ export default {
         ElMessage.success('领用申请已提交，请等待审核')
         reserveDialogVisible.value = false
         loadData() // 刷新列表
+        loadMyReservations() // 刷新预约记录
       } catch (error) {
         ElMessage.error(error.message || '申请失败')
       } finally {
@@ -225,6 +295,7 @@ export default {
     onMounted(() => {
       loadData()
       loadCategoryList()
+      loadMyReservations()
     })
 
     return {
@@ -245,7 +316,11 @@ export default {
       handleSearch,
       handleReset,
       handleReserve,
-      submitReserve
+      submitReserve,
+      myReservations,
+      reservationPagination,
+      reservationStatusMap,
+      loadMyReservations
     }
   }
 }

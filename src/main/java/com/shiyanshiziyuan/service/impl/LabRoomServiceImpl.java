@@ -21,10 +21,13 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
+import jakarta.persistence.criteria.Predicate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -410,7 +413,9 @@ public class LabRoomServiceImpl implements LabRoomService {
                 .collect(Collectors.toList());
     }
 
-    @Override
+    /**
+     * 查询空闲状态的场地列表
+     */
     public List<LabRoomVO> listAvailableLabRooms() {
         log.info("查询空闲状态的场地列表");
 
@@ -470,6 +475,56 @@ public class LabRoomServiceImpl implements LabRoomService {
         vo.setRemark(labRoom.getRemark());
         return vo;
     }
+    
+    /**
+     * 转换为VO
+     */
+    private LabRoomVO convertToVO(LabRoomDO labRoom) {
+        LabRoomVO vo = new LabRoomVO();
+        vo.setId(labRoom.getId());
+        vo.setRoomName(labRoom.getRoomName());
+        vo.setRoomCode(labRoom.getRoomCode());
+        vo.setCategoryId(labRoom.getCategoryId());
+        vo.setDeptId(labRoom.getDeptId());
+        vo.setLocation(labRoom.getLocation());
+        vo.setArea(labRoom.getArea());
+        vo.setCapacity(labRoom.getCapacity());
+        vo.setStatus(labRoom.getStatus());
+        vo.setIsCrossDept(labRoom.getIsCrossDept());
+        vo.setImageUrl(labRoom.getImageUrl());
+        vo.setManagerId(labRoom.getManagerId());
+        vo.setCreateTime(labRoom.getCreateTime());
+        vo.setUpdateTime(labRoom.getUpdateTime());
+        
+        // 设置院系名称
+        if (labRoom.getDeptId() != null) {
+            departmentRepository.findById(labRoom.getDeptId())
+                    .ifPresent(dept -> vo.setDeptName(dept.getDeptName()));
+        }
+        
+        // 设置分类名称
+        if (labRoom.getCategoryId() != null) {
+            resourceCategoryRepository.findById(labRoom.getCategoryId())
+                    .ifPresent(category -> vo.setCategoryName(category.getCategoryName()));
+        }
+        
+        // 设置负责人姓名
+        if (labRoom.getManagerId() != null) {
+            userRepository.findById(labRoom.getManagerId())
+                    .ifPresent(user -> vo.setManagerName(user.getRealName()));
+        }
+        
+        // 设置状态描述
+        if ("0".equals(labRoom.getStatus())) {
+            vo.setStatusDesc("空闲");
+        } else if ("1".equals(labRoom.getStatus())) {
+            vo.setStatusDesc("占用");
+        } else if ("2".equals(labRoom.getStatus())) {
+            vo.setStatusDesc("维护中");
+        }
+        
+        return vo;
+    }
 
     /**
      * 获取状态描述
@@ -488,4 +543,48 @@ public class LabRoomServiceImpl implements LabRoomService {
         return "未知";
     }
 
+    @Override
+    public PageResult<LabRoomVO> listAvailableLabRoomsPaged(Long deptId, Long categoryId, Integer minCapacity, Integer pageNum, Integer pageSize) {
+        try {
+            // 使用 id 作为排序字段，避免 createTime 字段映射问题
+            Pageable pageable = PageRequest.of(pageNum - 1, pageSize, Sort.by(Sort.Direction.DESC, "id"));
+            
+            // 构建查询条件
+            Specification<LabRoomDO> spec = (root, query, cb) -> {
+                List<Predicate> predicates = new ArrayList<>();
+                
+                // 只查询状态正常的实验室
+                predicates.add(cb.equal(root.get("status"), "0"));
+                
+                // 所属院系
+                if (deptId != null) {
+                    predicates.add(cb.equal(root.get("deptId"), deptId));
+                }
+                
+                // 分类
+                if (categoryId != null) {
+                    predicates.add(cb.equal(root.get("categoryId"), categoryId));
+                }
+                
+                // 最小容纳人数
+                if (minCapacity != null) {
+                    predicates.add(cb.ge(root.get("capacity"), minCapacity));
+                }
+                
+                return cb.and(predicates.toArray(new Predicate[0]));
+            };
+            
+            Page<LabRoomDO> pageResult = labRoomRepository.findAll(spec, pageable);
+            
+            List<LabRoomVO> list = pageResult.getContent().stream()
+                    .map(this::convertToVO)
+                    .collect(Collectors.toList());
+            
+            return new PageResult<>(list, pageResult.getTotalElements(), pageNum);
+        } catch (Exception e) {
+            log.error("查询可用场地列表失败", e);
+            // 如果查询失败，返回空结果
+            return new PageResult<>(new ArrayList<>(), 0L, pageNum);
+        }
+    }
 }

@@ -62,6 +62,46 @@ const routes = [
         component: () => import('@/views/my-reservations/index.vue'),
         meta: { title: '我的预约', icon: 'Calendar' }
       },
+      // 使用管理模块
+      {
+        path: '/usage-manage',
+        name: 'UsageManage',
+        component: () => import('../views/usage-manage/index.vue'),
+        meta: { title: '使用管理', requiresAuth: true, roles: ['ADMIN', 'TEACHER'] },
+        children: [
+          {
+            path: 'lab-usage',
+            name: 'LabUsageRegister',
+            component: () => import('../views/usage-manage/lab-usage/index.vue'),
+            meta: { title: '实验室使用登记', requiresAuth: true, roles: ['ADMIN', 'TEACHER', 'STUDENT'] }
+          },
+          {
+            path: 'equipment-damage',
+            name: 'EquipmentDamageReport',
+            component: () => import('../views/usage-manage/equipment-damage/index.vue'),
+            meta: { title: '设备损耗上报', requiresAuth: true, roles: ['ADMIN', 'TEACHER', 'STUDENT'] }
+          },
+          {
+            path: 'consumable-pickup',
+            name: 'ConsumablePickup',
+            component: () => import('../views/usage-manage/consumable-pickup/index.vue'),
+            meta: { title: '耗材领用登记', requiresAuth: true, roles: ['ADMIN', 'TEACHER', 'STUDENT'] }
+          },
+          {
+            path: 'usage-archive',
+            name: 'UsageArchive',
+            component: () => import('../views/usage-manage/usage-archive/index.vue'),
+            meta: { title: '使用记录归档', requiresAuth: true, roles: ['ADMIN', 'TEACHER'] }
+          }
+        ]
+      },
+      // 设备报修
+      {
+        path: 'equipment-repair',
+        name: 'StudentEquipmentRepair',
+        component: () => import('@/views/equipment-repair/index.vue'),
+        meta: { title: '设备报修', icon: 'Tools' }
+      },
       // 使用记录
       {
         path: 'usage-record',
@@ -133,12 +173,38 @@ const routes = [
         component: () => import('@/views/reservation/index.vue'),
         meta: { title: '设备预约', icon: 'Monitor', resourceType: 'equipment' }
       },
-      // 设备报修
+      // 维护管理模块
       {
-        path: 'equipment-repair',
-        name: 'TeacherEquipmentRepair',
-        component: () => import('@/views/equipment-repair/index.vue'),
-        meta: { title: '设备报修', icon: 'Tools' }
+        path: '/maintenance-manage',
+        name: 'MaintenanceManage',
+        component: () => import('../views/maintenance-manage/index.vue'),
+        meta: { title: '维护管理', requiresAuth: true, roles: ['ADMIN', 'TEACHER'] },
+        children: [
+          {
+            path: 'plan',
+            name: 'MaintenancePlan',
+            component: () => import('../views/maintenance-manage/plan/index.vue'),
+            meta: { title: '设备维护计划', requiresAuth: true, roles: ['ADMIN', 'TEACHER'] }
+          },
+          {
+            path: 'record',
+            name: 'MaintenanceRecord',
+            component: () => import('../views/maintenance-manage/record/index.vue'),
+            meta: { title: '维护记录录入', requiresAuth: true, roles: ['ADMIN', 'TEACHER'] }
+          },
+          {
+            path: 'reminder',
+            name: 'MaintenanceReminder',
+            component: () => import('../views/maintenance-manage/reminder/index.vue'),
+            meta: { title: '维护提醒推送', requiresAuth: true, roles: ['ADMIN', 'TEACHER'] }
+          },
+          {
+            path: 'stock-warning',
+            name: 'StockWarning',
+            component: () => import('../views/maintenance-manage/stock-warning/index.vue'),
+            meta: { title: '耗材库存预警', requiresAuth: true, roles: ['ADMIN', 'TEACHER'] }
+          }
+        ]
       },
       // 耗材管理
       {
@@ -167,6 +233,46 @@ const routes = [
         name: 'TeacherMyReservation',
         component: () => import('@/views/my-reservations/index.vue'),
         meta: { title: '我的预约', icon: 'Calendar' }
+      },
+      // 使用管理模块
+      {
+        path: '/usage-manage',
+        name: 'UsageManage',
+        component: () => import('../views/usage-manage/index.vue'),
+        meta: { title: '使用管理', requiresAuth: true, roles: ['ADMIN', 'TEACHER'] },
+        children: [
+          {
+            path: 'lab-usage',
+            name: 'LabUsageRegister',
+            component: () => import('../views/usage-manage/lab-usage/index.vue'),
+            meta: { title: '实验室使用登记', requiresAuth: true, roles: ['ADMIN', 'TEACHER', 'STUDENT'] }
+          },
+          {
+            path: 'equipment-damage',
+            name: 'EquipmentDamageReport',
+            component: () => import('../views/usage-manage/equipment-damage/index.vue'),
+            meta: { title: '设备损耗上报', requiresAuth: true, roles: ['ADMIN', 'TEACHER', 'STUDENT'] }
+          },
+          {
+            path: 'consumable-pickup',
+            name: 'ConsumablePickup',
+            component: () => import('../views/usage-manage/consumable-pickup/index.vue'),
+            meta: { title: '耗材领用登记', requiresAuth: true, roles: ['ADMIN', 'TEACHER', 'STUDENT'] }
+          },
+          {
+            path: 'usage-archive',
+            name: 'UsageArchive',
+            component: () => import('../views/usage-manage/usage-archive/index.vue'),
+            meta: { title: '使用记录归档', requiresAuth: true, roles: ['ADMIN', 'TEACHER'] }
+          }
+        ]
+      },
+      // 设备报修
+      {
+        path: 'equipment-repair',
+        name: 'TeacherEquipmentRepair',
+        component: () => import('@/views/equipment-repair/index.vue'),
+        meta: { title: '设备报修', icon: 'Tools' }
       },
       // 使用记录
       {
@@ -232,12 +338,38 @@ const routes = [
         component: () => import('@/views/equipment/index.vue'),
         meta: { title: '设备管理', icon: 'Monitor' }
       },
-      // 设备报修管理
+      // 维护管理模块
       {
-        path: 'equipment-repair',
-        name: 'AdminEquipmentRepair',
-        component: () => import('@/views/equipment-repair/index.vue'),
-        meta: { title: '设备报修', icon: 'Tools' }
+        path: '/maintenance-manage',
+        name: 'MaintenanceManage',
+        component: () => import('../views/maintenance-manage/index.vue'),
+        meta: { title: '维护管理', requiresAuth: true, roles: ['ADMIN', 'TEACHER'] },
+        children: [
+          {
+            path: 'plan',
+            name: 'MaintenancePlan',
+            component: () => import('../views/maintenance-manage/plan/index.vue'),
+            meta: { title: '设备维护计划', requiresAuth: true, roles: ['ADMIN', 'TEACHER'] }
+          },
+          {
+            path: 'record',
+            name: 'MaintenanceRecord',
+            component: () => import('../views/maintenance-manage/record/index.vue'),
+            meta: { title: '维护记录录入', requiresAuth: true, roles: ['ADMIN', 'TEACHER'] }
+          },
+          {
+            path: 'reminder',
+            name: 'MaintenanceReminder',
+            component: () => import('../views/maintenance-manage/reminder/index.vue'),
+            meta: { title: '维护提醒推送', requiresAuth: true, roles: ['ADMIN', 'TEACHER'] }
+          },
+          {
+            path: 'stock-warning',
+            name: 'StockWarning',
+            component: () => import('../views/maintenance-manage/stock-warning/index.vue'),
+            meta: { title: '耗材库存预警', requiresAuth: true, roles: ['ADMIN', 'TEACHER'] }
+          }
+        ]
       },
       // 耗材管理
       {
@@ -260,12 +392,80 @@ const routes = [
         component: () => import('@/views/approval/index.vue'),
         meta: { title: '审核管理', icon: 'Checked' }
       },
+      // 使用管理模块
+      {
+        path: '/usage-manage',
+        name: 'UsageManage',
+        component: () => import('../views/usage-manage/index.vue'),
+        meta: { title: '使用管理', requiresAuth: true, roles: ['ADMIN', 'TEACHER'] },
+        children: [
+          {
+            path: 'lab-usage',
+            name: 'LabUsageRegister',
+            component: () => import('../views/usage-manage/lab-usage/index.vue'),
+            meta: { title: '实验室使用登记', requiresAuth: true, roles: ['ADMIN', 'TEACHER', 'STUDENT'] }
+          },
+          {
+            path: 'equipment-damage',
+            name: 'EquipmentDamageReport',
+            component: () => import('../views/usage-manage/equipment-damage/index.vue'),
+            meta: { title: '设备损耗上报', requiresAuth: true, roles: ['ADMIN', 'TEACHER', 'STUDENT'] }
+          },
+          {
+            path: 'consumable-pickup',
+            name: 'ConsumablePickup',
+            component: () => import('../views/usage-manage/consumable-pickup/index.vue'),
+            meta: { title: '耗材领用登记', requiresAuth: true, roles: ['ADMIN', 'TEACHER', 'STUDENT'] }
+          },
+          {
+            path: 'usage-archive',
+            name: 'UsageArchive',
+            component: () => import('../views/usage-manage/usage-archive/index.vue'),
+            meta: { title: '使用记录归档', requiresAuth: true, roles: ['ADMIN', 'TEACHER'] }
+          }
+        ]
+      },
       // 使用记录
       {
         path: 'usage-record',
         name: 'AdminUsageRecord',
         component: () => import('@/views/usage-records/index.vue'),
         meta: { title: '使用记录', icon: 'Document' }
+      },
+      // 设备报修
+      {
+        path: 'equipment-repair',
+        name: 'AdminEquipmentRepair',
+        component: () => import('@/views/equipment-repair/index.vue'),
+        meta: { title: '设备报修', icon: 'Tools' }
+      },
+      // 场地预约（管理员也可以预约）
+      {
+        path: 'lab-room-reservation',
+        name: 'AdminLabRoomReservation',
+        component: () => import('@/views/reservation/index.vue'),
+        meta: { title: '场地预约', icon: 'Location', resourceType: 'lab_room' }
+      },
+      // 设备预约
+      {
+        path: 'equipment-reservation',
+        name: 'AdminEquipmentReservation',
+        component: () => import('@/views/reservation/index.vue'),
+        meta: { title: '设备预约', icon: 'Monitor', resourceType: 'equipment' }
+      },
+      // 耗材预约
+      {
+        path: 'consumable-reservation',
+        name: 'AdminConsumableReservation',
+        component: () => import('@/views/consumable-reservation/index.vue'),
+        meta: { title: '耗材预约', icon: 'Box', resourceType: 'consumable' }
+      },
+      // 我的预约
+      {
+        path: 'my-reservation',
+        name: 'AdminMyReservation',
+        component: () => import('@/views/my-reservations/index.vue'),
+        meta: { title: '我的预约', icon: 'Calendar' }
       },
       // 违规管理
       {

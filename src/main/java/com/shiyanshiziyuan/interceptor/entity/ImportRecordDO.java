@@ -7,7 +7,8 @@ import lombok.EqualsAndHashCode;
 import java.time.LocalDateTime;
 
 /**
- * 批量导入记录实体类
+ * 导入记录实体类
+ * 用于记录批量导入操作的历史记录
  * 
  * @author deqi1
  * @since 2024-01-01

@@ -4,6 +4,7 @@ import com.shiyanshiziyuan.interceptor.entity.EquipmentDO;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -18,7 +19,7 @@ import java.util.Optional;
  * @since 2024-01-01
  */
 @Repository
-public interface EquipmentRepository extends JpaRepository<EquipmentDO, Long> {
+public interface EquipmentRepository extends JpaRepository<EquipmentDO, Long>, JpaSpecificationExecutor<EquipmentDO> {
 
     /**
      * 根据设备编号查询设备
@@ -132,8 +133,49 @@ public interface EquipmentRepository extends JpaRepository<EquipmentDO, Long> {
     /**
      * 统计院系设备数量
      *
-     * @param deptId 院系ID
+     * @param deptId 院系 ID
      * @return 数量
      */
     long countByDeptId(Long deptId);
+
+    /**
+     * 根据状态分页查询设备
+     *
+     * @param status 状态
+     * @param pageable 分页参数
+     * @return 分页结果
+     */
+    Page<EquipmentDO> findByStatus(String status, Pageable pageable);
+
+    /**
+     * 根据状态和院系 ID 分页查询设备
+     *
+     * @param status 状态
+     * @param deptId 院系 ID
+     * @param pageable 分页参数
+     * @return 分页结果
+     */
+    Page<EquipmentDO> findByStatusAndDeptId(String status, Long deptId, Pageable pageable);
+
+    /**
+     * 根据状态和可用数量分页查询设备
+     *
+     * @param status 状态
+     * @param minQuantity 最小可用数量
+     * @param pageable 分页参数
+     * @return 分页结果
+     */
+    Page<EquipmentDO> findByStatusAndAvailableQuantityGreaterThanEqual(String status, Integer minQuantity, Pageable pageable);
+
+    /**
+     * 根据状态、院系 ID 和可用数量分页查询设备
+     *
+     * @param status 状态
+     * @param deptId 院系 ID
+     * @param minQuantity 最小可用数量
+     * @param pageable 分页参数
+     * @return 分页结果
+     */
+    Page<EquipmentDO> findByStatusAndDeptIdAndAvailableQuantityGreaterThanEqual(
+            String status, Long deptId, Integer minQuantity, Pageable pageable);
 }

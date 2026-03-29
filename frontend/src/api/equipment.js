@@ -1,7 +1,7 @@
 import request from '@/utils/request'
 
-// 获取设备列表
-export function getEquipmentList(params) {
+// 查询设备列表（分页）
+export function listEquipment(params) {
   return request({
     url: '/api/equipment',
     method: 'get',
@@ -9,15 +9,36 @@ export function getEquipmentList(params) {
   })
 }
 
-// 获取设备详情
-export function getEquipmentById(id) {
+// 别名：兼容旧代码
+export const getEquipmentList = listEquipment
+
+// 获取可用设备列表（分页）
+export function getAvailableEquipmentPage(params) {
+  return request({
+    url: '/api/equipment/available/paged',
+    method: 'get',
+    params
+  })
+}
+
+// 获取单个设备信息
+export function getEquipment(id) {
   return request({
     url: `/api/equipment/${id}`,
     method: 'get'
   })
 }
 
-// 创建设备
+// 新增设备
+export function addEquipment(data) {
+  return request({
+    url: '/api/equipment',
+    method: 'post',
+    data
+  })
+}
+
+// 新增设备（兼容别名）
 export function createEquipment(data) {
   return request({
     url: '/api/equipment',
@@ -26,7 +47,7 @@ export function createEquipment(data) {
   })
 }
 
-// 更新设备
+// 修改设备
 export function updateEquipment(id, data) {
   return request({
     url: `/api/equipment/${id}`,
@@ -52,10 +73,12 @@ export function updateEquipmentStatus(id, status) {
   })
 }
 
-// 获取设备状态统计
-export function getEquipmentStatistics() {
+// 导出 Excel
+export function exportEquipmentExcel(params) {
   return request({
-    url: '/api/equipment/statistics/status',
-    method: 'get'
+    url: '/api/equipment/export',
+    method: 'get',
+    params,
+    responseType: 'blob'
   })
 }

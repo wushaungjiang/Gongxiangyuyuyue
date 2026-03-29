@@ -54,6 +54,36 @@ public class ApprovalRecordVO {
     private String comment;
 
     /**
+     * 资源名称
+     */
+    private String resourceName;
+
+    /**
+     * 预约人
+     */
+    private String userName;
+
+    /**
+     * 开始时间
+     */
+    private LocalDateTime startTime;
+
+    /**
+     * 结束时间
+     */
+    private LocalDateTime endTime;
+
+    /**
+     * 预约原因
+     */
+    private String purpose;
+
+    /**
+     * 联系电话
+     */
+    private String phone;
+
+    /**
      * 创建时间
      */
     private LocalDateTime createTime;

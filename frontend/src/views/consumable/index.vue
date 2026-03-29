@@ -48,19 +48,18 @@
         <el-table-column prop="consumableName" label="耗材名称" min-width="150" />
         <el-table-column prop="specification" label="规格型号" width="120" />
         <el-table-column prop="unit" label="单位" width="80" />
-        <el-table-column prop="stock" label="库存数量" width="100">
+        <el-table-column prop="stockQuantity" label="库存数量" width="100">
           <template #default="{ row }">
-            <span :class="{ 'low-stock': row.stock <= row.warningStock }">
-              {{ row.stock }}
+            <span :class="{ 'low-stock': row.stockQuantity <= row.warningThreshold }">
+              {{ row.stockQuantity }}
             </span>
           </template>
         </el-table-column>
-        <el-table-column prop="warningStock" label="预警阈值" width="100" />
-        <el-table-column prop="location" label="存放位置" min-width="150" />
+        <el-table-column prop="warningThreshold" label="预警阈值" width="100" />
         <el-table-column label="库存状态" width="100">
           <template #default="{ row }">
-            <el-tag :type="row.stock <= row.warningStock ? 'danger' : 'success'">
-              {{ row.stock <= row.warningStock ? '库存不足' : '正常' }}
+            <el-tag :type="row.stockQuantity <= row.warningThreshold ? 'danger' : 'success'">
+              {{ row.stockQuantity <= row.warningThreshold ? '库存不足' : '正常' }}
             </el-tag>
           </template>
         </el-table-column>
@@ -198,9 +197,8 @@ const form = reactive({
   consumableName: '',
   specification: '',
   unit: '',
-  stock: 0,
-  warningStock: 0,
-  location: '',
+  stockQuantity: 0,
+  warningThreshold: 0,
   remark: ''
 })
 
@@ -211,8 +209,8 @@ const stockForm = reactive({
 const rules = {
   consumableName: [{ required: true, message: '请输入耗材名称', trigger: 'blur' }],
   unit: [{ required: true, message: '请输入单位', trigger: 'blur' }],
-  stock: [{ required: true, message: '请输入库存数量', trigger: 'blur' }],
-  warningStock: [{ required: true, message: '请输入预警阈值', trigger: 'blur' }]
+  stockQuantity: [{ required: true, message: '请输入库存数量', trigger: 'blur' }],
+  warningThreshold: [{ required: true, message: '请输入预警阈值', trigger: 'blur' }]
 }
 
 const canEdit = computed(() => userStore.isAdmin || userStore.role === 'manager')
@@ -224,6 +222,9 @@ const loadData = async () => {
     const res = await getConsumableList(queryParams)
     tableData.value = res.data?.list || []
     total.value = res.data?.total || 0
+  } catch (error) {
+    console.error('加载耗材列表失败:', error)
+    ElMessage.error('加载耗材列表失败')
   } finally {
     loading.value = false
   }
@@ -244,11 +245,11 @@ const resetForm = () => {
   Object.assign(form, {
     id: null,
     consumableName: '',
+    consumableCode: '',
     specification: '',
     unit: '',
-    stock: 0,
-    warningStock: 0,
-    location: '',
+    stockQuantity: 0,
+    warningThreshold: 0,
     remark: ''
   })
 }
@@ -292,7 +293,7 @@ const handleDelete = async (row) => {
 
 const handleStock = (row) => {
   currentId.value = row.id
-  currentStock.value = row.stock
+  currentStock.value = row.stockQuantity
   stockForm.quantity = 0
   stockVisible.value = true
 }

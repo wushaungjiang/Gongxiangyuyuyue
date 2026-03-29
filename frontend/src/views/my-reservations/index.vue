@@ -61,9 +61,9 @@
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="createdAt" label="创建时间" width="160">
+        <el-table-column prop="createTime" label="创建时间" width="160">
           <template #default="{ row }">
-            {{ formatDateTime(row.createdAt) }}
+            {{ formatDateTime(row.createTime) }}
           </template>
         </el-table-column>
         <el-table-column label="操作" width="200" fixed="right">
@@ -125,7 +125,7 @@
           </el-tag>
         </el-descriptions-item>
         <el-descriptions-item label="创建时间">
-          {{ formatDateTime(currentDetail.createdAt) }}
+          {{ formatDateTime(currentDetail.createTime) }}
         </el-descriptions-item>
         <el-descriptions-item label="审批人">{{ currentDetail.approverName || '-' }}</el-descriptions-item>
         <el-descriptions-item label="审批时间">
@@ -186,18 +186,25 @@ const loadData = async () => {
 
     // 根据选择的类型加载不同数据
     if (reservationType.value === 'all' || reservationType.value === 'lab' || reservationType.value === 'equipment') {
-      const res = await getMyReservations(params)
-      const data = res.data.data.map(item => ({
+      // 构建场地/设备预约查询参数
+      const reservationParams = { ...params }
+      if (reservationType.value === 'lab') {
+        reservationParams.resourceType = '1' // 场地
+      } else if (reservationType.value === 'equipment') {
+        reservationParams.resourceType = '2' // 设备
+      }
+      const res = await getMyReservations(reservationParams)
+      const data = (res.data?.list || []).map(item => ({
         ...item,
         reservationType: item.resourceType,
-        resourceName: item.labRoomName || item.equipmentName
+        resourceName: item.resourceName
       }))
       results = results.concat(data)
     }
 
     if (reservationType.value === 'all' || reservationType.value === 'consumable') {
       const res = await getMyConsumableReservations(params)
-      const data = res.data.data.map(item => ({
+      const data = (res.data?.list || []).map(item => ({
         ...item,
         reservationType: 'consumable',
         resourceName: item.consumableName
@@ -206,7 +213,11 @@ const loadData = async () => {
     }
 
     // 按创建时间排序
-    results.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+    results.sort((a, b) => {
+      const timeA = a.createTime
+      const timeB = b.createTime
+      return new Date(timeB) - new Date(timeA)
+    })
     
     // 分页处理
     pagination.total = results.length
@@ -283,6 +294,8 @@ const getStatusType = (status) => {
 
 const getTypeName = (type) => {
   const map = {
+    '1': '场地',
+    '2': '设备',
     'lab': '场地',
     'equipment': '设备',
     'consumable': '耗材'
@@ -292,6 +305,8 @@ const getTypeName = (type) => {
 
 const getTypeTag = (type) => {
   const map = {
+    '1': '',
+    '2': 'success',
     'lab': '',
     'equipment': 'success',
     'consumable': 'warning'

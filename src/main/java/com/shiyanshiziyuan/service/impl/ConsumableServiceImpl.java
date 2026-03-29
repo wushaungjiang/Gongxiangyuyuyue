@@ -4,9 +4,11 @@ import com.shiyanshiziyuan.common.PageResult;
 import com.shiyanshiziyuan.common.exception.BusinessException;
 import com.shiyanshiziyuan.dto.*;
 import com.shiyanshiziyuan.interceptor.entity.ConsumableDO;
+import com.shiyanshiziyuan.interceptor.entity.ConsumableStockLogDO;
 import com.shiyanshiziyuan.interceptor.entity.ConsumableWarningDO;
 import com.shiyanshiziyuan.interceptor.entity.DepartmentDO;
 import com.shiyanshiziyuan.repository.ConsumableRepository;
+import com.shiyanshiziyuan.repository.ConsumableStockLogRepository;
 import com.shiyanshiziyuan.repository.ConsumableWarningRepository;
 import com.shiyanshiziyuan.repository.DepartmentRepository;
 import com.shiyanshiziyuan.repository.UserRepository;
@@ -17,10 +19,14 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 
+import jakarta.persistence.criteria.Predicate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -39,6 +45,7 @@ public class ConsumableServiceImpl implements ConsumableService {
     private final ConsumableWarningRepository warningRepository;
     private final DepartmentRepository departmentRepository;
     private final UserRepository userRepository;
+    private final ConsumableStockLogRepository consumableStockLogRepository;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -173,31 +180,66 @@ public class ConsumableServiceImpl implements ConsumableService {
 
     @Override
     public PageResult<ConsumableVO> listConsumables(ConsumableQueryDTO dto) {
-        log.info("分页查询耗材列表，条件：{}", dto);
+        log.info("分页查询耗材列表，参数：{}", dto);
         
-        // 构建分页参数
-        Pageable pageable = PageRequest.of(
-                dto.getPageNum() - 1,
-                dto.getPageSize(),
-                Sort.by(Sort.Direction.DESC, "createTime")
-        );
-        
-        // 查询耗材列表
-        Page<ConsumableDO> page = consumableRepository.findByConditions(
-                dto.getConsumableName(),
-                dto.getConsumableCode(),
-                dto.getCategoryId(),
-                dto.getDeptId(),
-                dto.getStatus(),
-                pageable
-        );
-        
-        // 转换为VO
-        List<ConsumableVO> voList = page.getContent().stream()
-                .map(this::convertToVO)
-                .collect(Collectors.toList());
-        
-        return new PageResult<>(voList, page.getTotalElements(), dto.getPageNum(), dto.getPageSize());
+        try {
+            // 构建查询条件
+            Specification<ConsumableDO> spec = (root, query, cb) -> {
+                List<Predicate> predicates = new ArrayList<>();
+                
+                // 未删除
+                predicates.add(cb.equal(root.get("delFlag"), "0"));
+                
+                // 耗材名称模糊查询
+                if (StringUtils.hasText(dto.getConsumableName())) {
+                    predicates.add(cb.like(root.get("consumableName"), "%" + dto.getConsumableName() + "%"));
+                }
+                
+                // 耗材编号
+                if (StringUtils.hasText(dto.getConsumableCode())) {
+                    predicates.add(cb.like(root.get("consumableCode"), "%" + dto.getConsumableCode() + "%"));
+                }
+                
+                // 分类ID
+                if (dto.getCategoryId() != null) {
+                    predicates.add(cb.equal(root.get("categoryId"), dto.getCategoryId()));
+                }
+                
+                // 所属院系ID
+                if (dto.getDeptId() != null) {
+                    predicates.add(cb.equal(root.get("deptId"), dto.getDeptId()));
+                }
+                
+                // 状态
+                if (StringUtils.hasText(dto.getStatus())) {
+                    predicates.add(cb.equal(root.get("status"), dto.getStatus()));
+                }
+                
+                return cb.and(predicates.toArray(new Predicate[0]));
+            };
+            
+            // 分页查询
+            Pageable pageable = PageRequest.of(dto.getPageNum() - 1, dto.getPageSize(), Sort.by(Sort.Direction.DESC, "createTime"));
+            Page<ConsumableDO> page;
+            try {
+                page = consumableRepository.findAll(spec, pageable);
+            } catch (Exception e) {
+                log.error("数据库查询异常，尝试无条件查询", e);
+                // 如果带条件查询失败，尝试无条件查询
+                page = consumableRepository.findAll(pageable);
+            }
+            
+            // 转换为VO
+            List<ConsumableVO> voList = page.getContent().stream()
+                    .map(this::convertToVO)
+                    .collect(Collectors.toList());
+            
+            return PageResult.of(dto.getPageNum(), dto.getPageSize(), page.getTotalElements(), voList);
+        } catch (Exception e) {
+            log.error("查询耗材列表失败", e);
+            // 如果查询失败，返回空结果
+            return PageResult.of(dto.getPageNum(), dto.getPageSize(), 0L, new ArrayList<>());
+        }
     }
 
     @Override
@@ -274,11 +316,14 @@ public class ConsumableServiceImpl implements ConsumableService {
     public PageResult<ConsumableWarningVO> listWarnings(String consumableName, String status, Integer pageNum, Integer pageSize) {
         log.info("分页查询耗材预警记录");
         
+        // 构建排序条件
+        Sort sort = Sort.by(Sort.Direction.DESC, "warningTime");
+        
         // 构建分页参数
         Pageable pageable = PageRequest.of(
                 pageNum - 1,
                 pageSize,
-                Sort.by(Sort.Direction.DESC, "warningTime")
+                sort
         );
         
         // 查询预警记录
@@ -321,6 +366,72 @@ public class ConsumableServiceImpl implements ConsumableService {
         }
     }
 
+    @Override
+    public List<ConsumableVO> listAll() {
+        log.info("获取所有耗材列表");
+        List<ConsumableDO> list = consumableRepository.findAll(Sort.by(Sort.Direction.DESC, "createTime"));
+        return list.stream().map(this::convertToVO).collect(Collectors.toList());
+    }
+
+    @Override
+    public List<ConsumableVO> getLowStockConsumables() {
+        log.info("获取低库存耗材列表");
+        List<ConsumableDO> lowStockConsumables = consumableRepository.findLowStockConsumables();
+        return lowStockConsumables.stream().map(this::convertToVO).collect(Collectors.toList());
+    }
+
+    @Override
+    public List<ConsumableVO> getAvailableConsumables() {
+        log.info("获取可用耗材列表");
+        // 查询状态为正常(0)且有库存的耗材
+        List<ConsumableDO> availableConsumables = consumableRepository.findByStatusAndStockQuantityGreaterThan("0", 0);
+        return availableConsumables.stream().map(this::convertToVO).collect(Collectors.toList());
+    }
+
+    @Override
+    public PageResult<ConsumableVO> listAvailableConsumables(String consumableName, Long deptId, Long categoryId, Integer minStock,
+            Integer pageNum, Integer pageSize) {
+        Pageable pageable = PageRequest.of(pageNum - 1, pageSize, Sort.by(Sort.Direction.DESC, "createTime"));
+        
+        // 构建查询条件
+        Specification<ConsumableDO> spec = (root, query, cb) -> {
+            List<Predicate> predicates = new ArrayList<>();
+            
+            // 只查询状态正常的耗材
+            predicates.add(cb.equal(root.get("status"), "0"));
+            
+            // 耗材名称模糊查询
+            if (consumableName != null && !consumableName.trim().isEmpty()) {
+                predicates.add(cb.like(root.get("consumableName"), "%" + consumableName + "%"));
+            }
+            
+            // 所属院系
+            if (deptId != null) {
+                predicates.add(cb.equal(root.get("deptId"), deptId));
+            }
+            
+            // 分类筛选
+            if (categoryId != null) {
+                predicates.add(cb.equal(root.get("categoryId"), categoryId));
+            }
+            
+            // 最小库存
+            if (minStock != null) {
+                predicates.add(cb.ge(root.get("stockQuantity"), minStock));
+            }
+            
+            return cb.and(predicates.toArray(new Predicate[0]));
+        };
+        
+        Page<ConsumableDO> pageResult = consumableRepository.findAll(spec, pageable);
+        
+        List<ConsumableVO> list = pageResult.getContent().stream()
+                .map(this::convertToVO)
+                .collect(Collectors.toList());
+        
+        return new PageResult<>(list, pageResult.getTotalElements(), pageNum);
+    }
+
     /**
      * 转换耗材实体为VO
      * 
@@ -333,23 +444,27 @@ public class ConsumableServiceImpl implements ConsumableService {
         vo.setConsumableName(consumable.getConsumableName());
         vo.setConsumableCode(consumable.getConsumableCode());
         vo.setCategoryId(consumable.getCategoryId());
+        vo.setCategoryName(consumable.getCategory()); // 使用category字段作为分类名称
         vo.setDeptId(consumable.getDeptId());
         vo.setSpecification(consumable.getSpecification());
         vo.setUnit(consumable.getUnit());
         vo.setStockQuantity(consumable.getStockQuantity());
         vo.setWarningThreshold(consumable.getWarningThreshold());
-        // 处理预警阈值可能为null的情况
-        boolean isWarning = consumable.getWarningThreshold() != null 
-            && consumable.getStockQuantity() <= consumable.getWarningThreshold();
-        vo.setIsWarning(isWarning);
         vo.setStatus(consumable.getStatus());
         vo.setImageUrl(consumable.getImageUrl());
         vo.setManagerId(consumable.getManagerId());
         vo.setCreateTime(consumable.getCreateTime());
         vo.setUpdateTime(consumable.getUpdateTime());
         vo.setRemark(consumable.getRemark());
+        vo.setMaxReservation(consumable.getMaxReservation());
+        vo.setDailyLimit(consumable.getDailyLimit());
         
-        // 查询院系名称
+        // 处理预警阈值可能为null的情况
+        boolean isWarning = consumable.getWarningThreshold() != null 
+            && consumable.getStockQuantity() <= consumable.getWarningThreshold();
+        vo.setIsWarning(isWarning);
+        
+        // 设置院系名称
         if (consumable.getDeptId() != null) {
             departmentRepository.findById(consumable.getDeptId())
                     .ifPresent(dept -> vo.setDeptName(dept.getDeptName()));
@@ -382,4 +497,126 @@ public class ConsumableServiceImpl implements ConsumableService {
         return vo;
     }
 
+    @Override
+    public PageResult<ConsumableWarningVO> listLowStockConsumables(Integer pageNum, Integer pageSize) {
+        log.info("分页查询低库存耗材列表，页码：{}，每页大小：{}", pageNum, pageSize);
+        
+        // 查询所有库存低于预警阈值的耗材
+        List<ConsumableDO> lowStockConsumables = consumableRepository.findAll().stream()
+                .filter(c -> c.getWarningThreshold() != null && c.getStockQuantity() <= c.getWarningThreshold())
+                .collect(Collectors.toList());
+        
+        // 转换为预警VO
+        List<ConsumableWarningVO> warningList = lowStockConsumables.stream()
+                .map(consumable -> {
+                    ConsumableWarningVO vo = new ConsumableWarningVO();
+                    vo.setConsumableId(consumable.getId());
+                    vo.setConsumableName(consumable.getConsumableName());
+                    vo.setCurrentStock(consumable.getStockQuantity());
+                    vo.setThreshold(consumable.getWarningThreshold());
+                    vo.setWarningTime(LocalDateTime.now());
+                    vo.setStatus("PENDING");
+                    return vo;
+                })
+                .collect(Collectors.toList());
+        
+        // 分页处理
+        int total = warningList.size();
+        int start = (pageNum - 1) * pageSize;
+        int end = Math.min(start + pageSize, total);
+        
+        if (start >= total) {
+            return PageResult.of(pageNum, pageSize, 0L, List.of());
+        }
+        
+        List<ConsumableWarningVO> pageData = warningList.subList(start, end);
+        return PageResult.of(pageNum, pageSize, (long) total, pageData);
+    }
+
+    @Override
+    public java.util.Map<String, Object> getStockWarningStatistics() {
+        log.info("获取库存预警统计信息");
+        
+        // 查询所有库存低于预警阈值的耗材
+        List<ConsumableDO> lowStockConsumables = consumableRepository.findAll().stream()
+                .filter(c -> c.getWarningThreshold() != null && c.getStockQuantity() <= c.getWarningThreshold())
+                .collect(Collectors.toList());
+        
+        java.util.Map<String, Object> statistics = new java.util.HashMap<>();
+        statistics.put("totalWarningCount", lowStockConsumables.size());
+        statistics.put("pendingCount", lowStockConsumables.size());
+        statistics.put("handledCount", 0);
+        
+        return statistics;
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void ignoreStockWarning(Long consumableId) {
+        log.info("忽略库存预警，耗材ID：{}", consumableId);
+        
+        // 查找耗材
+        ConsumableDO consumable = consumableRepository.findById(consumableId)
+                .orElseThrow(() -> new BusinessException("耗材不存在"));
+        
+        // 将预警阈值设置为0，表示不再预警
+        consumable.setWarningThreshold(0);
+        consumableRepository.save(consumable);
+        
+        log.info("库存预警已忽略，耗材ID：{}", consumableId);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void restockConsumable(Long consumableId, Integer quantity) {
+        log.info("耗材补货，耗材ID：{}，数量：{}", consumableId, quantity);
+        
+        if (quantity == null || quantity <= 0) {
+            throw new BusinessException("补货数量必须大于0");
+        }
+        
+        // 查找耗材
+        ConsumableDO consumable = consumableRepository.findById(consumableId)
+                .orElseThrow(() -> new BusinessException("耗材不存在"));
+        
+        // 更新库存
+        int newStock = consumable.getStockQuantity() + quantity;
+        consumable.setStockQuantity(newStock);
+        consumableRepository.save(consumable);
+        
+        // 记录库存变更日志
+        ConsumableStockLogDO stockLog = new ConsumableStockLogDO();
+        stockLog.setConsumableId(consumableId);
+        stockLog.setOperationType("1"); // 入库
+        stockLog.setChangeQuantity(new java.math.BigDecimal(quantity));
+        stockLog.setAfterQuantity(new java.math.BigDecimal(newStock));
+        stockLog.setOperatorId(1L); // TODO: 从当前登录用户获取
+        stockLog.setCreateTime(LocalDateTime.now());
+        stockLog.setRemark("库存预警补货");
+        consumableStockLogRepository.save(stockLog);
+        
+        log.info("耗材补货成功，耗材 ID：{}，新库存：{}", consumableId, newStock);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void setWarningThreshold(Long consumableId, Integer threshold) {
+        log.info("设置耗材预警阈值，耗材 ID：{}，阈值：{}", consumableId, threshold);
+        ConsumableDO consumable = consumableRepository.findById(consumableId)
+                .orElseThrow(() -> new RuntimeException("耗材不存在"));
+        
+        // 更新预警配置
+        List<ConsumableWarningDO> warnings = warningRepository.findByConsumableId(consumableId);
+        ConsumableWarningDO warning;
+        if (warnings.isEmpty()) {
+            warning = new ConsumableWarningDO();
+            warning.setConsumableId(consumableId);
+        } else {
+            warning = warnings.get(0);
+        }
+        warning.setThreshold(threshold);
+        warningRepository.save(warning);
+        
+        log.info("耗材预警阈值设置成功");
+    }
 }

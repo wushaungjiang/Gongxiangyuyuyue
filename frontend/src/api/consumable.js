@@ -1,7 +1,7 @@
 import request from '@/utils/request'
 
-// 获取耗材列表
-export function getConsumableList(params) {
+// 查询耗材列表（分页）
+export function listConsumables(params) {
   return request({
     url: '/api/consumables',
     method: 'get',
@@ -9,7 +9,42 @@ export function getConsumableList(params) {
   })
 }
 
-// 获取耗材详情
+// 获取可用耗材列表（分页）
+export function getAvailableConsumablesPage(params) {
+  return request({
+    url: '/api/consumables/available/page',
+    method: 'get',
+    params
+  })
+}
+
+// 获取可用耗材列表（兼容旧路径）
+export function getAvailableConsumablesList(params) {
+  return request({
+    url: '/api/consumables/available/list',
+    method: 'get',
+    params
+  })
+}
+
+// 获取可用耗材列表（兼容别名）
+export function getAvailableConsumables(params) {
+  return request({
+    url: '/api/consumables/available/page',
+    method: 'get',
+    params
+  })
+}
+
+// 获取单个耗材信息
+export function getConsumable(id) {
+  return request({
+    url: `/api/consumables/${id}`,
+    method: 'get'
+  })
+}
+
+// 获取单个耗材信息（兼容别名）
 export function getConsumableById(id) {
   return request({
     url: `/api/consumables/${id}`,
@@ -17,7 +52,7 @@ export function getConsumableById(id) {
   })
 }
 
-// 创建耗材
+// 新增耗材
 export function createConsumable(data) {
   return request({
     url: '/api/consumables',
@@ -26,7 +61,7 @@ export function createConsumable(data) {
   })
 }
 
-// 更新耗材
+// 修改耗材
 export function updateConsumable(id, data) {
   return request({
     url: `/api/consumables/${id}`,
@@ -43,37 +78,48 @@ export function deleteConsumable(id) {
   })
 }
 
-// 入库
-export function stockIn(id, data) {
-  return request({
-    url: `/api/consumables/${id}/stock-in`,
-    method: 'put',
-    data
-  })
-}
-
-// 出库
-export function stockOut(id, data) {
-  return request({
-    url: `/api/consumables/${id}/stock-out`,
-    method: 'put',
-    data
-  })
-}
-
-// 获取库存预警列表
-export function getWarningList() {
-  return request({
-    url: '/api/consumables/warnings',
-    method: 'get'
-  })
-}
-
 // 更新库存
-export function updateStock(id, data) {
+export function updateStock(id, quantity) {
   return request({
     url: `/api/consumables/${id}/stock`,
     method: 'put',
+    params: { quantity }
+  })
+}
+
+// 新增耗材（兼容别名）
+export function addConsumable(data) {
+  return request({
+    url: '/api/consumables',
+    method: 'post',
     data
+  })
+}
+
+// 导出 Excel
+export function exportConsumableExcel(params) {
+  return request({
+    url: '/api/consumables/export',
+    method: 'get',
+    params,
+    responseType: 'blob'
+  })
+}
+
+// 获取耗材预警列表（分页）
+export function getWarningList(params) {
+  return request({
+    url: '/api/consumables/warnings/list',
+    method: 'get',
+    params
+  })
+}
+
+// 获取耗材列表（分页）
+export function getConsumableList(params) {
+  return request({
+    url: '/api/consumables',
+    method: 'get',
+    params
   })
 }

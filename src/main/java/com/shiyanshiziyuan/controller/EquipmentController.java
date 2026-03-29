@@ -154,6 +154,29 @@ public class EquipmentController {
     }
 
     /**
+     * 分页查询可用设备列表（支持筛选）
+     * 
+     * @param deptId 院系 ID（可选）
+     * @param minStock 最小库存（可选）
+     * @param pageNum 页码
+     * @param pageSize 每页数量
+     * @return 分页结果
+     */
+    @GetMapping("/available/paged")
+    public Result<PageResult<EquipmentVO>> listAvailableEquipmentPaged(
+            @RequestParam(required = false) Long deptId,
+            @RequestParam(required = false) Long categoryId,
+            @RequestParam(required = false) Integer minStock,
+            @RequestParam(defaultValue = "1") Integer pageNum,
+            @RequestParam(defaultValue = "12") Integer pageSize) {
+        log.info("分页查询可用设备列表，deptId={}, categoryId={}, minStock={}, pageNum={}, pageSize={}", 
+                deptId, categoryId, minStock, pageNum, pageSize);
+        PageResult<EquipmentVO> pageResult = equipmentService.listAvailableEquipmentPaged(
+                deptId, categoryId, minStock, pageNum, pageSize);
+        return Result.success(pageResult);
+    }
+
+    /**
      * 上传设备图片
      * 
      * @param id 设备ID
@@ -191,6 +214,18 @@ public class EquipmentController {
         log.info("统计院系ID为{}的设备数量", deptId);
         long count = equipmentService.countEquipmentByDeptId(deptId);
         return Result.success(count);
+    }
+
+    /**
+     * 获取可用设备列表（状态为空闲）
+     * 
+     * @return 可用设备列表
+     */
+    @GetMapping("/available")
+    public Result<List<EquipmentVO>> getAvailableEquipment() {
+        log.info("查询可用设备列表");
+        List<EquipmentVO> equipmentList = equipmentService.getEquipmentByStatus("0");
+        return Result.success(equipmentList);
     }
 
 }

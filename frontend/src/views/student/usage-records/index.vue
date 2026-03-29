@@ -30,25 +30,21 @@
           <el-table :data="recordList" v-loading="loading" border>
             <el-table-column prop="resourceType" label="类型" width="80">
               <template #default="{ row }">
-                <el-tag v-if="row.resourceType === 'LAB_ROOM'" type="success" size="small">场地</el-tag>
-                <el-tag v-else-if="row.resourceType === 'EQUIPMENT'" type="warning" size="small">设备</el-tag>
-                <el-tag v-else-if="row.resourceType === 'CONSUMABLE'" type="info" size="small">耗材</el-tag>
+                <el-tag v-if="row.resourceType === 'lab'" type="success" size="small">场地</el-tag>
+                <el-tag v-else-if="row.resourceType === 'equipment'" type="warning" size="small">设备</el-tag>
+                <el-tag v-else-if="row.resourceType === 'consumable'" type="info" size="small">耗材</el-tag>
               </template>
             </el-table-column>
             <el-table-column prop="resourceName" label="资源名称" />
-            <el-table-column prop="useDate" label="使用日期" width="120" />
-            <el-table-column label="使用时间" width="120">
+            <el-table-column label="使用时间" width="200">
               <template #default="{ row }">
-                {{ row.startTime }} - {{ row.endTime }}
+                {{ formatDateTime(row.startTime) }} ~ {{ formatDateTime(row.endTime) }}
               </template>
             </el-table-column>
-            <el-table-column prop="quantity" label="数量" width="80" />
-            <el-table-column prop="purpose" label="使用目的" show-overflow-tooltip />
-            <el-table-column prop="status" label="状态" width="80">
+            <el-table-column prop="usageContent" label="使用内容" show-overflow-tooltip />
+            <el-table-column prop="createTime" label="创建时间" width="160">
               <template #default="{ row }">
-                <el-tag v-if="row.status === 'COMPLETED'" type="success">已完成</el-tag>
-                <el-tag v-else-if="row.status === 'CANCELLED'" type="info">已取消</el-tag>
-                <el-tag v-else-if="row.status === 'VIOLATION'" type="danger">违规</el-tag>
+                {{ formatDateTime(row.createTime) }}
               </template>
             </el-table-column>
             <el-table-column label="操作" width="100">
@@ -75,23 +71,42 @@
           <el-table :data="violationList" v-loading="violationLoading" border>
             <el-table-column prop="resourceType" label="类型" width="80">
               <template #default="{ row }">
-                <el-tag v-if="row.resourceType === 'LAB_ROOM'" type="success" size="small">场地</el-tag>
-                <el-tag v-else-if="row.resourceType === 'EQUIPMENT'" type="warning" size="small">设备</el-tag>
-                <el-tag v-else-if="row.resourceType === 'CONSUMABLE'" type="info" size="small">耗材</el-tag>
+                <el-tag v-if="row.resourceType === 'lab'" type="success" size="small">场地</el-tag>
+                <el-tag v-else-if="row.resourceType === 'equipment'" type="warning" size="small">设备</el-tag>
+                <el-tag v-else-if="row.resourceType === 'consumable'" type="info" size="small">耗材</el-tag>
+                <el-tag v-else type="info" size="small">{{ row.resourceTypeText || '未知' }}</el-tag>
               </template>
             </el-table-column>
-            <el-table-column prop="resourceName" label="资源名称" />
-            <el-table-column prop="violationType" label="违规类型" width="120">
+            <el-table-column prop="resourceName" label="资源名称" show-overflow-tooltip />
+            <el-table-column prop="violationType" label="违规类型" width="100">
               <template #default="{ row }">
-                <el-tag v-if="row.violationType === 'OVERTIME'" type="warning">超时使用</el-tag>
-                <el-tag v-else-if="row.violationType === 'DAMAGE'" type="danger">设备损坏</el-tag>
-                <el-tag v-else-if="row.violationType === 'WASTE'" type="warning">耗材浪费</el-tag>
-                <el-tag v-else-if="row.violationType === 'OTHER'" type="info">其他</el-tag>
+                <el-tag type="danger">{{ row.violationTypeText || getViolationTypeName(row.violationType) }}</el-tag>
               </template>
             </el-table-column>
-            <el-table-column prop="description" label="违规描述" show-overflow-tooltip />
-            <el-table-column prop="penalty" label="处罚措施" />
-            <el-table-column prop="createTime" label="记录时间" width="160" />
+            <el-table-column prop="violationDesc" label="违规描述" show-overflow-tooltip />
+            <el-table-column label="处罚措施" width="100">
+              <template #default="{ row }">
+                <span v-if="row.penaltyType">{{ row.penaltyTypeText || getPenaltyTypeName(row.penaltyType) }}</span>
+                <span v-else>-</span>
+              </template>
+            </el-table-column>
+            <el-table-column prop="penaltyScore" label="扣分" width="80">
+              <template #default="{ row }">
+                <span>{{ row.penaltyScore || '-' }}</span>
+              </template>
+            </el-table-column>
+            <el-table-column prop="status" label="状态" width="100">
+              <template #default="{ row }">
+                <el-tag v-if="row.status === 'PENDING'" type="warning" size="small">待处理</el-tag>
+                <el-tag v-else-if="row.status === 'RESOLVED'" type="success" size="small">已处理</el-tag>
+                <span v-else>{{ row.statusText || '未知' }}</span>
+              </template>
+            </el-table-column>
+            <el-table-column prop="createTime" label="记录时间" width="160">
+              <template #default="{ row }">
+                {{ formatDateTime(row.createTime) }}
+              </template>
+            </el-table-column>
             <el-table-column label="操作" width="100">
               <template #default="{ row }">
                 <el-button type="primary" size="small" @click="handleViewViolation(row)">详情</el-button>
@@ -116,28 +131,28 @@
     <!-- 使用详情弹窗 -->
     <el-dialog v-model="detailDialogVisible" title="使用详情" width="600px">
       <el-descriptions :column="2" border>
-        <el-descriptions-item label="资源类型">{{ currentRecord?.resourceTypeName }}</el-descriptions-item>
+        <el-descriptions-item label="资源类型">{{ currentRecord?.resourceTypeName || getTypeName(currentRecord?.resourceType) }}</el-descriptions-item>
         <el-descriptions-item label="资源名称">{{ currentRecord?.resourceName }}</el-descriptions-item>
-        <el-descriptions-item label="使用日期">{{ currentRecord?.useDate }}</el-descriptions-item>
-        <el-descriptions-item label="使用时间">{{ currentRecord?.startTime }} - {{ currentRecord?.endTime }}</el-descriptions-item>
-        <el-descriptions-item label="数量">{{ currentRecord?.quantity }}</el-descriptions-item>
-        <el-descriptions-item label="状态">{{ currentRecord?.statusName }}</el-descriptions-item>
-        <el-descriptions-item label="使用目的" :span="2">{{ currentRecord?.purpose }}</el-descriptions-item>
-        <el-descriptions-item label="备注" :span="2">{{ currentRecord?.remark }}</el-descriptions-item>
+        <el-descriptions-item label="使用时间" :span="2">{{ formatDateTime(currentRecord?.startTime) }} ~ {{ formatDateTime(currentRecord?.endTime) }}</el-descriptions-item>
+        <el-descriptions-item label="使用内容" :span="2">{{ currentRecord?.usageContent }}</el-descriptions-item>
+        <el-descriptions-item label="创建时间">{{ formatDateTime(currentRecord?.createTime) }}</el-descriptions-item>
       </el-descriptions>
     </el-dialog>
 
     <!-- 违规详情弹窗 -->
     <el-dialog v-model="violationDialogVisible" title="违规详情" width="600px">
       <el-descriptions :column="2" border>
-        <el-descriptions-item label="资源类型">{{ currentViolation?.resourceTypeName }}</el-descriptions-item>
-        <el-descriptions-item label="资源名称">{{ currentViolation?.resourceName }}</el-descriptions-item>
-        <el-descriptions-item label="违规类型">{{ currentViolation?.violationTypeName }}</el-descriptions-item>
-        <el-descriptions-item label="记录时间">{{ currentViolation?.createTime }}</el-descriptions-item>
-        <el-descriptions-item label="违规描述" :span="2">{{ currentViolation?.description }}</el-descriptions-item>
-        <el-descriptions-item label="处罚措施" :span="2">{{ currentViolation?.penalty }}</el-descriptions-item>
-        <el-descriptions-item label="处理状态">{{ currentViolation?.handleStatusName }}</el-descriptions-item>
-        <el-descriptions-item label="处理结果">{{ currentViolation?.handleResult }}</el-descriptions-item>
+        <el-descriptions-item label="资源类型">{{ currentViolation?.resourceTypeText || getResourceTypeName(currentViolation?.resourceType) }}</el-descriptions-item>
+        <el-descriptions-item label="资源名称">{{ currentViolation?.resourceName || '-' }}</el-descriptions-item>
+        <el-descriptions-item label="违规类型">{{ currentViolation?.violationTypeText || getViolationTypeName(currentViolation?.violationType) }}</el-descriptions-item>
+        <el-descriptions-item label="记录时间">{{ formatDateTime(currentViolation?.createTime) }}</el-descriptions-item>
+        <el-descriptions-item label="违规描述" :span="2">{{ currentViolation?.violationDesc }}</el-descriptions-item>
+        <el-descriptions-item label="处罚类型">{{ currentViolation?.penaltyTypeText || '-' }}</el-descriptions-item>
+        <el-descriptions-item label="扣分分数">{{ currentViolation?.penaltyScore || '-' }}</el-descriptions-item>
+        <el-descriptions-item label="禁用天数">{{ currentViolation?.penaltyDays || '-' }}</el-descriptions-item>
+        <el-descriptions-item label="处理状态">{{ currentViolation?.statusText || getViolationStatusName(currentViolation?.status) }}</el-descriptions-item>
+        <el-descriptions-item label="处理人">{{ currentViolation?.handlerName || '-' }}</el-descriptions-item>
+        <el-descriptions-item label="处理意见" :span="2">{{ currentViolation?.handleComment || '-' }}</el-descriptions-item>
       </el-descriptions>
     </el-dialog>
   </div>
@@ -183,8 +198,8 @@ export default {
       loading.value = true
       try {
         const params = {
-          page: pagination.page,
-          size: pagination.size,
+          pageNum: pagination.page,
+          pageSize: pagination.size,
           resourceType: searchForm.resourceType
         }
         if (searchForm.dateRange && searchForm.dateRange.length === 2) {
@@ -192,9 +207,11 @@ export default {
           params.endDate = searchForm.dateRange[1]
         }
         const res = await getUsageRecords(params)
-        recordList.value = res.data.content
-        pagination.total = res.data.totalElements
+        // 后端返回的是 PageResult 对象，字段是 list 和 total
+        recordList.value = res.data.list || []
+        pagination.total = res.data.total || 0
       } catch (error) {
+        console.error('加载数据失败:', error)
         ElMessage.error('加载数据失败')
       } finally {
         loading.value = false
@@ -205,12 +222,14 @@ export default {
       violationLoading.value = true
       try {
         const res = await getMyViolations({
-          page: violationPagination.page,
-          size: violationPagination.size
+          pageNum: violationPagination.page,
+          pageSize: violationPagination.size
         })
-        violationList.value = res.data.content
-        violationPagination.total = res.data.totalElements
+        // 后端返回的是 PageResult 对象，字段是 list 和 total
+        violationList.value = res.data.list || []
+        violationPagination.total = res.data.total || 0
       } catch (error) {
+        console.error('加载违规记录失败:', error)
         ElMessage.error('加载违规记录失败')
       } finally {
         violationLoading.value = false
@@ -244,6 +263,63 @@ export default {
       }
     })
 
+    const formatDateTime = (dateTime) => {
+      if (!dateTime) return '-'
+      return new Date(dateTime).toLocaleString('zh-CN')
+    }
+
+    const getTypeName = (type) => {
+      const map = {
+        'lab': '场地',
+        'equipment': '设备',
+        'consumable': '耗材'
+      }
+      return map[type] || '未知'
+    }
+
+    const getViolationTypeName = (type) => {
+      const map = {
+        'damage': '设备损坏',
+        'late_return': '逾期归还',
+        'misuse': '违规使用',
+        'safety': '安全违规',
+        'other': '其他'
+      }
+      return map[type] || type || '未知'
+    }
+
+    const getViolationStatusName = (status) => {
+      const map = {
+        'PENDING': '待处理',
+        'RESOLVED': '已处理'
+      }
+      return map[status] || status || '未知'
+    }
+
+    const getPenaltyTypeName = (type) => {
+      const map = {
+        'warning': '警告',
+        'ban': '禁用',
+        'score': '扣分'
+      }
+      return map[type] || type || '-'
+    }
+
+    const getResourceTypeName = (type) => {
+      const map = {
+        'lab': '场地',
+        'equipment': '设备',
+        'consumable': '耗材'
+      }
+      return map[type] || type || '-'
+    }
+
+    const getPenaltyText = (row) => {
+      if (!row) return '-'
+      if (!row.penaltyType) return '-'
+      return row.penaltyTypeText || getPenaltyTypeName(row.penaltyType)
+    }
+
     onMounted(() => {
       loadData()
     })
@@ -266,7 +342,14 @@ export default {
       handleSearch,
       handleReset,
       handleViewDetail,
-      handleViewViolation
+      handleViewViolation,
+      formatDateTime,
+      getTypeName,
+      getViolationTypeName,
+      getViolationStatusName,
+      getPenaltyTypeName,
+      getPenaltyText,
+      getResourceTypeName
     }
   }
 }

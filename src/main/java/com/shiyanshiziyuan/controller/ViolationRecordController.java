@@ -5,6 +5,8 @@ import com.shiyanshiziyuan.common.PageResult;
 import com.shiyanshiziyuan.dto.ViolationRecordDTO;
 import com.shiyanshiziyuan.service.ViolationRecordService;
 import com.shiyanshiziyuan.annotation.RequireRole;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -24,6 +26,8 @@ import java.util.Map;
  */
 @RestController
 @RequestMapping("/api/violation")
+@Tag(name = "违规记录管理", description = "违规记录管理相关接口")
+@CrossOrigin(origins = "*")
 public class ViolationRecordController {
 
     @Autowired
@@ -87,9 +91,10 @@ public class ViolationRecordController {
      * 多条件搜索（管理员）
      */
     @GetMapping("/search")
-    @RequireRole({"TEACHER", "ADMIN"})
+    @Operation(summary = "搜索违规记录")
     public Result<PageResult<ViolationRecordDTO>> search(
             @RequestParam(required = false) Long userId,
+            @RequestParam(required = false) String userName,
             @RequestParam(required = false) String userType,
             @RequestParam(required = false) String violationType,
             @RequestParam(required = false) String status,
@@ -97,9 +102,22 @@ public class ViolationRecordController {
             @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss") LocalDateTime endTime,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
+        
+        System.out.println("========== 违规记录搜索请求 ==========");
+        System.out.println("userId: " + userId);
+        System.out.println("userName: " + userName);
+        System.out.println("userType: " + userType);
+        System.out.println("violationType: " + violationType);
+        System.out.println("status: " + status);
+        System.out.println("page: " + page + ", size: " + size);
+        
         Pageable pageable = PageRequest.of(page, size, Sort.by("createTime").descending());
         PageResult<ViolationRecordDTO> result = violationRecordService.search(
-                userId, userType, violationType, status, startTime, endTime, pageable);
+                userId, userName, userType, violationType, status, startTime, endTime, pageable);
+        
+        System.out.println("返回数据总数: " + result.getTotal());
+        System.out.println("返回数据列表大小: " + result.getList().size());
+        
         return Result.success(result);
     }
 

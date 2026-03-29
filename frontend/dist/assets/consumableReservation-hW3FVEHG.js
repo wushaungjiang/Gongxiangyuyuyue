@@ -1,1 +1,0 @@
-import{y as r}from"./index-C0t_8SEd.js";script;function n(e){return r({url:"/api/consumable-reservations",method:"post",data:e})}function s(e,t){return r({url:`/api/consumable-reservations/${e}/cancel`,method:"put",data:t})}function o(e){return r({url:"/api/consumable-reservations/my",method:"get",params:e})}export{n as a,s as c,o as g};

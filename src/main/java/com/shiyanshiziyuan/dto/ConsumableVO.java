@@ -19,16 +19,6 @@ public class ConsumableVO {
     private Long id;
 
     /**
-     * 耗材名称
-     */
-    private String consumableName;
-
-    /**
-     * 耗材编号
-     */
-    private String consumableCode;
-
-    /**
      * 分类ID
      */
     private Long categoryId;
@@ -44,9 +34,19 @@ public class ConsumableVO {
     private Long deptId;
 
     /**
-     * 院系名称
+     * 所属院系名称
      */
     private String deptName;
+
+    /**
+     * 耗材名称
+     */
+    private String consumableName;
+
+    /**
+     * 耗材编号
+     */
+    private String consumableCode;
 
     /**
      * 规格型号
@@ -107,5 +107,15 @@ public class ConsumableVO {
      * 备注
      */
     private String remark;
+
+    /**
+     * 单次最大领用数量
+     */
+    private Integer maxReservation;
+
+    /**
+     * 每日最大领用数量
+     */
+    private Integer dailyLimit;
 
 }

@@ -75,7 +75,7 @@ public class EquipmentRepairController {
             @PathVariable Long equipmentId,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
-        Pageable pageable = PageRequest.of(page, size, Sort.by("reportTime").descending());
+        Pageable pageable = PageRequest.of(page, size, Sort.by("createTime").descending());
         PageResult<EquipmentRepairDTO> result = equipmentRepairService.getByEquipmentId(equipmentId, pageable);
         return ApiResponse.success(result);
     }
@@ -88,7 +88,7 @@ public class EquipmentRepairController {
             @PathVariable Long reporterId,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
-        Pageable pageable = PageRequest.of(page, size, Sort.by("reportTime").descending());
+        Pageable pageable = PageRequest.of(page, size, Sort.by("createTime").descending());
         PageResult<EquipmentRepairDTO> result = equipmentRepairService.getByReporterId(reporterId, pageable);
         return ApiResponse.success(result);
     }
@@ -108,7 +108,7 @@ public class EquipmentRepairController {
             @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss") LocalDateTime endTime,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
-        Pageable pageable = PageRequest.of(page, size, Sort.by("reportTime").descending());
+        Pageable pageable = PageRequest.of(page, size, Sort.by("createTime").descending());
         PageResult<EquipmentRepairDTO> result = equipmentRepairService.search(
                 equipmentId, reporterId, status, faultType, urgencyLevel, startTime, endTime, pageable);
         return ApiResponse.success(result);
@@ -124,9 +124,30 @@ public class EquipmentRepairController {
             @RequestParam(required = false) String equipmentName,
             @RequestParam(defaultValue = "1") int pageNum,
             @RequestParam(defaultValue = "10") int pageSize) {
-        // 将前端传递的小写状态值转换为大写
-        String normalizedStatus = status != null ? status.toUpperCase() : null;
-        Pageable pageable = PageRequest.of(pageNum - 1, pageSize, Sort.by("reportTime").descending());
+        // 将前端传递的状态值转换为数据库存储格式
+        String normalizedStatus = null;
+        if (status != null && !status.isEmpty()) {
+            // 转换前端状态值为数据库格式（数字字符串）
+            switch (status.toLowerCase()) {
+                case "pending":
+                    normalizedStatus = "0";  // 待处理
+                    break;
+                case "processing":
+                    normalizedStatus = "1";  // 处理中
+                    break;
+                case "completed":
+                    normalizedStatus = "2";  // 已完成
+                    break;
+                case "closed":
+                case "cancelled":
+                    normalizedStatus = "3";  // 已关闭
+                    break;
+                default:
+                    // 如果已经是数字格式，直接使用
+                    normalizedStatus = status;
+            }
+        }
+        Pageable pageable = PageRequest.of(pageNum - 1, pageSize, Sort.by("createTime").descending());
         PageResult<EquipmentRepairDTO> result = equipmentRepairService.getRepairList(normalizedStatus, faultType, equipmentName, pageable);
         return ApiResponse.success(result);
     }
@@ -138,7 +159,7 @@ public class EquipmentRepairController {
     public ApiResponse<PageResult<EquipmentRepairDTO>> getMyRepairs(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
-        Pageable pageable = PageRequest.of(page, size, Sort.by("reportTime").descending());
+        Pageable pageable = PageRequest.of(page, size, Sort.by("createTime").descending());
         PageResult<EquipmentRepairDTO> result = equipmentRepairService.getMyRepairs(pageable);
         return ApiResponse.success(result);
     }

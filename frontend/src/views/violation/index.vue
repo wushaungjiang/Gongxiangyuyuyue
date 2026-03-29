@@ -4,6 +4,7 @@
       <template #header>
         <div class="card-header">
           <span>违规记录</span>
+          <el-button type="primary" @click="handleAdd">登记违规</el-button>
         </div>
       </template>
 
@@ -23,8 +24,8 @@
         </el-form-item>
         <el-form-item label="状态">
           <el-select v-model="queryParams.status" placeholder="全部状态" clearable style="width: 120px">
-            <el-option label="生效中" value="active" />
-            <el-option label="已解除" value="released" />
+            <el-option label="待处理" value="PENDING" />
+            <el-option label="已处理" value="RESOLVED" />
           </el-select>
         </el-form-item>
         <el-form-item>
@@ -36,20 +37,28 @@
       <!-- 违规列表 -->
       <el-table :data="violationList" v-loading="loading" stripe>
         <el-table-column prop="userName" label="用户名" width="120" />
-        <el-table-column prop="realName" label="真实姓名" width="100" />
-        <el-table-column prop="resourceName" label="相关资源" min-width="150" />
-        <el-table-column prop="violationType" label="违规类型" width="120">
+        <el-table-column prop="resourceType" label="资源类型" width="100">
+          <template #default="{ row }">
+            {{ getResourceTypeName(row.resourceType) }}
+          </template>
+        </el-table-column>
+        <el-table-column prop="resourceName" label="资源名称" width="150" show-overflow-tooltip />
+        <el-table-column prop="violationType" label="违规类型" width="100">
           <template #default="{ row }">
             <el-tag type="danger">{{ getViolationTypeName(row.violationType) }}</el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="description" label="违规描述" min-width="200" show-overflow-tooltip />
-        <el-table-column prop="penalty" label="处罚措施" width="150" />
-        <el-table-column prop="penaltyDays" label="禁用天数" width="100" />
+        <el-table-column prop="violationDesc" label="违规描述" min-width="180" show-overflow-tooltip />
+        <el-table-column prop="penaltyType" label="处罚类型" width="100">
+          <template #default="{ row }">
+            <el-tag :type="getPenaltyTypeStyle(row.penaltyType)">{{ getPenaltyTypeName(row.penaltyType) }}</el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column prop="penaltyScore" label="扣分" width="80" />
         <el-table-column prop="status" label="状态" width="100">
           <template #default="{ row }">
-            <el-tag :type="row.status === 'active' ? 'warning' : 'success'">
-              {{ row.status === 'active' ? '生效中' : '已解除' }}
+            <el-tag :type="getStatusStyle(row.status)">
+              {{ getStatusName(row.status) }}
             </el-tag>
           </template>
         </el-table-column>
@@ -57,12 +66,12 @@
         <el-table-column label="操作" width="150" fixed="right">
           <template #default="{ row }">
             <el-button 
-              v-if="row.status === 'active'" 
+              v-if="row.status === 'PENDING'" 
               type="success" 
               link 
               @click="handleRelease(row)"
             >
-              解除
+              处理
             </el-button>
             <el-button type="primary" link @click="handleDetail(row)">详情</el-button>
           </template>
@@ -95,8 +104,15 @@
             />
           </el-select>
         </el-form-item>
-        <el-form-item label="相关资源" prop="resourceId">
-          <el-input v-model="form.resourceName" placeholder="请输入相关资源名称" />
+        <el-form-item label="资源类型" prop="resourceType">
+          <el-select v-model="form.resourceType" placeholder="请选择资源类型" style="width: 100%">
+            <el-option label="场地" value="lab" />
+            <el-option label="设备" value="equipment" />
+            <el-option label="耗材" value="consumable" />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="资源名称" prop="resourceName">
+          <el-input v-model="form.resourceName" placeholder="请输入资源名称" />
         </el-form-item>
         <el-form-item label="违规类型" prop="violationType">
           <el-select v-model="form.violationType" placeholder="请选择违规类型" style="width: 100%">
@@ -107,15 +123,21 @@
             <el-option label="其他" value="other" />
           </el-select>
         </el-form-item>
-        <el-form-item label="违规描述" prop="description">
-          <el-input v-model="form.description" type="textarea" :rows="3" placeholder="请输入违规描述" />
+        <el-form-item label="违规描述" prop="violationDesc">
+          <el-input v-model="form.violationDesc" type="textarea" :rows="3" placeholder="请输入违规描述" />
         </el-form-item>
-        <el-form-item label="处罚措施" prop="penalty">
-          <el-input v-model="form.penalty" placeholder="请输入处罚措施" />
+        <el-form-item label="处罚类型" prop="penaltyType">
+          <el-select v-model="form.penaltyType" placeholder="请选择处罚类型" style="width: 100%">
+            <el-option label="警告" value="warning" />
+            <el-option label="禁用" value="ban" />
+            <el-option label="扣分" value="score" />
+          </el-select>
         </el-form-item>
-        <el-form-item label="禁用天数" prop="penaltyDays">
-          <el-input-number v-model="form.penaltyDays" :min="0" :max="365" placeholder="禁用天数" />
-          <span style="margin-left: 10px; color: #909399">（0表示不禁用）</span>
+        <el-form-item label="禁用天数" prop="penaltyDays" v-if="form.penaltyType === 'ban'">
+          <el-input-number v-model="form.penaltyDays" :min="1" :max="365" placeholder="禁用天数" />
+        </el-form-item>
+        <el-form-item label="扣分分数" prop="penaltyScore" v-if="form.penaltyType === 'score'">
+          <el-input-number v-model="form.penaltyScore" :min="1" :max="100" placeholder="扣分分数" />
         </el-form-item>
       </el-form>
       <template #footer>
@@ -128,19 +150,23 @@
     <el-dialog v-model="detailVisible" title="违规详情" width="600px">
       <el-descriptions :column="2" border>
         <el-descriptions-item label="用户名">{{ detail.userName }}</el-descriptions-item>
-        <el-descriptions-item label="真实姓名">{{ detail.realName }}</el-descriptions-item>
-        <el-descriptions-item label="相关资源">{{ detail.resourceName }}</el-descriptions-item>
+        <el-descriptions-item label="资源类型">{{ getResourceTypeName(detail.resourceType) }}</el-descriptions-item>
+        <el-descriptions-item label="资源名称">{{ detail.resourceName || '-' }}</el-descriptions-item>
         <el-descriptions-item label="违规类型">{{ getViolationTypeName(detail.violationType) }}</el-descriptions-item>
         <el-descriptions-item label="状态">
-          <el-tag :type="detail.status === 'active' ? 'warning' : 'success'">
-            {{ detail.status === 'active' ? '生效中' : '已解除' }}
+          <el-tag :type="getStatusStyle(detail.status)">
+            {{ getStatusName(detail.status) }}
           </el-tag>
         </el-descriptions-item>
-        <el-descriptions-item label="禁用天数">{{ detail.penaltyDays }}天</el-descriptions-item>
-        <el-descriptions-item label="违规描述" :span="2">{{ detail.description }}</el-descriptions-item>
-        <el-descriptions-item label="处罚措施" :span="2">{{ detail.penalty }}</el-descriptions-item>
+        <el-descriptions-item label="处罚类型">
+          <el-tag :type="getPenaltyTypeStyle(detail.penaltyType)">{{ getPenaltyTypeName(detail.penaltyType) }}</el-tag>
+        </el-descriptions-item>
+        <el-descriptions-item label="违规描述" :span="2">{{ detail.violationDesc }}</el-descriptions-item>
+        <el-descriptions-item label="禁用天数">{{ detail.penaltyDays || '-' }}</el-descriptions-item>
+        <el-descriptions-item label="扣分分数">{{ detail.penaltyScore || '-' }}</el-descriptions-item>
         <el-descriptions-item label="记录时间">{{ detail.createTime }}</el-descriptions-item>
-        <el-descriptions-item label="解除时间">{{ detail.releaseTime || '-' }}</el-descriptions-item>
+        <el-descriptions-item label="处理人">{{ detail.handlerName || '-' }}</el-descriptions-item>
+        <el-descriptions-item label="处理意见" :span="2">{{ detail.handleComment || '-' }}</el-descriptions-item>
       </el-descriptions>
     </el-dialog>
   </div>
@@ -172,18 +198,20 @@ const queryParams = reactive({
 
 const form = reactive({
   userId: '',
+  resourceType: '',
   resourceName: '',
   violationType: '',
-  description: '',
-  penalty: '',
-  penaltyDays: 7
+  violationDesc: '',
+  penaltyType: '',
+  penaltyDays: null,
+  penaltyScore: null
 })
 
 const rules = {
   userId: [{ required: true, message: '请选择用户', trigger: 'change' }],
   violationType: [{ required: true, message: '请选择违规类型', trigger: 'change' }],
-  description: [{ required: true, message: '请输入违规描述', trigger: 'blur' }],
-  penalty: [{ required: true, message: '请输入处罚措施', trigger: 'blur' }]
+  violationDesc: [{ required: true, message: '请输入违规描述', trigger: 'blur' }],
+  penaltyType: [{ required: true, message: '请选择处罚类型', trigger: 'change' }]
 }
 
 const getViolationTypeName = (type) => {
@@ -194,15 +222,61 @@ const getViolationTypeName = (type) => {
     'safety': '安全违规',
     'other': '其他'
   }
-  return map[type] || '未知'
+  return map[type] || type || '未知'
+}
+
+const getPenaltyTypeName = (type) => {
+  const map = {
+    'warning': '警告',
+    'ban': '禁用',
+    'score': '扣分'
+  }
+  return map[type] || type || '-'
+}
+
+const getPenaltyTypeStyle = (type) => {
+  const map = {
+    'warning': 'warning',
+    'ban': 'danger',
+    'score': 'danger'
+  }
+  return map[type] || 'info'
+}
+
+const getStatusName = (status) => {
+  const map = {
+    'PENDING': '待处理',
+    'RESOLVED': '已处理'
+  }
+  return map[status] || status || '未知'
+}
+
+const getStatusStyle = (status) => {
+  const map = {
+    'PENDING': 'warning',
+    'RESOLVED': 'success'
+  }
+  return map[status] || 'info'
+}
+
+const getResourceTypeName = (type) => {
+  const map = {
+    'lab': '场地',
+    'equipment': '设备',
+    'consumable': '耗材'
+  }
+  return map[type] || type || '-'
 }
 
 const fetchList = async () => {
   loading.value = true
   try {
     const res = await getViolationList(queryParams)
+    console.log('违规记录响应:', res)
     violationList.value = res.data.list || []
     total.value = res.data.total || 0
+  } catch (error) {
+    console.error('获取违规记录失败:', error)
   } finally {
     loading.value = false
   }
@@ -232,11 +306,13 @@ const handleReset = () => {
 
 const handleAdd = () => {
   form.userId = ''
+  form.resourceType = ''
   form.resourceName = ''
   form.violationType = ''
-  form.description = ''
-  form.penalty = ''
-  form.penaltyDays = 7
+  form.violationDesc = ''
+  form.penaltyType = ''
+  form.penaltyDays = null
+  form.penaltyScore = null
   addVisible.value = true
 }
 

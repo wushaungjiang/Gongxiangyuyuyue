@@ -9,6 +9,15 @@ export function getUsageRecordList(params) {
   })
 }
 
+// 获取使用记录列表（别名）
+export function getUsageRecords(params) {
+  return request({
+    url: '/api/usage-records',
+    method: 'get',
+    params
+  })
+}
+
 // 获取使用记录详情
 export function getUsageRecordById(id) {
   return request({

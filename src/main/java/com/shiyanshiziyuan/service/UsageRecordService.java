@@ -57,4 +57,19 @@ public interface UsageRecordService {
      */
     void autoArchiveUsageRecords();
 
+    /**
+     * 更新使用记录
+     * 
+     * @param id 使用记录ID
+     * @param dto 使用记录创建DTO
+     */
+    void updateUsageRecord(Long id, UsageRecordCreateDTO dto);
+
+    /**
+     * 完成使用记录
+     * 
+     * @param id 使用记录ID
+     */
+    void completeUsageRecord(Long id);
+
 }

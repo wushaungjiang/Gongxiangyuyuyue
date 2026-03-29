@@ -64,4 +64,16 @@ public class EquipmentDamageDO extends BaseEntity {
     @Column(name = "status", length = 1)
     private String status;
 
+    /**
+     * 处理结果
+     */
+    @Column(name = "handle_result", length = 500)
+    private String handleResult;
+
+    /**
+     * 处理备注
+     */
+    @Column(name = "handle_comment", length = 500)
+    private String handleComment;
+
 }

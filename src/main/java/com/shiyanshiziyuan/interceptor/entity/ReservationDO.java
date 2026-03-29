@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 /**
@@ -55,6 +56,12 @@ public class ReservationDO extends BaseEntity {
     private Long deptId;
 
     /**
+     * 预约日期
+     */
+    @Column(name = "reservation_date", nullable = false)
+    private LocalDate reservationDate;
+
+    /**
      * 开始时间
      */
     @Column(name = "start_time", nullable = false)
@@ -73,10 +80,22 @@ public class ReservationDO extends BaseEntity {
     private String purpose;
 
     /**
+     * 预约原因/使用目的
+     */
+    @Column(name = "reason", length = 500)
+    private String reason;
+
+    /**
      * 预约状态（0待审批 1已通过 2已驳回 3已取消 4已完成）
      */
     @Column(name = "status", length = 1)
     private String status;
+
+    /**
+     * 参与人数
+     */
+    @Column(name = "participant_count")
+    private Integer participantCount;
 
     /**
      * 是否超时（0否 1是）
@@ -137,5 +156,17 @@ public class ReservationDO extends BaseEntity {
      */
     @Column(name = "reminder_sent")
     private Boolean reminderSent = false;
+
+    /**
+     * 联系人
+     */
+    @Column(name = "contact_person", length = 50)
+    private String contactPerson;
+
+    /**
+     * 联系电话
+     */
+    @Column(name = "contact_phone", length = 20)
+    private String contactPhone;
 
 }

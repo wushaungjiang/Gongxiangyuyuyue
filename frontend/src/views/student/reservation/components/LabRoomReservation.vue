@@ -8,9 +8,7 @@
         </el-form-item>
         <el-form-item label="场地类型">
           <el-select v-model="searchForm.type" placeholder="请选择" clearable>
-            <el-option label="实验室" value="LAB" />
-            <el-option label="教室" value="CLASSROOM" />
-            <el-option label="会议室" value="MEETING" />
+            <el-option v-for="cat in categoryList" :key="cat.id" :label="cat.categoryName || cat.name" :value="cat.id" />
           </el-select>
         </el-form-item>
         <el-form-item>
@@ -23,28 +21,32 @@
     <!-- 场地列表 -->
     <el-card class="list-card">
       <el-table :data="labRoomList" v-loading="loading" border>
-        <el-table-column prop="name" label="场地名称" />
-        <el-table-column prop="type" label="类型">
+        <el-table-column prop="roomName" label="场地名称" />
+        <el-table-column prop="categoryName" label="资源类型">
           <template #default="{ row }">
-            <el-tag v-if="row.type === 'LAB'" type="success">实验室</el-tag>
-            <el-tag v-else-if="row.type === 'CLASSROOM'">教室</el-tag>
-            <el-tag v-else-if="row.type === 'MEETING'" type="warning">会议室</el-tag>
+            {{ row.categoryName || '-' }}
+          </template>
+        </el-table-column>
+        <el-table-column prop="deptName" label="所属院系">
+          <template #default="{ row }">
+            {{ row.deptName || '-' }}
           </template>
         </el-table-column>
         <el-table-column prop="location" label="位置" />
         <el-table-column prop="capacity" label="容纳人数" />
         <el-table-column prop="status" label="状态">
           <template #default="{ row }">
-            <el-tag v-if="row.status === 'AVAILABLE'" type="success">可用</el-tag>
-            <el-tag v-else-if="row.status === 'IN_USE'" type="warning">使用中</el-tag>
-            <el-tag v-else type="info">不可用</el-tag>
+            <el-tag v-if="row.status === '0'" type="success">空闲</el-tag>
+            <el-tag v-else-if="row.status === '1'" type="warning">占用</el-tag>
+            <el-tag v-else-if="row.status === '2'" type="danger">维护中</el-tag>
+            <el-tag v-else type="info">未知</el-tag>
           </template>
         </el-table-column>
         <el-table-column label="操作" width="200">
           <template #default="{ row }">
             <el-button type="primary" size="small" @click="handleViewSchedule(row)">查看开放时间</el-button>
             <el-button type="success" size="small" @click="handleReserve(row)" 
-                       :disabled="row.status !== 'AVAILABLE'">预约</el-button>
+                       :disabled="row.status !== '0'">预约</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -114,11 +116,17 @@
             end="22:00"
           />
         </el-form-item>
-        <el-form-item label="使用目的" prop="purpose">
-          <el-input v-model="reserveForm.purpose" type="textarea" :rows="3" placeholder="请输入使用目的" />
+        <el-form-item label="使用目的" prop="reason">
+          <el-input v-model="reserveForm.reason" type="textarea" :rows="3" placeholder="请输入使用目的" />
         </el-form-item>
         <el-form-item label="参与人数" prop="participantCount">
           <el-input-number v-model="reserveForm.participantCount" :min="1" :max="currentRoom?.capacity || 100" />
+        </el-form-item>
+        <el-form-item label="联系人" prop="contactPerson">
+          <el-input v-model="reserveForm.contactPerson" placeholder="请输入联系人姓名" />
+        </el-form-item>
+        <el-form-item label="联系电话" prop="contactPhone">
+          <el-input v-model="reserveForm.contactPhone" placeholder="请输入联系电话" />
         </el-form-item>
       </el-form>
       <template #footer>
@@ -160,19 +168,21 @@ export default {
 
     const reserveForm = reactive({
       resourceId: null,
-      resourceType: 'LAB_ROOM',
+      resourceType: '1', // 场地类型为1
       reserveDate: '',
       startTime: '',
       endTime: '',
-      purpose: '',
-      participantCount: 1
+      reason: '',
+      participantCount: 1,
+      contactPerson: '',
+      contactPhone: ''
     })
 
     const reserveRules = {
       reserveDate: [{ required: true, message: '请选择预约日期', trigger: 'change' }],
       startTime: [{ required: true, message: '请选择开始时间', trigger: 'change' }],
       endTime: [{ required: true, message: '请选择结束时间', trigger: 'change' }],
-      purpose: [{ required: true, message: '请输入使用目的', trigger: 'blur' }],
+      reason: [{ required: true, message: '请输入使用目的', trigger: 'blur' }],
       participantCount: [{ required: true, message: '请输入参与人数', trigger: 'change' }]
     }
 
@@ -184,8 +194,8 @@ export default {
           size: pagination.size,
           ...searchForm
         })
-        labRoomList.value = res.data.content
-        pagination.total = res.data.totalElements
+        labRoomList.value = res.data?.records || res.data?.content || []
+        pagination.total = res.data?.total || res.data?.totalElements || 0
       } catch (error) {
         ElMessage.error('加载数据失败')
       } finally {
@@ -218,12 +228,14 @@ export default {
     const handleReserve = (row) => {
       currentRoom.value = row
       reserveForm.resourceId = row.id
-      reserveForm.resourceType = 'LAB_ROOM'
+      reserveForm.resourceType = '1' // 场地类型为1
       reserveForm.reserveDate = ''
       reserveForm.startTime = ''
       reserveForm.endTime = ''
-      reserveForm.purpose = ''
+      reserveForm.reason = ''
       reserveForm.participantCount = 1
+      reserveForm.contactPerson = ''
+      reserveForm.contactPhone = ''
       reserveDialogVisible.value = true
     }
 
@@ -234,15 +246,39 @@ export default {
     const submitReserve = async () => {
       await reserveFormRef.value.validate()
       
+      // 组合日期和时间为完整的 LocalDateTime 格式
+      const submitData = {
+        ...reserveForm,
+        startTime: combineDateTime(reserveForm.reserveDate, reserveForm.startTime),
+        endTime: combineDateTime(reserveForm.reserveDate, reserveForm.endTime)
+      }
+      delete submitData.reserveDate // 删除单独的日期字段
+      
       submitting.value = true
       try {
-        await createReservation(reserveForm)
+        await createReservation(submitData)
         ElMessage.success('预约申请已提交，请等待审核')
         reserveDialogVisible.value = false
       } catch (error) {
         ElMessage.error(error.message || '预约失败')
       } finally {
         submitting.value = false
+      }
+    }
+
+    // 组合日期和时间为 LocalDateTime 格式
+    const combineDateTime = (date, time) => {
+      if (!date || !time) return null
+      const dateStr = typeof date === 'string' ? date : date.toISOString().split('T')[0]
+      return `${dateStr}T${time}:00` // 格式: 2024-01-01T08:00:00
+    }
+
+    const loadCategoryList = async () => {
+      try {
+        const res = await getCategoryList({ type: '1' })
+        categoryList.value = res.data || []
+      } catch (error) {
+        console.error('加载分类失败', error)
       }
     }
 

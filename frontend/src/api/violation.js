@@ -1,6 +1,6 @@
 import request from '@/utils/request'
 
-// 获取违规记录列表
+// 获取违规记录列表（管理员/教师）
 export function getViolationList(params) {
   return request({
     url: '/api/violations/page',
@@ -52,11 +52,12 @@ export function handleViolation(id, data) {
   })
 }
 
-// 解除违规记录
-export function releaseViolation(id) {
+// 解除违规记录（确认处理）
+export function releaseViolation(id, handleComment) {
   return request({
-    url: `/api/violations/${id}/release`,
-    method: 'put'
+    url: `/api/violations/${id}/handle`,
+    method: 'put',
+    params: { handleResult: 'RESOLVED', handleComment }
   })
 }
 
@@ -72,7 +73,7 @@ export function getUserViolations(userId, params) {
 // 获取我的违规记录
 export function getMyViolations(params) {
   return request({
-    url: '/violations/my',
+    url: '/api/violations/my',
     method: 'get',
     params
   })

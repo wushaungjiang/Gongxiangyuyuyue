@@ -28,7 +28,7 @@ public interface ViolationService {
     /**
      * 处理违规记录
      */
-    void handleViolation(Long id, String handleResult);
+    void handleViolation(Long id, String handleResult, String handleComment);
     
     /**
      * 删除违规记录

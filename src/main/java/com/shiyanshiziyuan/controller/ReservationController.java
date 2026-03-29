@@ -8,6 +8,7 @@ import com.shiyanshiziyuan.dto.ReservationCreateDTO;
 import com.shiyanshiziyuan.dto.ReservationQueryDTO;
 import com.shiyanshiziyuan.dto.ReservationVO;
 import com.shiyanshiziyuan.service.ReservationService;
+import com.shiyanshiziyuan.common.util.UserContextUtil;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import jakarta.validation.Valid;
@@ -35,6 +36,25 @@ public class ReservationController {
     
     @Value("${jwt.secret}")
     private String jwtSecret;
+
+    /**
+     * 测试接口 - 获取当前登录用户信息
+     * 用于排查用户ID获取问题
+     */
+    @GetMapping("/debug/user-info")
+    public Result<Object> debugUserInfo() {
+        Long userId = UserContextUtil.getCurrentUserId();
+        String username = UserContextUtil.getCurrentUsername();
+        boolean isAuthenticated = UserContextUtil.isAuthenticated();
+        
+        log.info("【调试】用户信息 - userId: {}, username: {}, isAuthenticated: {}", userId, username, isAuthenticated);
+        
+        return Result.success(java.util.Map.of(
+            "userId", userId != null ? userId : "null",
+            "username", username != null ? username : "null",
+            "isAuthenticated", isAuthenticated
+        ));
+    }
 
     /**
      * 提交预约申请
@@ -116,27 +136,35 @@ public class ReservationController {
     /**
      * 查询我的预约列表
      * 
-     * @param token JWT令牌
      * @param pageNum 页码
      * @param pageSize 每页大小
+     * @param resourceType 资源类型（可选，1=场地，2=设备）
+     * @param status 预约状态（可选）
      * @return 预约列表
      */
     @GetMapping("/my")
     public Result<PageResult<ReservationVO>> listMyReservations(
-            @RequestHeader("Authorization") String token,
             @RequestParam(defaultValue = "1") Integer pageNum,
-            @RequestParam(defaultValue = "10") Integer pageSize) {
-        log.info("查询我的预约列表");
+            @RequestParam(defaultValue = "10") Integer pageSize,
+            @RequestParam(required = false) String resourceType,
+            @RequestParam(required = false) String status) {
         
-        // 解析JWT令牌获取用户ID
-        Claims claims = Jwts.parser()
-                .verifyWith(io.jsonwebtoken.security.Keys.hmacShaKeyFor(jwtSecret.getBytes()))
-                .build()
-                .parseSignedClaims(token.replace("Bearer ", ""))
-                .getPayload();
+        // 从JWT中获取当前用户ID
+        Long userId = UserContextUtil.getCurrentUserId();
+        String username = UserContextUtil.getCurrentUsername();
         
-        Long userId = claims.get("userId", Long.class);
-        PageResult<ReservationVO> result = reservationService.listMyReservations(userId, pageNum, pageSize);
+        log.info("【预约查询】开始查询我的预约列表");
+        log.info("【预约查询】用户ID：{}，用户名：{}", userId, username);
+        log.info("【预约查询】请求参数 - 页码：{}，每页大小：{}，资源类型：{}，状态：{}", pageNum, pageSize, resourceType, status);
+        
+        if (userId == null) {
+            log.warn("【预约查询】用户ID为空，返回未登录错误");
+            return Result.error("未登录或登录已过期");
+        }
+        
+        PageResult<ReservationVO> result = reservationService.listMyReservations(userId, pageNum, pageSize, resourceType, status);
+        
+        log.info("【预约查询】查询完成，总数：{}，当前页数据量：{}", result.getTotal(), result.getList().size());
         
         return Result.success(result);
     }

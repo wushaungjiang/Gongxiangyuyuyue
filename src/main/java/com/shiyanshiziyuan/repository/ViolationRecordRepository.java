@@ -21,9 +21,10 @@ import java.util.List;
 public interface ViolationRecordRepository extends JpaRepository<ViolationRecordDO, Long> {
 
     /**
-     * 根据用户ID查询违规记录
+     * 根据用户ID查询违规记录（排除已删除）
      */
-    Page<ViolationRecordDO> findByUserId(Long userId, Pageable pageable);
+    @Query("SELECT v FROM ViolationRecordDO v WHERE v.userId = :userId AND (v.delFlag IS NULL OR v.delFlag = '0') ORDER BY v.createTime DESC")
+    Page<ViolationRecordDO> findByUserId(@Param("userId") Long userId, Pageable pageable);
 
     /**
      * 根据用户ID和状态查询
@@ -45,14 +46,17 @@ public interface ViolationRecordRepository extends JpaRepository<ViolationRecord
      */
     @Query("SELECT v FROM ViolationRecordDO v WHERE " +
             "(:userId IS NULL OR v.userId = :userId) AND " +
-            "(:userType IS NULL OR v.userType = :userType) AND " +
+            "(:userName IS NULL OR v.userName LIKE CONCAT('%', :userName, '%')) AND " +
+            "(:resourceType IS NULL OR v.resourceType = :resourceType) AND " +
             "(:violationType IS NULL OR v.violationType = :violationType) AND " +
             "(:status IS NULL OR v.status = :status) AND " +
             "(:startTime IS NULL OR v.createTime >= :startTime) AND " +
-            "(:endTime IS NULL OR v.createTime <= :endTime)")
+            "(:endTime IS NULL OR v.createTime <= :endTime) AND " +
+            "(v.delFlag IS NULL OR v.delFlag = '0')")
     Page<ViolationRecordDO> search(
             @Param("userId") Long userId,
-            @Param("userType") String userType,
+            @Param("userName") String userName,
+            @Param("resourceType") String resourceType,
             @Param("violationType") String violationType,
             @Param("status") String status,
             @Param("startTime") LocalDateTime startTime,
@@ -66,10 +70,9 @@ public interface ViolationRecordRepository extends JpaRepository<ViolationRecord
     Long countByUserIdAndStatus(Long userId, String status);
 
     /**
-     * 统计用户总扣分
+     * 统计用户违规总数
      */
-    @Query("SELECT SUM(v.penaltyScore) FROM ViolationRecordDO v WHERE v.userId = :userId AND v.status = '1'")
-    Integer sumPenaltyScoreByUserId(@Param("userId") Long userId);
+    Long countByUserId(Long userId);
 
     /**
      * 查询指定时间范围内的违规记录

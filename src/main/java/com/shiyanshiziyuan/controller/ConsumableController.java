@@ -101,6 +101,31 @@ public class ConsumableController {
     }
 
     /**
+     * 分页查询耗材列表（兼容旧接口）
+     *
+     * @param consumableName 耗材名称
+     * @param specification 规格型号
+     * @param pageNum 页码
+     * @param pageSize 每页数量
+     * @return 分页结果
+     */
+    @GetMapping("/list")
+    public Result<PageResult<ConsumableVO>> listConsumablesOld(
+            @RequestParam(required = false) String consumableName,
+            @RequestParam(required = false) String specification,
+            @RequestParam(defaultValue = "1") Integer pageNum,
+            @RequestParam(defaultValue = "10") Integer pageSize) {
+        log.info("分页查询耗材列表（旧接口）");
+        ConsumableQueryDTO dto = new ConsumableQueryDTO();
+        dto.setConsumableName(consumableName);
+        dto.setSpecification(specification);
+        dto.setPageNum(pageNum);
+        dto.setPageSize(pageSize);
+        PageResult<ConsumableVO> result = consumableService.listConsumables(dto);
+        return Result.success(result);
+    }
+
+    /**
      * 获取库存预警列表
      *
      * @return 预警列表
@@ -160,6 +185,68 @@ public class ConsumableController {
             @RequestParam(defaultValue = "10") Integer pageSize) {
         log.info("分页查询耗材预警记录");
         PageResult<ConsumableWarningVO> result = consumableService.listWarnings(consumableName, status, pageNum, pageSize);
+        return Result.success(result);
+    }
+
+    /**
+     * 获取可用耗材列表（状态为正常且有库存）
+     * 
+     * @return 可用耗材列表
+     */
+    @GetMapping("/available")
+    public Result<List<ConsumableVO>> getAvailableConsumables() {
+        log.info("查询可用耗材列表");
+        List<ConsumableVO> consumables = consumableService.getAvailableConsumables();
+        return Result.success(consumables);
+    }
+
+    /**
+     * 分页查询可用耗材列表（带筛选条件）
+     *
+     * @param consumableName 耗材名称（可选）
+     * @param deptId 院系 ID（可选）
+     * @param minStock 最小库存（可选）
+     * @param pageNum 页码
+     * @param pageSize 每页数量
+     * @return 分页结果
+     */
+    @GetMapping("/available/page")
+    public Result<PageResult<ConsumableVO>> listAvailableConsumables(
+            @RequestParam(required = false) String consumableName,
+            @RequestParam(required = false) Long deptId,
+            @RequestParam(required = false) Long categoryId,
+            @RequestParam(required = false) Integer minStock,
+            @RequestParam(defaultValue = "1") Integer pageNum,
+            @RequestParam(defaultValue = "12") Integer pageSize) {
+        log.info("分页查询可用耗材列表，参数：name={}, deptId={}, categoryId={}, minStock={}, page={}, size={}",
+                consumableName, deptId, categoryId, minStock, pageNum, pageSize);
+        PageResult<ConsumableVO> result = consumableService.listAvailableConsumables(
+                consumableName, deptId, categoryId, minStock, pageNum, pageSize);
+        return Result.success(result);
+    }
+
+    /**
+     * 分页查询可用耗材列表（兼容旧接口）
+     *
+     * @param consumableName 耗材名称（可选）
+     * @param deptId 院系 ID（可选）
+     * @param minStock 最小库存（可选）
+     * @param pageNum 页码
+     * @param pageSize 每页数量
+     * @return 分页结果
+     */
+    @GetMapping("/available/list")
+    public Result<PageResult<ConsumableVO>> listAvailableConsumablesLegacy(
+            @RequestParam(required = false) String consumableName,
+            @RequestParam(required = false) Long deptId,
+            @RequestParam(required = false) Long categoryId,
+            @RequestParam(required = false) Integer minStock,
+            @RequestParam(defaultValue = "1") Integer pageNum,
+            @RequestParam(defaultValue = "12") Integer pageSize) {
+        log.info("分页查询可用耗材列表（旧接口），参数：name={}, deptId={}, categoryId={}, minStock={}, page={}, size={}",
+                consumableName, deptId, categoryId, minStock, pageNum, pageSize);
+        PageResult<ConsumableVO> result = consumableService.listAvailableConsumables(
+                consumableName, deptId, categoryId, minStock, pageNum, pageSize);
         return Result.success(result);
     }
 

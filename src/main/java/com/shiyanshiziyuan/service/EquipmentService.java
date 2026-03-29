@@ -104,9 +104,22 @@ public interface EquipmentService {
     /**
      * 统计院系设备数量
      * 
-     * @param deptId 院系ID
+     * @param deptId 院系 ID
      * @return 数量
      */
     long countEquipmentByDeptId(Long deptId);
+
+    /**
+     * 分页查询可用设备列表（支持筛选）
+     * 
+     * @param deptId 院系 ID（可选）
+     * @param categoryId 分类 ID（可选）
+     * @param minStock 最小库存（可选）
+     * @param pageNum 页码
+     * @param pageSize 每页数量
+     * @return 分页结果
+     */
+    PageResult<EquipmentVO> listAvailableEquipmentPaged(Long deptId, Long categoryId, Integer minStock, 
+                                                         Integer pageNum, Integer pageSize);
 
 }

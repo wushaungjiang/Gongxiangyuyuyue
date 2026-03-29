@@ -38,6 +38,7 @@ public class ApprovalServiceImpl implements ApprovalService {
     private final ApprovalRecordRepository approvalRecordRepository;
     private final LabRoomRepository labRoomRepository;
     private final EquipmentRepository equipmentRepository;
+    private final UserRepository userRepository;
 
     /**
      * 审批预约申请
@@ -137,6 +138,17 @@ public class ApprovalServiceImpl implements ApprovalService {
                 .map(reservation -> {
                     ApprovalRecordVO vo = new ApprovalRecordVO();
                     vo.setReservationId(reservation.getId());
+                    vo.setResourceName(reservation.getResourceName());
+                    vo.setUserName(reservation.getUserName());
+                    vo.setStartTime(reservation.getStartTime());
+                    vo.setEndTime(reservation.getEndTime());
+                    vo.setPurpose(reservation.getPurpose());
+                    
+                    // 查询用户电话
+                    userRepository.findById(reservation.getUserId()).ifPresent(user -> {
+                        vo.setPhone(user.getPhone());
+                    });
+                    
                     vo.setStatus(SystemConstants.RESERVATION_STATUS_PENDING);
                     vo.setStatusDesc("待审批");
                     vo.setCreateTime(reservation.getCreateTime());

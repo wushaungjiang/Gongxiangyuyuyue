@@ -4,6 +4,7 @@ import com.shiyanshiziyuan.interceptor.entity.LabRoomDO;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -18,7 +19,7 @@ import java.util.Optional;
  * @since 2024-01-01
  */
 @Repository
-public interface LabRoomRepository extends JpaRepository<LabRoomDO, Long> {
+public interface LabRoomRepository extends JpaRepository<LabRoomDO, Long>, JpaSpecificationExecutor<LabRoomDO> {
 
     /**
      * 根据场地编号查询
@@ -46,6 +47,37 @@ public interface LabRoomRepository extends JpaRepository<LabRoomDO, Long> {
     Page<LabRoomDO> findByStatus(String status, Pageable pageable);
 
     /**
+     * 根据状态和院系 ID 分页查询场地
+     * 
+     * @param status 状态
+     * @param deptId 院系 ID
+     * @param pageable 分页参数
+     * @return 场地分页列表
+     */
+    Page<LabRoomDO> findByStatusAndDeptId(String status, Long deptId, Pageable pageable);
+
+    /**
+     * 根据状态和最小容量分页查询场地
+     * 
+     * @param status 状态
+     * @param minCapacity 最小容量
+     * @param pageable 分页参数
+     * @return 场地分页列表
+     */
+    Page<LabRoomDO> findByStatusAndCapacityGreaterThanEqual(String status, Integer minCapacity, Pageable pageable);
+
+    /**
+     * 根据状态、院系 ID 和最小容量分页查询场地
+     * 
+     * @param status 状态
+     * @param deptId 院系 ID
+     * @param minCapacity 最小容量
+     * @param pageable 分页参数
+     * @return 场地分页列表
+     */
+    Page<LabRoomDO> findByStatusAndDeptIdAndCapacityGreaterThanEqual(String status, Long deptId, Integer minCapacity, Pageable pageable);
+
+    /**
      * 根据院系ID查询场地列表
      * 
      * @param deptId 院系ID
@@ -60,7 +92,7 @@ public interface LabRoomRepository extends JpaRepository<LabRoomDO, Long> {
      * @param pageable 分页参数
      * @return 场地分页列表
      */
-    Page<LabRoomDO> findByDeptId(Long deptId, Pageable pageable);
+    Page<LabRoomDO> findAllByDeptId(Long deptId, Pageable pageable);
 
     /**
      * 根据分类ID查询场地列表
@@ -69,15 +101,6 @@ public interface LabRoomRepository extends JpaRepository<LabRoomDO, Long> {
      * @return 场地列表
      */
     List<LabRoomDO> findByCategoryId(Long categoryId);
-
-    /**
-     * 根据分类ID分页查询场地
-     * 
-     * @param categoryId 分类ID
-     * @param pageable 分页参数
-     * @return 场地分页列表
-     */
-    Page<LabRoomDO> findByCategoryId(Long categoryId, Pageable pageable);
 
     /**
      * 根据负责人ID查询场地列表

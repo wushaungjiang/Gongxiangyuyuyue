@@ -38,10 +38,10 @@
         <el-tab-pane label="历史使用" name="history">
           <el-table :data="historyList" v-loading="loading" stripe>
             <el-table-column prop="resourceName" label="资源名称" min-width="150" />
-            <el-table-column prop="resourceType" label="资源类型" width="100">
+            <el-table-column prop="resourceTypeName" label="资源类型" width="100">
               <template #default="{ row }">
                 <el-tag :type="getResourceTypeTag(row.resourceType)">
-                  {{ getResourceTypeName(row.resourceType) }}
+                  {{ row.resourceTypeName || getResourceTypeName(row.resourceType) }}
                 </el-tag>
               </template>
             </el-table-column>
@@ -50,16 +50,8 @@
                 {{ row.startTime }} ~ {{ row.endTime }}
               </template>
             </el-table-column>
-            <el-table-column prop="quantity" label="使用数量" width="100" />
-            <el-table-column prop="status" label="状态" width="100">
-              <template #default="{ row }">
-                <el-tag :type="getUsageStatusTag(row.status)">
-                  {{ getUsageStatusName(row.status) }}
-                </el-tag>
-              </template>
-            </el-table-column>
-            <el-table-column prop="returnTime" label="归还时间" width="160" />
-            <el-table-column prop="remark" label="备注" min-width="150" show-overflow-tooltip />
+            <el-table-column prop="usageContent" label="使用内容" min-width="150" show-overflow-tooltip />
+            <el-table-column prop="createTime" label="创建时间" width="160" />
           </el-table>
         </el-tab-pane>
         
@@ -71,13 +63,17 @@
                 <el-tag type="danger">{{ getViolationTypeName(row.violationType) }}</el-tag>
               </template>
             </el-table-column>
-            <el-table-column prop="description" label="违规描述" min-width="200" show-overflow-tooltip />
-            <el-table-column prop="penalty" label="处罚措施" width="150" />
+            <el-table-column prop="violationDesc" label="违规描述" min-width="200" show-overflow-tooltip />
+            <el-table-column label="处罚措施" width="150">
+              <template #default="{ row }">
+                {{ getPenaltyText(row) }}
+              </template>
+            </el-table-column>
             <el-table-column prop="createTime" label="记录时间" width="160" />
             <el-table-column prop="status" label="状态" width="100">
               <template #default="{ row }">
-                <el-tag :type="row.status === 'active' ? 'warning' : 'success'">
-                  {{ row.status === 'active' ? '生效中' : '已解除' }}
+                <el-tag :type="getViolationStatusTag(row.status)">
+                  {{ getViolationStatusName(row.status) }}
                 </el-tag>
               </template>
             </el-table-column>
@@ -147,6 +143,25 @@ const getViolationTypeName = (type) => {
     'other': '其他'
   }
   return map[type] || '未知'
+}
+
+const getViolationStatusTag = (status) => {
+  const map = { 'PENDING': 'warning', 'RESOLVED': 'success', 'active': 'warning', 'resolved': 'success' }
+  return map[status] || 'info'
+}
+
+const getViolationStatusName = (status) => {
+  const map = { 'PENDING': '待处理', 'RESOLVED': '已处理', 'active': '生效中', 'resolved': '已解除' }
+  return map[status] || '未知'
+}
+
+const getPenaltyText = (row) => {
+  if (!row.penaltyType) return '-'
+  const typeMap = { 'warning': '警告', 'ban': '禁用', 'score': '扣分' }
+  let text = typeMap[row.penaltyType] || row.penaltyType
+  if (row.penaltyDays) text += ` ${row.penaltyDays}天`
+  if (row.penaltyScore) text += ` ${row.penaltyScore}分`
+  return text
 }
 
 const fetchList = async () => {

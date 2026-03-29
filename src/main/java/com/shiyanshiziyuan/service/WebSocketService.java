@@ -114,4 +114,28 @@ public class WebSocketService {
                 message
         );
     }
+
+    /**
+     * 发送通知给指定用户
+     */
+    public void sendNotification(Long userId, String title, String content, String type) {
+        Map<String, Object> data = new HashMap<>();
+        data.put("title", title);
+        data.put("content", content);
+        data.put("type", type);
+        data.put("timestamp", System.currentTimeMillis());
+
+        messagingTemplate.convertAndSendToUser(
+                userId.toString(),
+                "/queue/notification",
+                data
+        );
+    }
+
+    /**
+     * 发送系统通知给指定用户
+     */
+    public void sendSystemNotice(Long userId, String title, String content) {
+        sendNotification(userId, title, content, "system");
+    }
 }

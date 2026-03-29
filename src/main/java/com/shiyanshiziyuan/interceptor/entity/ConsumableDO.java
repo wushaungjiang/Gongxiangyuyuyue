@@ -29,10 +29,22 @@ public class ConsumableDO extends BaseEntity {
     private String consumableCode;
 
     /**
+     * 耗材编号（旧字段）
+     */
+    @Column(name = "consumable_no", length = 50)
+    private String consumableNo;
+
+    /**
      * 分类ID
      */
     @Column(name = "category_id")
     private Long categoryId;
+
+    /**
+     * 分类名称（冗余字段）
+     */
+    @Column(name = "category", length = 50)
+    private String category;
 
     /**
      * 所属院系ID
@@ -65,6 +77,12 @@ public class ConsumableDO extends BaseEntity {
     private Integer warningThreshold = 0;
 
     /**
+     * 预警数量（旧字段，兼容用）
+     */
+    @Column(name = "warning_quantity", precision = 10, scale = 2)
+    private java.math.BigDecimal warningQuantity;
+
+    /**
      * 状态（0正常 1缺货）
      */
     @Column(name = "status", length = 1)
@@ -81,6 +99,30 @@ public class ConsumableDO extends BaseEntity {
      */
     @Column(name = "manager_id")
     private Long managerId;
+
+    /**
+     * 单价
+     */
+    @Column(name = "price", precision = 10, scale = 2)
+    private java.math.BigDecimal price;
+
+    /**
+     * 供应商
+     */
+    @Column(name = "supplier", length = 100)
+    private String supplier;
+
+    /**
+     * 单次最大领用数量
+     */
+    @Column(name = "max_reservation")
+    private Integer maxReservation;
+
+    /**
+     * 每日最大领用数量
+     */
+    @Column(name = "daily_limit")
+    private Integer dailyLimit;
 
     /**
      * 获取库存（兼容方法）

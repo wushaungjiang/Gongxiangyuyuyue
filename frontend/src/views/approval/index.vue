@@ -96,7 +96,7 @@
         <el-descriptions-item label="开始时间">{{ detail.startTime }}</el-descriptions-item>
         <el-descriptions-item label="结束时间">{{ detail.endTime }}</el-descriptions-item>
         <el-descriptions-item label="创建时间">{{ detail.createTime }}</el-descriptions-item>
-        <el-descriptions-item label="预约原因" :span="2">{{ detail.reason || '-' }}</el-descriptions-item>
+        <el-descriptions-item label="预约原因" :span="2">{{ detail.purpose || '-' }}</el-descriptions-item>
       </el-descriptions>
     </el-dialog>
   </div>

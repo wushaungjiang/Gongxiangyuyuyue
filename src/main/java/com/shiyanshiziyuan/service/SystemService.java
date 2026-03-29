@@ -10,6 +10,7 @@ import java.util.Map;
 
 /**
  * 系统服务接口
+ * 提供系统统计、配置管理、数据导入导出等功能
  * 
  * @author deqi1
  * @since 2024-01-01

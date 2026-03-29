@@ -16,7 +16,7 @@ import java.time.LocalDateTime;
 public class ReservationCreateDTO {
 
     /**
-     * 资源类型（1场地 2设备）
+     * 资源类型（1场地 2设备 3耗材）
      */
     @NotBlank(message = "资源类型不能为空")
     private String resourceType;
@@ -28,22 +28,44 @@ public class ReservationCreateDTO {
     private Long resourceId;
 
     /**
-     * 开始时间
+     * 预约日期（yyyy-MM-dd格式）
      */
-    @NotNull(message = "开始时间不能为空")
-    private LocalDateTime startTime;
+    private String reservationDate;
 
     /**
-     * 结束时间
+     * 开始时间（yyyy-MM-dd HH:mm:ss格式）
      */
-    @NotNull(message = "结束时间不能为空")
-    private LocalDateTime endTime;
+    private String startTime;
 
     /**
-     * 预约用途
+     * 结束时间（yyyy-MM-dd HH:mm:ss格式）
      */
-    @NotBlank(message = "预约用途不能为空")
-    private String purpose;
+    private String endTime;
+
+    /**
+     * 预约原因/使用目的
+     */
+    private String reason;
+
+    /**
+     * 参与人数
+     */
+    private Integer participantCount;
+
+    /**
+     * 联系人
+     */
+    private String contactPerson;
+
+    /**
+     * 联系电话
+     */
+    private String contactPhone;
+
+    /**
+     * 预约数量（耗材预约时使用）
+     */
+    private Integer quantity;
 
     /**
      * 备注

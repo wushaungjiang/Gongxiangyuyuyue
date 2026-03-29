@@ -49,18 +49,18 @@ INSERT INTO `t_lab_room` (`id`, `room_name`, `room_code`, `category_id`, `dept_i
 (3, '电子技术实验室', 'LAB003', 2, 2, '电子楼1层', 90.00, 45, '0', '1', NULL, '电子电路实验，配备投影仪1台、空调2台、示波器20台', NOW(), NOW());
 
 -- 7. 设备初始数据
-INSERT INTO `t_equipment` (`id`, `equip_name`, `equip_code`, `category_id`, `dept_id`, `brand`, `model`, `price`, `purchase_date`, `status`, `is_cross_dept`, `manager_id`, `image_url`, `remark`, `create_time`, `update_time`) VALUES
-(1, '台式电脑', 'EQ001', 1, 1, '联想', 'ThinkCentre M920', 4500.00, '2023-01-15', '0', '0', 3, NULL, '学生用台式电脑，配置：i5-9500/8G/256G SSD', NOW(), NOW()),
-(2, '投影仪', 'EQ002', 2, 1, '爱普生', 'CB-X50', 5500.00, '2023-01-15', '0', '0', 3, NULL, '教学用投影仪，XGA/3600流明', NOW(), NOW()),
-(3, '路由器', 'EQ003', 3, 1, '华为', 'AR6280', 8000.00, '2023-03-20', '0', '1', 3, NULL, '网络实验路由器，企业级', NOW(), NOW()),
-(4, '示波器', 'EQ004', 4, 2, '泰克', 'TBS1102B', 4500.00, '2022-09-15', '0', '1', NULL, NULL, '电子实验示波器，100MHz数字示波器', NOW(), NOW());
+INSERT INTO `t_equipment` (`id`, `equipment_name`, `equipment_no`, `category`, `lab_room_id`, `specification`, `supplier`, `purchase_price`, `quantity`, `available_quantity`, `description`, `status`, `image_url`, `dept_id`, `is_cross_dept`, `manager_id`, `create_time`, `update_time`) VALUES
+(1, '台式电脑', 'EQ001', '计算机设备', 1, 'i5-9500/8G/256G SSD', '联想', 4500.00, 60, 60, '学生用台式电脑，配置：i5-9500/8G/256G SSD', '0', NULL, 1, '0', 3, NOW(), NOW()),
+(2, '投影仪', 'EQ002', '多媒体设备', 1, 'XGA/3600流明', '爱普生', 5500.00, 3, 3, '教学用投影仪，XGA/3600流明', '0', NULL, 1, '0', 3, NOW(), NOW()),
+(3, '路由器', 'EQ003', '网络设备', 2, '企业级路由器', '华为', 8000.00, 10, 10, '网络实验路由器，企业级', '0', NULL, 1, '1', 3, NOW(), NOW()),
+(4, '示波器', 'EQ004', '测试仪器', 3, '100MHz数字示波器', '泰克', 4500.00, 20, 20, '电子实验示波器，100MHz数字示波器', '0', NULL, 2, '1', NULL, NOW(), NOW());
 
 -- 7. 耗材初始数据
-INSERT INTO `t_consumable` (`id`, `consumable_name`, `consumable_no`, `category`, `specification`, `unit`, `stock_quantity`, `warning_quantity`, `price`, `supplier`, `storage_location`, `status`, `del_flag`) VALUES
-(1, '网线', 'CS001', '网络耗材', '超五类非屏蔽网线', '米', 500.00, 100.00, 2.50, '深圳某网络科技公司', '信息楼仓库A区', '0', '0'),
-(2, 'RJ45水晶头', 'CS002', '网络耗材', '8P8C水晶头', '个', 200.00, 50.00, 0.50, '深圳某网络科技公司', '信息楼仓库A区', '0', '0'),
-(3, '键盘', 'CS003', '计算机配件', 'USB有线键盘', '个', 30.00, 10.00, 45.00, '北京某电脑配件公司', '信息楼仓库A区', '0', '0'),
-(4, '鼠标', 'CS004', '计算机配件', 'USB有线鼠标', '个', 30.00, 10.00, 25.00, '北京某电脑配件公司', '信息楼仓库A区', '0', '0');
+INSERT INTO `t_consumable` (`id`, `consumable_name`, `consumable_code`, `category_id`, `specification`, `unit`, `stock_quantity`, `warning_threshold`, `status`, `dept_id`) VALUES
+(1, '网线', 'CS001', 8, '超五类非屏蔽网线', '米', 500, 100, '0', 1),
+(2, 'RJ45水晶头', 'CS002', 8, '8P8C水晶头', '个', 200, 50, '0', 1),
+(3, '键盘', 'CS003', 9, 'USB有线键盘', '个', 30, 10, '0', 1),
+(4, '鼠标', 'CS004', 9, 'USB有线鼠标', '个', 30, 10, '0', 1);
 
 -- 8. 系统公告初始数据
 INSERT INTO `t_announcement` (`id`, `title`, `content`, `type`, `status`, `publish_time`, `publisher_id`, `publisher_name`, `view_count`, `is_top`, `priority`, `expire_time`, `del_flag`) VALUES

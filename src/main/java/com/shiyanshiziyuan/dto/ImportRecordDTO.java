@@ -5,7 +5,8 @@ import lombok.Data;
 import java.time.LocalDateTime;
 
 /**
- * 批量导入记录DTO
+ * 导入记录DTO
+ * 用于记录批量导入操作的历史记录
  * 
  * @author deqi1
  * @since 2024-01-01

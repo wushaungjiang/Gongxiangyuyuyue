@@ -4,8 +4,10 @@ import com.shiyanshiziyuan.interceptor.entity.MaintenancePlanDO;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -16,7 +18,7 @@ import java.util.List;
  * @since 2024-01-01
  */
 @Repository
-public interface MaintenancePlanRepository extends JpaRepository<MaintenancePlanDO, Long> {
+public interface MaintenancePlanRepository extends JpaRepository<MaintenancePlanDO, Long>, JpaSpecificationExecutor<MaintenancePlanDO> {
 
     /**
      * 根据资源类型和资源ID查询维护计划列表
@@ -28,13 +30,13 @@ public interface MaintenancePlanRepository extends JpaRepository<MaintenancePlan
     List<MaintenancePlanDO> findByResourceTypeAndResourceId(String resourceType, Long resourceId);
 
     /**
-     * 根据执行人ID查询维护计划列表
+     * 根据负责人ID查询维护计划列表
      * 
-     * @param executorId 执行人ID
+     * @param managerId 负责人ID
      * @param pageable 分页参数
      * @return 维护计划分页列表
      */
-    Page<MaintenancePlanDO> findByExecutorId(Long executorId, Pageable pageable);
+    Page<MaintenancePlanDO> findByManagerId(Long managerId, Pageable pageable);
 
     /**
      * 根据状态查询维护计划列表
@@ -46,13 +48,14 @@ public interface MaintenancePlanRepository extends JpaRepository<MaintenancePlan
     Page<MaintenancePlanDO> findByStatus(String status, Pageable pageable);
 
     /**
-     * 查询指定时间段内的维护计划
-     * 
-     * @param startTime 开始时间
-     * @param endTime 结束时间
-     * @return 维护计划列表
+     * 根据计划时间范围查询
      */
     List<MaintenancePlanDO> findByPlanTimeBetween(LocalDateTime startTime, LocalDateTime endTime);
+
+    /**
+     * 根据资源ID查询
+     */
+    List<MaintenancePlanDO> findByResourceId(Long resourceId);
 
     /**
      * 查询指定时间段内指定资源的维护计划

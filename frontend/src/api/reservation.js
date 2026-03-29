@@ -10,11 +10,11 @@ export function getReservationList(params) {
 }
 
 // 取消预约
-export function cancelReservation(id, data) {
+export function cancelReservation(id, reason) {
   return request({
-    url: `/api/reservations/${id}/cancel`,
-    method: 'put',
-    data
+    url: `/api/reservations/${id}`,
+    method: 'delete',
+    params: { reason }
   })
 }
 
@@ -86,5 +86,43 @@ export function submitReservation(data) {
     url: '/api/reservations',
     method: 'post',
     data
+  })
+}
+
+// 创建预约（别名）
+export function createReservation(data) {
+  return submitReservation(data)
+}
+
+// 获取可用资源列表
+export function getAvailableResources(resourceType, startTime, endTime) {
+  return request({
+    url: '/api/reservations/available',
+    method: 'get',
+    params: { resourceType, startTime, endTime }
+  })
+}
+
+// 获取可用场地列表
+export function getAvailableLabRooms() {
+  return request({
+    url: '/api/lab-rooms/available',
+    method: 'get'
+  })
+}
+
+// 获取可用设备列表
+export function getAvailableEquipment() {
+  return request({
+    url: '/api/equipment/available',
+    method: 'get'
+  })
+}
+
+// 获取可用耗材列表
+export function getAvailableConsumables() {
+  return request({
+    url: '/api/consumables/available',
+    method: 'get'
   })
 }

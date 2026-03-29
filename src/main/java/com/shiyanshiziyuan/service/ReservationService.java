@@ -57,9 +57,11 @@ public interface ReservationService {
      * @param userId 用户ID
      * @param pageNum 页码
      * @param pageSize 每页数量
+     * @param resourceType 资源类型（可选，1=场地，2=设备）
+     * @param status 预约状态（可选）
      * @return 分页结果
      */
-    PageResult<ReservationVO> listMyReservations(Long userId, Integer pageNum, Integer pageSize);
+    PageResult<ReservationVO> listMyReservations(Long userId, Integer pageNum, Integer pageSize, String resourceType, String status);
 
     /**
      * 查询可用资源列表

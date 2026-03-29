@@ -9,6 +9,7 @@ import com.shiyanshiziyuan.service.ViolationRecordService;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -35,13 +36,15 @@ public class ViolationRecordServiceImpl implements ViolationRecordService {
     private static final Map<String, String> STATUS_MAP = new HashMap<>();
 
     static {
-        VIOLATION_TYPE_MAP.put("1", "超时使用");
-        VIOLATION_TYPE_MAP.put("2", "设备损坏");
-        VIOLATION_TYPE_MAP.put("3", "未按规定使用");
-        VIOLATION_TYPE_MAP.put("4", "其他");
+        VIOLATION_TYPE_MAP.put("OVERTIME", "超时使用");
+        VIOLATION_TYPE_MAP.put("DAMAGE", "设备损坏");
+        VIOLATION_TYPE_MAP.put("LOSS", "设备丢失");
+        VIOLATION_TYPE_MAP.put("OTHER", "其他");
 
-        STATUS_MAP.put("0", "待处理");
-        STATUS_MAP.put("1", "已处理");
+        STATUS_MAP.put("PENDING", "待处理");
+        STATUS_MAP.put("PROCESSING", "处理中");
+        STATUS_MAP.put("COMPLETED", "已处理");
+        STATUS_MAP.put("APPEALED", "申诉中");
     }
 
     @Override
@@ -49,7 +52,7 @@ public class ViolationRecordServiceImpl implements ViolationRecordService {
     public ViolationRecordDTO createViolation(ViolationRecordDTO dto) {
         ViolationRecordDO entity = new ViolationRecordDO();
         BeanUtils.copyProperties(dto, entity);
-        entity.setStatus("0"); // 待处理
+        entity.setStatus("PENDING"); // 待处理
         
         ViolationRecordDO saved = violationRecordRepository.save(entity);
         return convertToDTO(saved);
@@ -61,14 +64,20 @@ public class ViolationRecordServiceImpl implements ViolationRecordService {
         ViolationRecordDO entity = violationRecordRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("违规记录不存在"));
 
-        if (dto.getDescription() != null) {
-            entity.setViolationDesc(dto.getDescription());
+        if (dto.getViolationDesc() != null) {
+            entity.setViolationDesc(dto.getViolationDesc());
         }
-        if (dto.getPenalty() != null) {
-            entity.setPenaltyType(dto.getPenalty());
+        if (dto.getPenaltyType() != null) {
+            entity.setPenaltyType(dto.getPenaltyType());
+        }
+        if (dto.getPenaltyDays() != null) {
+            entity.setPenaltyDays(dto.getPenaltyDays());
         }
         if (dto.getPenaltyScore() != null) {
-            entity.setPenaltyDays(dto.getPenaltyScore());
+            entity.setPenaltyScore(dto.getPenaltyScore());
+        }
+        if (dto.getHandleComment() != null) {
+            entity.setHandleComment(dto.getHandleComment());
         }
 
         ViolationRecordDO updated = violationRecordRepository.save(entity);
@@ -98,15 +107,28 @@ public class ViolationRecordServiceImpl implements ViolationRecordService {
     }
 
     @Override
-    public PageResult<ViolationRecordDTO> search(Long userId, String userType, String violationType,
-                                                  String status, LocalDateTime startTime, LocalDateTime endTime,
-                                                  Pageable pageable) {
-        Page<ViolationRecordDO> page = violationRecordRepository.search(
-                userId, userType, violationType, status, startTime, endTime, pageable);
-        List<ViolationRecordDTO> list = page.getContent().stream()
+    public PageResult<ViolationRecordDTO> search(Long userId, String userName, String userType,
+                                                   String violationType, String status,
+                                                   LocalDateTime startTime, LocalDateTime endTime,
+                                                   Pageable pageable) {
+        System.out.println("========== ViolationRecordServiceImpl.search ==========");
+        System.out.println("参数: userId=" + userId + ", userName=" + userName + ", userType=" + userType +
+                ", violationType=" + violationType + ", status=" + status +
+                ", page=" + pageable.getPageNumber() + ", size=" + pageable.getPageSize());
+        
+        Page<ViolationRecordDO> pageResult = violationRecordRepository.search(
+                userId, userName, userType, violationType, status, startTime, endTime, pageable);
+        
+        System.out.println("查询结果总数: " + pageResult.getTotalElements());
+        System.out.println("查询结果列表大小: " + pageResult.getContent().size());
+        
+        List<ViolationRecordDTO> list = pageResult.getContent().stream()
                 .map(this::convertToDTO)
                 .collect(Collectors.toList());
-        return new PageResult<>(list, page.getTotalElements(), pageable.getPageNumber() + 1, pageable.getPageSize());
+        
+        System.out.println("转换后的DTO列表大小: " + list.size());
+        
+        return new PageResult<>(list, pageResult.getTotalElements(), pageable.getPageNumber() + 1, pageable.getPageSize());
     }
 
     @Override
@@ -114,7 +136,7 @@ public class ViolationRecordServiceImpl implements ViolationRecordService {
     public ViolationRecordDTO confirmViolation(Long id) {
         ViolationRecordDO entity = violationRecordRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("违规记录不存在"));
-        entity.setStatus("1"); // 已处理
+        entity.setStatus("COMPLETED"); // 已处理
         ViolationRecordDO updated = violationRecordRepository.save(entity);
         return convertToDTO(updated);
     }
@@ -124,8 +146,9 @@ public class ViolationRecordServiceImpl implements ViolationRecordService {
     public ViolationRecordDTO submitAppeal(Long id, String appealContent) {
         ViolationRecordDO entity = violationRecordRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("违规记录不存在"));
-        entity.setViolationDesc(entity.getViolationDesc() + "\n申诉内容：" + appealContent);
-        // 保持原状态，仅追加申诉内容
+        // 申诉内容可以存储在处理意见字段中，或添加新字段
+        entity.setHandleComment("申诉内容: " + appealContent);
+        entity.setStatus("APPEALED"); // 申诉中
         ViolationRecordDO updated = violationRecordRepository.save(entity);
         return convertToDTO(updated);
     }
@@ -135,11 +158,12 @@ public class ViolationRecordServiceImpl implements ViolationRecordService {
     public ViolationRecordDTO handleAppeal(Long id, String appealResult, boolean accept) {
         ViolationRecordDO entity = violationRecordRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("违规记录不存在"));
-        entity.setViolationDesc(entity.getViolationDesc() + "\n申诉结果：" + appealResult);
-        entity.setStatus("1"); // 已处理
+        entity.setHandleComment(entity.getHandleComment() + " | 处理结果: " + appealResult);
+        entity.setStatus("COMPLETED"); // 已处理
         if (accept) {
+            entity.setPenaltyType("warning"); // 警告
             entity.setPenaltyDays(0);
-            entity.setPenaltyType("1"); // 警告
+            entity.setPenaltyScore(0);
         }
         ViolationRecordDO updated = violationRecordRepository.save(entity);
         return convertToDTO(updated);
@@ -147,13 +171,13 @@ public class ViolationRecordServiceImpl implements ViolationRecordService {
 
     @Override
     public Long countUserViolations(Long userId) {
-        return violationRecordRepository.countByUserIdAndStatus(userId, "1");
+        return violationRecordRepository.countByUserIdAndStatus(userId, "COMPLETED");
     }
 
     @Override
     public Integer sumUserPenaltyScore(Long userId) {
-        Integer score = violationRecordRepository.sumPenaltyScoreByUserId(userId);
-        return score != null ? score : 0;
+        // 返回违规次数作为统计
+        return violationRecordRepository.countByUserId(userId).intValue();
     }
 
     @Override

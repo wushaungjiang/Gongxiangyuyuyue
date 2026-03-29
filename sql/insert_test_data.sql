@@ -1,4 +1,4 @@
--- 插入资源分类测试数据
+    -- 插入资源分类测试数据
 INSERT INTO `t_resource_category` (`id`, `category_name`, `resource_type`, `sort_order`, `remark`) VALUES
 (1, '计算机实验室', '1', 1, '计算机相关实验室'),
 (2, '电子实验室', '1', 2, '电子技术相关实验室'),
@@ -20,9 +20,9 @@ INSERT INTO `t_lab_room` (`id`, `room_name`, `room_code`, `category_id`, `dept_i
 ON DUPLICATE KEY UPDATE room_name = VALUES(room_name);
 
 -- 插入设备测试数据
-INSERT INTO `t_equipment` (`id`, `equipment_name`, `equipment_no`, `category_id`, `dept_id`, `brand`, `model`, `price`, `purchase_date`, `status`, `is_cross_dept`, `manager_id`, `image_url`, `remark`, `create_time`, `update_time`) VALUES
-(1, '台式电脑', 'EQ001', 4, 1, '联想', 'ThinkCentre M920', 4500.00, '2023-01-15', '0', '0', 3, NULL, '学生用台式电脑，配置：i5-9500/8G/256G SSD', NOW(), NOW()),
-(2, '投影仪', 'EQ002', 5, 1, '爱普生', 'CB-X50', 5500.00, '2023-01-15', '0', '0', 3, NULL, '教学用投影仪，XGA/3600流明', NOW(), NOW()),
-(3, '路由器', 'EQ003', 6, 1, '华为', 'AR6280', 8000.00, '2023-03-20', '0', '1', 3, NULL, '网络实验路由器，企业级', NOW(), NOW()),
-(4, '示波器', 'EQ004', 7, 2, '泰克', 'TBS1102B', 4500.00, '2022-09-15', '0', '1', NULL, NULL, '电子实验示波器，100MHz数字示波器', NOW(), NOW())
+INSERT INTO `t_equipment` (`id`, `equipment_name`, `equipment_no`, `category`, `lab_room_id`, `specification`, `supplier`, `purchase_price`, `quantity`, `available_quantity`, `description`, `status`, `image_url`, `dept_id`, `is_cross_dept`, `manager_id`, `create_time`, `update_time`) VALUES
+(1, '台式电脑', 'EQ001', '计算机设备', 1, 'i5-9500/8G/256G SSD', '联想', 4500.00, 60, 60, '学生用台式电脑，配置：i5-9500/8G/256G SSD', '0', NULL, 1, '0', 3, NOW(), NOW()),
+(2, '投影仪', 'EQ002', '多媒体设备', 1, 'XGA/3600流明', '爱普生', 5500.00, 3, 3, '教学用投影仪，XGA/3600流明', '0', NULL, 1, '0', 3, NOW(), NOW()),
+(3, '路由器', 'EQ003', '网络设备', 2, '企业级路由器', '华为', 8000.00, 10, 10, '网络实验路由器，企业级', '0', NULL, 1, '1', 3, NOW(), NOW()),
+(4, '示波器', 'EQ004', '测试仪器', 3, '100MHz数字示波器', '泰克', 4500.00, 20, 20, '电子实验示波器，100MHz数字示波器', '0', NULL, 2, '1', NULL, NOW(), NOW())
 ON DUPLICATE KEY UPDATE equipment_name = VALUES(equipment_name);

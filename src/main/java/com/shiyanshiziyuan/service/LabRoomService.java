@@ -95,10 +95,15 @@ public interface LabRoomService {
     List<LabRoomVO> listCrossDeptLabRooms();
 
     /**
-     * 查询空闲状态的场地列表
+     * 查询空闲状态的场地列表（支持分页和筛选）
      * 
-     * @return 场地列表
+     * @param deptId 院系 ID（可选）
+     * @param categoryId 分类 ID（可选）
+     * @param minCapacity 最小容纳人数（可选）
+     * @param pageNum 页码
+     * @param pageSize 每页数量
+     * @return 分页结果
      */
-    List<LabRoomVO> listAvailableLabRooms();
+    PageResult<LabRoomVO> listAvailableLabRoomsPaged(Long deptId, Long categoryId, Integer minCapacity, Integer pageNum, Integer pageSize);
 
 }

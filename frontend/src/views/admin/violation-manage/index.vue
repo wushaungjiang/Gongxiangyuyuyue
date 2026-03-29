@@ -12,17 +12,17 @@
         </el-form-item>
         <el-form-item label="违规类型">
           <el-select v-model="searchForm.violationType" placeholder="请选择" clearable>
-            <el-option label="超时使用" value="OVERTIME" />
-            <el-option label="损坏设备" value="DAMAGE" />
-            <el-option label="违规操作" value="MISOPERATION" />
-            <el-option label="其他" value="OTHER" />
+            <el-option label="设备损坏" value="damage" />
+            <el-option label="逾期归还" value="late_return" />
+            <el-option label="违规使用" value="misuse" />
+            <el-option label="安全违规" value="safety" />
+            <el-option label="其他" value="other" />
           </el-select>
         </el-form-item>
         <el-form-item label="处理状态">
           <el-select v-model="searchForm.status" placeholder="请选择" clearable>
             <el-option label="待处理" value="PENDING" />
-            <el-option label="处理中" value="PROCESSING" />
-            <el-option label="已完成" value="COMPLETED" />
+            <el-option label="已处理" value="RESOLVED" />
           </el-select>
         </el-form-item>
         <el-form-item>
@@ -42,21 +42,28 @@
         </el-table-column>
         <el-table-column prop="violationType" label="违规类型" width="100">
           <template #default="{ row }">
-            <el-tag v-if="row.violationType === 'OVERTIME'" type="warning" size="small">超时使用</el-tag>
-            <el-tag v-else-if="row.violationType === 'DAMAGE'" type="danger" size="small">损坏设备</el-tag>
-            <el-tag v-else-if="row.violationType === 'MISOPERATION'" type="danger" size="small">违规操作</el-tag>
+            <el-tag v-if="row.violationType === 'damage'" type="danger" size="small">设备损坏</el-tag>
+            <el-tag v-else-if="row.violationType === 'late_return'" type="warning" size="small">逾期归还</el-tag>
+            <el-tag v-else-if="row.violationType === 'misuse'" type="danger" size="small">违规使用</el-tag>
+            <el-tag v-else-if="row.violationType === 'safety'" type="danger" size="small">安全违规</el-tag>
             <el-tag v-else size="small">其他</el-tag>
           </template>
         </el-table-column>
         <el-table-column prop="resourceName" label="相关资源" />
-        <el-table-column prop="description" label="违规描述" show-overflow-tooltip />
-        <el-table-column prop="violationDate" label="违规日期" width="120" />
-        <el-table-column prop="penalty" label="处罚措施" />
+        <el-table-column prop="violationDesc" label="违规描述" show-overflow-tooltip />
+        <el-table-column prop="createTime" label="登记时间" width="160" />
+        <el-table-column prop="penaltyType" label="处罚类型" width="100">
+          <template #default="{ row }">
+            <el-tag v-if="row.penaltyType === 'warning'" type="warning" size="small">警告</el-tag>
+            <el-tag v-else-if="row.penaltyType === 'ban'" type="danger" size="small">禁用</el-tag>
+            <el-tag v-else-if="row.penaltyType === 'score'" type="info" size="small">扣分</el-tag>
+            <el-tag v-else size="small">-</el-tag>
+          </template>
+        </el-table-column>
         <el-table-column prop="status" label="处理状态" width="100">
           <template #default="{ row }">
             <el-tag v-if="row.status === 'PENDING'" type="warning" size="small">待处理</el-tag>
-            <el-tag v-else-if="row.status === 'PROCESSING'" type="info" size="small">处理中</el-tag>
-            <el-tag v-else type="success" size="small">已完成</el-tag>
+            <el-tag v-else type="success" size="small">已处理</el-tag>
           </template>
         </el-table-column>
         <el-table-column prop="createTime" label="登记时间" width="160" />
@@ -91,10 +98,11 @@
         </el-form-item>
         <el-form-item label="违规类型" prop="violationType">
           <el-select v-model="form.violationType" placeholder="请选择" style="width: 100%">
-            <el-option label="超时使用" value="OVERTIME" />
-            <el-option label="损坏设备" value="DAMAGE" />
-            <el-option label="违规操作" value="MISOPERATION" />
-            <el-option label="其他" value="OTHER" />
+            <el-option label="设备损坏" value="damage" />
+            <el-option label="逾期归还" value="late_return" />
+            <el-option label="违规使用" value="misuse" />
+            <el-option label="安全违规" value="safety" />
+            <el-option label="其他" value="other" />
           </el-select>
         </el-form-item>
         <el-form-item label="相关资源" prop="resourceName">
@@ -103,8 +111,8 @@
         <el-form-item label="违规日期" prop="violationDate">
           <el-date-picker v-model="form.violationDate" type="date" placeholder="选择日期" style="width: 100%" />
         </el-form-item>
-        <el-form-item label="违规描述" prop="description">
-          <el-input v-model="form.description" type="textarea" :rows="3" placeholder="请输入违规描述" />
+        <el-form-item label="违规描述" prop="violationDesc">
+          <el-input v-model="form.violationDesc" type="textarea" :rows="3" placeholder="请输入违规描述" />
         </el-form-item>
         <el-form-item label="处罚措施" prop="penalty">
           <el-input v-model="form.penalty" type="textarea" :rows="2" placeholder="请输入处罚措施" />
@@ -185,31 +193,46 @@ export default {
       userId: '',
       violationType: '',
       resourceName: '',
-      violationDate: '',
-      description: '',
-      penalty: '',
-      status: 'PENDING',
-      handleResult: ''
+      resourceId: '',
+      resourceType: 'lab',
+      violationDesc: '',
+      penaltyType: '',
+      penaltyDays: 0,
+      penaltyScore: 0,
+      status: 'PENDING'
     })
 
     const rules = {
       userId: [{ required: true, message: '请选择违规用户', trigger: 'change' }],
       violationType: [{ required: true, message: '请选择违规类型', trigger: 'change' }],
-      violationDate: [{ required: true, message: '请选择违规日期', trigger: 'change' }],
-      description: [{ required: true, message: '请输入违规描述', trigger: 'blur' }]
+      violationDesc: [{ required: true, message: '请输入违规描述', trigger: 'blur' }]
     }
 
     const loadData = async () => {
       loading.value = true
       try {
         const res = await getViolationList({
-          page: pagination.page - 1,
-          size: pagination.size,
+          pageNum: pagination.page,
+          pageSize: pagination.size,
           ...searchForm
         })
-        violationList.value = res.data.content
-        pagination.total = res.data.totalElements
+        console.log('违规记录API响应:', res)
+        if (res.data && res.data.list) {
+          violationList.value = res.data.list
+          pagination.total = res.data.total
+        } else if (res.data && res.data.records) {
+          violationList.value = res.data.records
+          pagination.total = res.data.total
+        } else if (res.data && res.data.content) {
+          violationList.value = res.data.content
+          pagination.total = res.data.totalElements
+        } else {
+          violationList.value = []
+          pagination.total = 0
+        }
+        console.log('违规记录列表:', violationList.value)
       } catch (error) {
+        console.error('加载数据失败:', error)
         ElMessage.error('加载数据失败')
       } finally {
         loading.value = false

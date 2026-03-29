@@ -100,4 +100,19 @@ public class EquipmentVO {
      */
     private LocalDateTime updateTime;
 
+    /**
+     * 所属院系ID
+     */
+    private Long deptId;
+
+    /**
+     * 所属院系名称
+     */
+    private String deptName;
+
+    /**
+     * 分类名称
+     */
+    private String categoryName;
+
 }

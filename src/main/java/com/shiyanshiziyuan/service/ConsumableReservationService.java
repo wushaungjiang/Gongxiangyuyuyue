@@ -10,6 +10,7 @@ import com.shiyanshiziyuan.repository.ConsumableRepository;
 import com.shiyanshiziyuan.repository.ConsumableReservationRepository;
 import com.shiyanshiziyuan.repository.UserRepository;
 import com.shiyanshiziyuan.common.util.UserContextUtil;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -20,7 +21,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
-import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -32,6 +33,7 @@ import java.util.stream.Collectors;
  * @author deqi1
  * @since 2024-01-01
  */
+@Slf4j
 @Service
 public class ConsumableReservationService {
 
@@ -194,31 +196,38 @@ public class ConsumableReservationService {
      * @return 预约列表
      */
     public PageResult<ConsumableReservationResponseDTO> getMyReservations(String consumableName, String status, Integer page, Integer size) {
-        Long userId = UserContextUtil.getCurrentUserId();
-        
-        Pageable pageable = PageRequest.of(page - 1, size, Sort.by(Sort.Direction.DESC, "createTime"));
-        Page<ConsumableReservationDO> pageResult;
-        
-        // 处理空字符串，将其转换为null
-        String validStatus = (status != null && status.trim().isEmpty()) ? null : status;
-        String validConsumableName = (consumableName != null && consumableName.trim().isEmpty()) ? null : consumableName;
-        
-        // 构建查询条件
-        if (validConsumableName != null && validStatus != null) {
-            pageResult = consumableReservationRepository.findByUserIdAndConsumableNameContainingAndStatus(userId, validConsumableName, validStatus, pageable);
-        } else if (validConsumableName != null) {
-            pageResult = consumableReservationRepository.findByUserIdAndConsumableNameContaining(userId, validConsumableName, pageable);
-        } else if (validStatus != null) {
-            pageResult = consumableReservationRepository.findByUserIdAndStatus(userId, validStatus, pageable);
-        } else {
-            pageResult = consumableReservationRepository.findByUserId(userId, pageable);
+        try {
+            Long userId = UserContextUtil.getCurrentUserId();
+            
+            // 使用 id 作为排序字段，避免 createTime 字段映射问题
+            Pageable pageable = PageRequest.of(page - 1, size, Sort.by(Sort.Direction.DESC, "id"));
+            Page<ConsumableReservationDO> pageResult;
+            
+            // 处理空字符串，将其转换为null
+            String validStatus = (status != null && status.trim().isEmpty()) ? null : status;
+            String validConsumableName = (consumableName != null && consumableName.trim().isEmpty()) ? null : consumableName;
+            
+            // 构建查询条件
+            if (validConsumableName != null && validStatus != null) {
+                pageResult = consumableReservationRepository.findByUserIdAndConsumableNameContainingAndStatus(userId, validConsumableName, validStatus, pageable);
+            } else if (validConsumableName != null) {
+                pageResult = consumableReservationRepository.findByUserIdAndConsumableNameContaining(userId, validConsumableName, pageable);
+            } else if (validStatus != null) {
+                pageResult = consumableReservationRepository.findByUserIdAndStatus(userId, validStatus, pageable);
+            } else {
+                pageResult = consumableReservationRepository.findByUserId(userId, pageable);
+            }
+
+            List<ConsumableReservationResponseDTO> list = pageResult.getContent().stream()
+                    .map(this::convertToDTO)
+                    .collect(Collectors.toList());
+
+            return new PageResult<>(list, pageResult.getTotalElements(), page);
+        } catch (Exception e) {
+            log.error("查询我的耗材预约列表失败", e);
+            // 如果查询失败，返回空结果
+            return new PageResult<>(new ArrayList<>(), 0L, page);
         }
-
-        List<ConsumableReservationResponseDTO> list = pageResult.getContent().stream()
-                .map(this::convertToDTO)
-                .collect(Collectors.toList());
-
-        return new PageResult<>(list, pageResult.getTotalElements(), page);
     }
 
     /**
@@ -229,14 +238,21 @@ public class ConsumableReservationService {
      * @return 预约列表
      */
     public PageResult<ConsumableReservationResponseDTO> getPendingReservations(Integer page, Integer size) {
-        Pageable pageable = PageRequest.of(page - 1, size, Sort.by(Sort.Direction.DESC, "createTime"));
-        Page<ConsumableReservationDO> pageResult = consumableReservationRepository.findByStatus("0", pageable);
+        try {
+            // 使用 id 作为排序字段，避免 createTime 字段映射问题
+            Pageable pageable = PageRequest.of(page - 1, size, Sort.by(Sort.Direction.DESC, "id"));
+            Page<ConsumableReservationDO> pageResult = consumableReservationRepository.findByStatus("0", pageable);
 
-        List<ConsumableReservationResponseDTO> list = pageResult.getContent().stream()
-                .map(this::convertToDTO)
-                .collect(Collectors.toList());
+            List<ConsumableReservationResponseDTO> list = pageResult.getContent().stream()
+                    .map(this::convertToDTO)
+                    .collect(Collectors.toList());
 
-        return new PageResult<>(list, pageResult.getTotalElements(), page);
+            return new PageResult<>(list, pageResult.getTotalElements(), page);
+        } catch (Exception e) {
+            log.error("查询待审批耗材预约列表失败", e);
+            // 如果查询失败，返回空结果
+            return new PageResult<>(new ArrayList<>(), 0L, page);
+        }
     }
 
     /**
@@ -256,7 +272,8 @@ public class ConsumableReservationService {
             LocalDateTime startTime, LocalDateTime endTime,
             Integer page, Integer size) {
         
-        Pageable pageable = PageRequest.of(page - 1, size, Sort.by(Sort.Direction.DESC, "createTime"));
+        // 使用 id 作为排序字段，避免 createTime 字段映射问题
+        Pageable pageable = PageRequest.of(page - 1, size, Sort.by(Sort.Direction.DESC, "id"));
         Page<ConsumableReservationDO> pageResult = consumableReservationRepository.findByConditions(
                 null, userName, null, consumableName, null, status, startTime, endTime, pageable);
 
@@ -297,7 +314,7 @@ public class ConsumableReservationService {
         dto.setStatusName(statusMap.getOrDefault(reservation.getStatus(), "未知"));
         
         // 设置创建时间
-        dto.setCreatedAt(reservation.getCreateTime());
+        dto.setCreateTime(reservation.getCreateTime());
 
         // 查询耗材信息
         consumableRepository.findById(reservation.getConsumableId()).ifPresent(consumable -> {

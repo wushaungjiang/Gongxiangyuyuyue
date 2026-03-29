@@ -2,9 +2,12 @@ package com.shiyanshiziyuan.controller;
 
 import com.shiyanshiziyuan.common.PageResult;
 import com.shiyanshiziyuan.common.Result;
+import com.shiyanshiziyuan.common.util.UserContextUtil;
+import com.shiyanshiziyuan.constant.SystemConstants;
 import com.shiyanshiziyuan.dto.UsageRecordCreateDTO;
 import com.shiyanshiziyuan.dto.UsageRecordQueryDTO;
 import com.shiyanshiziyuan.dto.UsageRecordVO;
+import com.shiyanshiziyuan.annotation.RequireRole;
 import com.shiyanshiziyuan.service.UsageRecordService;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
@@ -52,25 +55,6 @@ public class UsageRecordController {
     }
 
     /**
-     * 分页查询使用记录
-     * 
-     * @param query 查询条件
-     * @param pageNum 页码
-     * @param pageSize 每页大小
-     * @return 使用记录分页列表
-     */
-    @GetMapping
-    public Result<PageResult<UsageRecordVO>> listUsageRecords(
-            UsageRecordQueryDTO query,
-            @RequestParam(defaultValue = "1") Integer pageNum,
-            @RequestParam(defaultValue = "10") Integer pageSize) {
-        log.info("分页查询使用记录，条件: {}", query);
-        
-        PageResult<UsageRecordVO> result = usageRecordService.listUsageRecords(query, pageNum, pageSize);
-        return Result.success(result);
-    }
-
-    /**
      * 根据ID查询使用记录详情
      * 
      * @param id 使用记录ID
@@ -85,23 +69,30 @@ public class UsageRecordController {
     }
 
     /**
-     * 查询当前用户的使用记录列表
-     * 
-     * @param request HTTP请求对象
-     * @param pageNum 页码
-     * @param pageSize 每页大小
-     * @return 使用记录分页列表
+     * 查询我的使用记录
      */
     @GetMapping("/my")
-    public Result<PageResult<UsageRecordVO>> listMyUsageRecords(
-            HttpServletRequest request,
+    public Result<PageResult<UsageRecordVO>> getMyUsageRecords(
             @RequestParam(defaultValue = "1") Integer pageNum,
             @RequestParam(defaultValue = "10") Integer pageSize) {
-        log.info("查询当前用户的使用记录列表");
-        
-        Long userId = getUserIdFromRequest(request);
-        PageResult<UsageRecordVO> result = usageRecordService.listUserUsageRecords(userId, pageNum, pageSize);
-        return Result.success(result);
+        // 从当前登录用户获取userId
+        Long userId = UserContextUtil.getCurrentUserId();
+        if (userId == null) {
+            return Result.error("用户未登录");
+        }
+        return Result.success(usageRecordService.listUserUsageRecords(userId, pageNum, pageSize));
+    }
+    
+    /**
+     * 分页查询使用记录（管理员）
+     */
+    @GetMapping
+    @RequireRole({SystemConstants.ROLE_ADMIN, SystemConstants.ROLE_TEACHER})
+    public Result<PageResult<UsageRecordVO>> list(
+            UsageRecordQueryDTO query,
+            @RequestParam(defaultValue = "1") Integer pageNum,
+            @RequestParam(defaultValue = "10") Integer pageSize) {
+        return Result.success(usageRecordService.listUsageRecords(query, pageNum, pageSize));
     }
 
     /**

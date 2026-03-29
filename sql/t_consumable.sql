@@ -1,4 +1,3 @@
-
 CREATE TABLE t_consumable (
     id BIGINT NOT NULL AUTO_INCREMENT COMMENT '耗材ID',
     consumable_name VARCHAR(100) NOT NULL COMMENT '耗材名称',

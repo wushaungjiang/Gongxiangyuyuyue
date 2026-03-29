@@ -18,9 +18,19 @@ import java.util.List;
 public interface ReservationRepository extends JpaRepository<ReservationDO, Long> {
 
     /**
-     * 根据用户ID查询预约
+     * 根据用户ID查询预约列表
      */
-    List<ReservationDO> findByUserId(Long userId);
+    List<ReservationDO> findAllByUserId(Long userId);
+    
+    /**
+     * 根据用户ID查询预约（分页）
+     */
+    Page<ReservationDO> findByUserId(Long userId, Pageable pageable);
+
+    /**
+     * 根据用户ID和状态查询预约（分页）
+     */
+    Page<ReservationDO> findByUserIdAndStatus(Long userId, String status, Pageable pageable);
 
     /**
      * 根据资源ID查询预约
@@ -124,9 +134,14 @@ public interface ReservationRepository extends JpaRepository<ReservationDO, Long
     long countByDeptIdAndTimeRange(@Param("deptId") Long deptId, @Param("startTime") LocalDateTime startTime, @Param("endTime") LocalDateTime endTime);
 
     /**
-     * 根据用户ID查询预约（分页）
+     * 根据用户ID和资源类型查询预约（分页）
      */
-    Page<ReservationDO> findByUserId(Long userId, Pageable pageable);
+    Page<ReservationDO> findByUserIdAndResourceType(Long userId, String resourceType, Pageable pageable);
+
+    /**
+     * 根据用户ID、资源类型和状态查询预约（分页）
+     */
+    Page<ReservationDO> findByUserIdAndResourceTypeAndStatus(Long userId, String resourceType, String status, Pageable pageable);
 
     /**
      * 根据条件查询预约

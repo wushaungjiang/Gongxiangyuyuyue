@@ -169,15 +169,47 @@ public class LabRoomController {
     }
 
     /**
-     * 查询空闲状态的场地列表
+     * 查询空闲状态的场地列表（支持分页和筛选）
      * 
-     * @return 场地列表
+     * @param deptId 院系 ID（可选）
+     * @param minCapacity 最小容纳人数（可选）
+     * @param pageNum 页码
+     * @param pageSize 每页数量
+     * @return 分页结果
+     */
+    @GetMapping("/available/page")
+    public Result<PageResult<LabRoomVO>> listAvailableLabRooms(
+            @RequestParam(required = false) Long deptId,
+            @RequestParam(required = false) Long categoryId,
+            @RequestParam(required = false) Integer minCapacity,
+            @RequestParam(defaultValue = "1") Integer pageNum,
+            @RequestParam(defaultValue = "12") Integer pageSize) {
+        log.info("查询空闲状态的场地列表请求，deptId: {}, categoryId: {}, minCapacity: {}, pageNum: {}, pageSize: {}", 
+                deptId, categoryId, minCapacity, pageNum, pageSize);
+        PageResult<LabRoomVO> pageResult = labRoomService.listAvailableLabRoomsPaged(deptId, categoryId, minCapacity, pageNum, pageSize);
+        return Result.success(pageResult);
+    }
+
+    /**
+     * 查询空闲状态的场地列表（兼容旧接口）
+     * 
+     * @param deptId 院系 ID（可选）
+     * @param minCapacity 最小容纳人数（可选）
+     * @param pageNum 页码
+     * @param pageSize 每页数量
+     * @return 分页结果
      */
     @GetMapping("/available")
-    public Result<List<LabRoomVO>> listAvailableLabRooms() {
-        log.info("查询空闲状态的场地列表请求");
-        List<LabRoomVO> labRooms = labRoomService.listAvailableLabRooms();
-        return Result.success(labRooms);
+    public Result<PageResult<LabRoomVO>> listAvailableLabRoomsLegacy(
+            @RequestParam(required = false) Long deptId,
+            @RequestParam(required = false) Long categoryId,
+            @RequestParam(required = false) Integer minCapacity,
+            @RequestParam(defaultValue = "1") Integer pageNum,
+            @RequestParam(defaultValue = "12") Integer pageSize) {
+        log.info("查询空闲状态的场地列表请求（旧接口），deptId: {}, categoryId: {}, minCapacity: {}, pageNum: {}, pageSize: {}", 
+                deptId, categoryId, minCapacity, pageNum, pageSize);
+        PageResult<LabRoomVO> pageResult = labRoomService.listAvailableLabRoomsPaged(deptId, categoryId, minCapacity, pageNum, pageSize);
+        return Result.success(pageResult);
     }
 
 }

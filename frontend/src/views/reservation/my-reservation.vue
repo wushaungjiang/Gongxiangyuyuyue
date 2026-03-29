@@ -11,18 +11,18 @@
       <el-form :inline="true" :model="queryParams" class="search-form">
         <el-form-item label="资源类型">
           <el-select v-model="queryParams.resourceType" placeholder="全部类型" clearable style="width: 150px">
-            <el-option label="场地" value="lab_room" />
-            <el-option label="设备" value="equipment" />
-            <el-option label="耗材" value="consumable" />
+            <el-option label="场地" value="1" />
+            <el-option label="设备" value="2" />
+            <el-option label="耗材" value="3" />
           </el-select>
         </el-form-item>
         <el-form-item label="状态">
           <el-select v-model="queryParams.status" placeholder="全部状态" clearable style="width: 150px">
-            <el-option label="待审核" value="pending" />
-            <el-option label="已通过" value="approved" />
-            <el-option label="已驳回" value="rejected" />
-            <el-option label="已完成" value="completed" />
-            <el-option label="已取消" value="cancelled" />
+            <el-option label="待审核" value="0" />
+            <el-option label="已通过" value="1" />
+            <el-option label="已驳回" value="2" />
+            <el-option label="已完成" value="4" />
+            <el-option label="已取消" value="3" />
           </el-select>
         </el-form-item>
         <el-form-item>
@@ -174,22 +174,22 @@ const stats = reactive({
 })
 
 const getResourceTypeTag = (type) => {
-  const map = { 'lab_room': '', 'equipment': 'success', 'consumable': 'warning' }
+  const map = { '1': '', '2': 'success', '3': 'warning' }
   return map[type] || 'info'
 }
 
 const getResourceTypeName = (type) => {
-  const map = { 'lab_room': '场地', 'equipment': '设备', 'consumable': '耗材' }
+  const map = { '1': '场地', '2': '设备', '3': '耗材' }
   return map[type] || '未知'
 }
 
 const getStatusTag = (status) => {
-  const map = { 'pending': 'warning', 'approved': 'success', 'rejected': 'danger', 'completed': 'info', 'cancelled': '' }
+  const map = { '0': 'warning', '1': 'success', '2': 'danger', '3': '', '4': 'info', '5': 'info' }
   return map[status] || 'info'
 }
 
 const getStatusName = (status) => {
-  const map = { 'pending': '待审核', 'approved': '已通过', 'rejected': '已驳回', 'completed': '已完成', 'cancelled': '已取消' }
+  const map = { '0': '待审核', '1': '已通过', '2': '已驳回', '3': '已取消', '4': '已完成', '5': '已超时' }
   return map[status] || '未知'
 }
 
@@ -203,6 +203,9 @@ const fetchList = async () => {
     // 更新统计数据
     if (res.data.stats) {
       Object.assign(stats, res.data.stats)
+    } else {
+      // 如果后端没有返回统计数据，从前端计算
+      calculateStats(reservationList.value)
     }
   } finally {
     loading.value = false
@@ -222,7 +225,15 @@ const handleReset = () => {
 }
 
 const filterByStatus = (status) => {
-  queryParams.status = status
+  // 将前端状态名转换为后端状态值
+  const statusMap = {
+    'pending': '0',
+    'approved': '1',
+    'rejected': '2',
+    'cancelled': '3',
+    'completed': '4'
+  }
+  queryParams.status = statusMap[status] || ''
   queryParams.pageNum = 1
   fetchList()
 }
@@ -240,6 +251,15 @@ const handleCancel = async (row) => {
       console.error(error)
     }
   }
+}
+
+// 统计各状态数量
+const calculateStats = (list) => {
+  stats.pending = list.filter(item => item.status === '0').length
+  stats.approved = list.filter(item => item.status === '1').length
+  stats.rejected = list.filter(item => item.status === '2').length
+  stats.cancelled = list.filter(item => item.status === '3').length
+  stats.completed = list.filter(item => item.status === '4').length
 }
 
 const handleDetail = (row) => {

@@ -1,11 +1,11 @@
+
 package com.shiyanshiziyuan.dto;
 
 import lombok.Data;
-import java.time.LocalDateTime;
 
 /**
  * 违规记录DTO
- * 
+ *
  * @author deqi1
  * @since 2024-01-01
  */
@@ -14,32 +14,26 @@ public class ViolationRecordDTO {
     private Long id;
     private Long userId;
     private String userName;
-    private String userRealName;
-    private String userType; // STUDENT, TEACHER
-    
-    private String violationType; // LATE_RETURN, EQUIPMENT_DAMAGE, RULE_VIOLATION, OTHER
-    private String violationTypeText;
-    
+    private String resourceType;
     private Long resourceId;
     private String resourceName;
-    private String resourceType; // VENUE, EQUIPMENT, CONSUMABLE
+    private Long reservationId;
+    private String violationType;
+    private String violationDesc;
+    private String penaltyType;
+    private Integer penaltyDays;
+    private Integer penaltyScore;
+    private String status;
+    private String handleTime;
+    private Long handlerId;
+    private String handlerName;
+    private String handleComment;
+    private String createTime;
+    private String updateTime;
     
-    private String description;
-    private String penalty; // 处罚措施
-    private Integer penaltyScore; // 扣分
-    
-    private Long reporterId; // 登记人ID
-    private String reporterName;
-    
-    private String status; // PENDING, CONFIRMED, APPEALED, RESOLVED
+    // 扩展字段
+    private String violationTypeText;
     private String statusText;
-    
-    private LocalDateTime violationTime;
-    private LocalDateTime createTime;
-    private LocalDateTime updateTime;
-    
-    // 申诉相关
-    private String appealContent;
-    private LocalDateTime appealTime;
-    private String appealResult;
+    private String resourceTypeText;
+    private String penaltyTypeText;
 }

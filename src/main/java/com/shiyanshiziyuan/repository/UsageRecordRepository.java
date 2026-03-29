@@ -4,6 +4,7 @@ import com.shiyanshiziyuan.interceptor.entity.UsageRecordDO;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -18,7 +19,7 @@ import java.util.List;
  * @since 2024-01-01
  */
 @Repository
-public interface UsageRecordRepository extends JpaRepository<UsageRecordDO, Long> {
+public interface UsageRecordRepository extends JpaRepository<UsageRecordDO, Long>, JpaSpecificationExecutor<UsageRecordDO> {
 
     /**
      * 根据使用人ID查询使用记录列表

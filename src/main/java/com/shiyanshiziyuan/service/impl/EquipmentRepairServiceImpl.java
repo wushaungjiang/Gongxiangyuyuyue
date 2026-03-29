@@ -36,16 +36,33 @@ public class EquipmentRepairServiceImpl implements EquipmentRepairService {
     private static final Map<String, String> STATUS_MAP = new HashMap<>();
 
     static {
+        // 故障类型映射（数据库存储数字字符串）
+        FAULT_TYPE_MAP.put("1", "硬件故障");
+        FAULT_TYPE_MAP.put("2", "软件故障");
+        FAULT_TYPE_MAP.put("3", "网络故障");
+        FAULT_TYPE_MAP.put("4", "其他");
+        // 兼容旧格式
         FAULT_TYPE_MAP.put("HARDWARE", "硬件故障");
         FAULT_TYPE_MAP.put("SOFTWARE", "软件故障");
         FAULT_TYPE_MAP.put("NETWORK", "网络故障");
         FAULT_TYPE_MAP.put("OTHER", "其他");
 
+        // 紧急程度映射（数据库存储数字字符串）
+        URGENCY_LEVEL_MAP.put("1", "一般");
+        URGENCY_LEVEL_MAP.put("2", "紧急");
+        URGENCY_LEVEL_MAP.put("3", "非常紧急");
+        // 兼容旧格式
         URGENCY_LEVEL_MAP.put("URGENT", "紧急");
         URGENCY_LEVEL_MAP.put("HIGH", "高");
         URGENCY_LEVEL_MAP.put("NORMAL", "普通");
         URGENCY_LEVEL_MAP.put("LOW", "低");
 
+        // 状态映射（数据库存储数字字符串）
+        STATUS_MAP.put("0", "待处理");
+        STATUS_MAP.put("1", "处理中");
+        STATUS_MAP.put("2", "已完成");
+        STATUS_MAP.put("3", "已关闭");
+        // 兼容旧格式
         STATUS_MAP.put("PENDING", "待处理");
         STATUS_MAP.put("PROCESSING", "处理中");
         STATUS_MAP.put("COMPLETED", "已完成");
@@ -57,7 +74,7 @@ public class EquipmentRepairServiceImpl implements EquipmentRepairService {
     public EquipmentRepairDTO submitRepair(EquipmentRepairDTO dto) {
         EquipmentRepairDO entity = new EquipmentRepairDO();
         BeanUtils.copyProperties(dto, entity);
-        entity.setStatus("PENDING");
+        entity.setStatus("0");  // 0-待处理
         
         EquipmentRepairDO saved = equipmentRepairRepository.save(entity);
         return convertToDTO(saved);
@@ -89,11 +106,11 @@ public class EquipmentRepairServiceImpl implements EquipmentRepairService {
         EquipmentRepairDO entity = equipmentRepairRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("报修记录不存在"));
         
-        if (!"PENDING".equals(entity.getStatus())) {
+        if (!"0".equals(entity.getStatus())) {
             throw new RuntimeException("只能取消待处理的报修申请");
         }
         
-        entity.setStatus("CANCELLED");
+        entity.setStatus("3");  // 3-已关闭
         equipmentRepairRepository.save(entity);
     }
 
@@ -141,11 +158,11 @@ public class EquipmentRepairServiceImpl implements EquipmentRepairService {
         EquipmentRepairDO entity = equipmentRepairRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("报修记录不存在"));
 
-        if (!"PENDING".equals(entity.getStatus())) {
+        if (!"0".equals(entity.getStatus())) {
             throw new RuntimeException("报修申请已被处理");
         }
 
-        entity.setStatus("PROCESSING");
+        entity.setStatus("1");  // 1-处理中
         entity.setHandlerId(handlerId);
         entity.setHandlerName(handlerName);
         entity.setHandleTime(LocalDateTime.now());
@@ -160,11 +177,11 @@ public class EquipmentRepairServiceImpl implements EquipmentRepairService {
         EquipmentRepairDO entity = equipmentRepairRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("报修记录不存在"));
 
-        if (!"PROCESSING".equals(entity.getStatus())) {
+        if (!"1".equals(entity.getStatus())) {
             throw new RuntimeException("报修申请未在处理中");
         }
 
-        entity.setStatus("COMPLETED");
+        entity.setStatus("2");  // 2-已完成
         entity.setHandleResult(repairResult);
         // 注意：实体类缺少 repairCost 和 completeTime 字段
 
@@ -174,7 +191,7 @@ public class EquipmentRepairServiceImpl implements EquipmentRepairService {
 
     @Override
     public Long countPendingRepairs() {
-        return equipmentRepairRepository.countByStatus("PENDING");
+        return equipmentRepairRepository.countByStatus("0");  // 0-待处理
     }
 
     @Override

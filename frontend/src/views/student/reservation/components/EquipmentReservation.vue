@@ -8,14 +8,14 @@
         </el-form-item>
         <el-form-item label="设备分类">
           <el-select v-model="searchForm.categoryId" placeholder="请选择分类" clearable>
-            <el-option v-for="cat in categoryList" :key="cat.id" :label="cat.name" :value="cat.id" />
+            <el-option v-for="cat in categoryList" :key="cat.id" :label="cat.categoryName || cat.name" :value="cat.id" />
           </el-select>
         </el-form-item>
         <el-form-item label="设备状态">
           <el-select v-model="searchForm.status" placeholder="请选择" clearable>
-            <el-option label="可用" value="AVAILABLE" />
-            <el-option label="使用中" value="IN_USE" />
-            <el-option label="维护中" value="MAINTENANCE" />
+            <el-option label="正常" value="0" />
+            <el-option label="维修中" value="1" />
+            <el-option label="已报废" value="2" />
           </el-select>
         </el-form-item>
         <el-form-item>
@@ -28,28 +28,32 @@
     <!-- 设备列表 -->
     <el-card class="list-card">
       <el-table :data="equipmentList" v-loading="loading" border>
-        <el-table-column prop="name" label="设备名称" />
-        <el-table-column prop="categoryName" label="分类" />
-        <el-table-column prop="model" label="型号" />
-        <el-table-column prop="location" label="位置" />
-        <el-table-column prop="maxUseHours" label="最大使用时长(小时)">
+        <el-table-column prop="equipmentName" label="设备名称" />
+        <el-table-column prop="categoryName" label="资源类型">
           <template #default="{ row }">
-            <el-tag>{{ row.maxUseHours || '无限制' }}</el-tag>
+            {{ row.categoryName || '-' }}
           </template>
         </el-table-column>
+        <el-table-column prop="deptName" label="所属院系">
+          <template #default="{ row }">
+            {{ row.deptName || '-' }}
+          </template>
+        </el-table-column>
+        <el-table-column prop="model" label="型号" />
+        <el-table-column prop="location" label="位置" />
         <el-table-column prop="status" label="状态">
           <template #default="{ row }">
-            <el-tag v-if="row.status === 'AVAILABLE'" type="success">可用</el-tag>
-            <el-tag v-else-if="row.status === 'IN_USE'" type="warning">使用中</el-tag>
-            <el-tag v-else-if="row.status === 'MAINTENANCE'" type="danger">维护中</el-tag>
-            <el-tag v-else type="info">不可用</el-tag>
+            <el-tag v-if="row.status === '0'" type="success">正常</el-tag>
+            <el-tag v-else-if="row.status === '1'" type="warning">维修中</el-tag>
+            <el-tag v-else-if="row.status === '2'" type="danger">已报废</el-tag>
+            <el-tag v-else type="info">未知</el-tag>
           </template>
         </el-table-column>
         <el-table-column label="操作" width="200">
           <template #default="{ row }">
             <el-button type="primary" size="small" @click="handleViewDetail(row)">详情</el-button>
             <el-button type="success" size="small" @click="handleReserve(row)" 
-                       :disabled="row.status !== 'AVAILABLE'">预约</el-button>
+                       :disabled="row.status !== '0'">预约</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -68,15 +72,16 @@
     <!-- 设备详情弹窗 -->
     <el-dialog v-model="detailDialogVisible" title="设备详情" width="600px">
       <el-descriptions :column="2" border>
-        <el-descriptions-item label="设备名称">{{ currentEquipment?.name }}</el-descriptions-item>
+        <el-descriptions-item label="设备名称">{{ currentEquipment?.equipmentName }}</el-descriptions-item>
         <el-descriptions-item label="设备型号">{{ currentEquipment?.model }}</el-descriptions-item>
-        <el-descriptions-item label="设备分类">{{ currentEquipment?.categoryName }}</el-descriptions-item>
+        <el-descriptions-item label="资源类型">{{ currentEquipment?.categoryName || '-' }}</el-descriptions-item>
+        <el-descriptions-item label="所属院系">{{ currentEquipment?.deptName || '-' }}</el-descriptions-item>
         <el-descriptions-item label="设备位置">{{ currentEquipment?.location }}</el-descriptions-item>
-        <el-descriptions-item label="最大使用时长">{{ currentEquipment?.maxUseHours || '无限制' }}小时</el-descriptions-item>
         <el-descriptions-item label="设备状态">
-          <el-tag v-if="currentEquipment?.status === 'AVAILABLE'" type="success">可用</el-tag>
-          <el-tag v-else-if="currentEquipment?.status === 'IN_USE'" type="warning">使用中</el-tag>
-          <el-tag v-else-if="currentEquipment?.status === 'MAINTENANCE'" type="danger">维护中</el-tag>
+          <el-tag v-if="currentEquipment?.status === '0'" type="success">正常</el-tag>
+          <el-tag v-else-if="currentEquipment?.status === '1'" type="warning">维修中</el-tag>
+          <el-tag v-else-if="currentEquipment?.status === '2'" type="danger">已报废</el-tag>
+          <el-tag v-else type="info">未知</el-tag>
         </el-descriptions-item>
         <el-descriptions-item label="设备描述" :span="2">{{ currentEquipment?.description }}</el-descriptions-item>
         <el-descriptions-item label="注意事项" :span="2">{{ currentEquipment?.notice }}</el-descriptions-item>
@@ -124,8 +129,14 @@
             end="22:00"
           />
         </el-form-item>
-        <el-form-item label="使用目的" prop="purpose">
-          <el-input v-model="reserveForm.purpose" type="textarea" :rows="3" placeholder="请输入使用目的" />
+        <el-form-item label="使用目的" prop="reason">
+          <el-input v-model="reserveForm.reason" type="textarea" :rows="3" placeholder="请输入使用目的" />
+        </el-form-item>
+        <el-form-item label="联系人" prop="contactPerson">
+          <el-input v-model="reserveForm.contactPerson" placeholder="请输入联系人姓名" />
+        </el-form-item>
+        <el-form-item label="联系电话" prop="contactPhone">
+          <el-input v-model="reserveForm.contactPhone" placeholder="请输入联系电话" />
         </el-form-item>
       </el-form>
       <template #footer>
@@ -169,18 +180,20 @@ export default {
 
     const reserveForm = reactive({
       resourceId: null,
-      resourceType: 'EQUIPMENT',
+      resourceType: '2', // 设备类型为2
       reserveDate: '',
       startTime: '',
       endTime: '',
-      purpose: ''
+      reason: '',
+      contactPerson: '',
+      contactPhone: ''
     })
 
     const reserveRules = {
       reserveDate: [{ required: true, message: '请选择预约日期', trigger: 'change' }],
       startTime: [{ required: true, message: '请选择开始时间', trigger: 'change' }],
       endTime: [{ required: true, message: '请选择结束时间', trigger: 'change' }],
-      purpose: [{ required: true, message: '请输入使用目的', trigger: 'blur' }]
+      reason: [{ required: true, message: '请输入使用目的', trigger: 'blur' }]
     }
 
     const loadData = async () => {
@@ -191,8 +204,8 @@ export default {
           size: pagination.size,
           ...searchForm
         })
-        equipmentList.value = res.data.content
-        pagination.total = res.data.totalElements
+        equipmentList.value = res.data?.records || res.data?.content || []
+        pagination.total = res.data?.total || res.data?.totalElements || 0
       } catch (error) {
         ElMessage.error('加载数据失败')
       } finally {
@@ -202,8 +215,8 @@ export default {
 
     const loadCategoryList = async () => {
       try {
-        const res = await getCategoryList({ type: 'EQUIPMENT' })
-        categoryList.value = res.data
+        const res = await getCategoryList({ type: '2' })
+        categoryList.value = res.data || []
       } catch (error) {
         console.error('加载分类失败', error)
       }
@@ -229,11 +242,13 @@ export default {
     const handleReserve = (row) => {
       currentEquipment.value = row
       reserveForm.resourceId = row.id
-      reserveForm.resourceType = 'EQUIPMENT'
+      reserveForm.resourceType = '2' // 设备类型为2
       reserveForm.reserveDate = ''
       reserveForm.startTime = ''
       reserveForm.endTime = ''
-      reserveForm.purpose = ''
+      reserveForm.reason = ''
+      reserveForm.contactPerson = ''
+      reserveForm.contactPhone = ''
       reserveDialogVisible.value = true
     }
 
@@ -244,20 +259,17 @@ export default {
     const submitReserve = async () => {
       await reserveFormRef.value.validate()
       
-      // 检查使用时长限制
-      if (currentEquipment.value?.maxUseHours) {
-        const start = new Date(`2000-01-01 ${reserveForm.startTime}`)
-        const end = new Date(`2000-01-01 ${reserveForm.endTime}`)
-        const hours = (end - start) / (1000 * 60 * 60)
-        if (hours > currentEquipment.value.maxUseHours) {
-          ElMessage.warning(`该设备单次最大使用时长为${currentEquipment.value.maxUseHours}小时`)
-          return
-        }
+      // 组合日期和时间为完整的 LocalDateTime 格式
+      const submitData = {
+        ...reserveForm,
+        startTime: combineDateTime(reserveForm.reserveDate, reserveForm.startTime),
+        endTime: combineDateTime(reserveForm.reserveDate, reserveForm.endTime)
       }
+      delete submitData.reserveDate // 删除单独的日期字段
       
       submitting.value = true
       try {
-        await createReservation(reserveForm)
+        await createReservation(submitData)
         ElMessage.success('预约申请已提交，请等待审核')
         reserveDialogVisible.value = false
       } catch (error) {
@@ -265,6 +277,13 @@ export default {
       } finally {
         submitting.value = false
       }
+    }
+
+    // 组合日期和时间为 LocalDateTime 格式
+    const combineDateTime = (date, time) => {
+      if (!date || !time) return null
+      const dateStr = typeof date === 'string' ? date : date.toISOString().split('T')[0]
+      return `${dateStr}T${time}:00` // 格式: 2024-01-01T08:00:00
     }
 
     onMounted(() => {

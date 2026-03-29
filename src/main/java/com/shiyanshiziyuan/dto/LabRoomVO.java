@@ -85,6 +85,26 @@ public class LabRoomVO {
     private String isCrossDeptDesc;
 
     /**
+     * 开放时间
+     */
+    private String openTime;
+
+    /**
+     * 关闭时间
+     */
+    private String closeTime;
+
+    /**
+     * 设施配置
+     */
+    private String facilities;
+
+    /**
+     * 场地描述
+     */
+    private String description;
+
+    /**
      * 场地图片路径
      */
     private String imageUrl;

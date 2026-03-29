@@ -4,8 +4,8 @@ import java.lang.annotation.*;
 
 /**
  * 角色权限注解
- * 用于标注接口所需的角色权限
- *
+ * 用于标记接口所需的角色权限
+ * 
  * @author deqi1
  * @since 2024-01-01
  */

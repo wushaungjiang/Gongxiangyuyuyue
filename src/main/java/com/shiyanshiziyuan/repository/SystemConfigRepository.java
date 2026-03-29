@@ -8,6 +8,7 @@ import java.util.Optional;
 
 /**
  * 系统配置Repository
+ * 提供系统配置数据的数据库访问操作
  * 
  * @author deqi1
  * @since 2024-01-01

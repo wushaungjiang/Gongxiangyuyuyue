@@ -55,7 +55,7 @@ export function rejectConsumableReservation(id, data) {
 // 获取我的耗材预约
 export function getMyConsumableReservations(params) {
   return request({
-    url: '/consumable-reservation/my',
+    url: '/api/consumable-reservation/my',
     method: 'get',
     params
   })

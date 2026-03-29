@@ -16,6 +16,8 @@ import java.time.LocalDateTime;
 @Data
 public class MaintenanceRecordDTO {
 
+    private Long id;
+
     /**
      * 关联计划ID
      */
@@ -39,34 +41,47 @@ public class MaintenanceRecordDTO {
     private String resourceName;
 
     /**
-     * 执行人ID
+     * 维护日期
      */
-    @NotNull(message = "执行人ID不能为空")
-    private Long executorId;
+    private LocalDateTime maintenanceDate;
 
     /**
-     * 执行人姓名
+     * 维护内容
      */
-    private String executorName;
-
-    /**
-     * 维护开始时间
-     */
-    private LocalDateTime startTime;
-
-    /**
-     * 维护结束时间
-     */
-    private LocalDateTime endTime;
+    private String maintenanceContent;
 
     /**
      * 维护结果
      */
-    private String result;
+    private String maintenanceResult;
 
     /**
      * 维护费用
      */
     private BigDecimal cost;
 
+    /**
+     * 维护人ID
+     */
+    private Long maintainerId;
+
+    /**
+     * 维护人姓名
+     */
+    private String maintainerName;
+
+    /**
+     * 备注
+     */
+    private String remark;
+
+    /**
+     * 创建时间
+     */
+    private LocalDateTime createTime;
+
+    /**
+     * 更新时间
+     */
+    private LocalDateTime updateTime;
 }

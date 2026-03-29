@@ -316,8 +316,8 @@ export default {
           pageSize: pagination.size,
           ...searchForm
         })
-        consumableList.value = res.data.content
-        pagination.total = res.data.totalElements
+        consumableList.value = res.data.list
+        pagination.total = res.data.total
       } catch (error) {
         ElMessage.error('加载数据失败')
       } finally {

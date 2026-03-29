@@ -43,7 +43,7 @@ public interface ViolationRecordService {
     /**
      * 多条件搜索
      */
-    PageResult<ViolationRecordDTO> search(Long userId, String userType, String violationType,
+    PageResult<ViolationRecordDTO> search(Long userId, String userName, String userType, String violationType,
                                           String status, LocalDateTime startTime, LocalDateTime endTime,
                                           Pageable pageable);
 

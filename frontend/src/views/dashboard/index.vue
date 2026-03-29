@@ -56,6 +56,48 @@
       </el-col>
     </el-row>
 
+    <!-- 预约申请入口 -->
+    <el-card class="reservation-entrance" shadow="never">
+      <template #header>
+        <div class="card-header">
+          <el-icon><Calendar /></el-icon>
+          <span>预约申请</span>
+        </div>
+      </template>
+      <el-row :gutter="20">
+        <el-col :span="8">
+          <div class="reservation-card" @click="goToReservation('lab_room')">
+            <div class="reservation-icon" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+              <el-icon><OfficeBuilding /></el-icon>
+            </div>
+            <h3>场地预约</h3>
+            <p>实验室、机房等场地资源</p>
+            <el-button type="primary" plain size="small">立即预约</el-button>
+          </div>
+        </el-col>
+        <el-col :span="8">
+          <div class="reservation-card" @click="goToReservation('equipment')">
+            <div class="reservation-icon" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+              <el-icon><Monitor /></el-icon>
+            </div>
+            <h3>设备预约</h3>
+            <p>实验设备、仪器设备等</p>
+            <el-button type="success" plain size="small">立即预约</el-button>
+          </div>
+        </el-col>
+        <el-col :span="8">
+          <div class="reservation-card" @click="goToReservation('consumable')">
+            <div class="reservation-icon" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+              <el-icon><Box /></el-icon>
+            </div>
+            <h3>耗材预约</h3>
+            <p>实验耗材、办公用品等</p>
+            <el-button type="warning" plain size="small">立即预约</el-button>
+          </div>
+        </el-col>
+      </el-row>
+    </el-card>
+
     <!-- 快捷操作 -->
     <el-card class="quick-actions" shadow="never">
       <template #header>
@@ -63,10 +105,26 @@
       </template>
       <el-row :gutter="20">
         <el-col :span="6">
-          <el-button type="primary" size="large" @click="goToReservation">
-            <el-icon><Calendar /></el-icon>
-            预约资源
-          </el-button>
+          <el-dropdown trigger="click" @command="handleReservationCommand">
+            <el-button type="primary" size="large">
+              <el-icon><Calendar /></el-icon>
+              预约资源
+              <el-icon class="el-icon--right"><ArrowDown /></el-icon>
+            </el-button>
+            <template #dropdown>
+              <el-dropdown-menu>
+                <el-dropdown-item command="lab_room">
+                  <el-icon><OfficeBuilding /></el-icon>场地预约
+                </el-dropdown-item>
+                <el-dropdown-item command="equipment">
+                  <el-icon><Monitor /></el-icon>设备预约
+                </el-dropdown-item>
+                <el-dropdown-item command="consumable">
+                  <el-icon><Box /></el-icon>耗材预约
+                </el-dropdown-item>
+              </el-dropdown-menu>
+            </template>
+          </el-dropdown>
         </el-col>
         <el-col :span="6">
           <el-button type="success" size="large" @click="goToMyReservations">
@@ -131,6 +189,7 @@ import { getLabRoomList } from '@/api/labRoom'
 import { getEquipmentList } from '@/api/equipment'
 import { getWarningList } from '@/api/consumable'
 import { getPendingApprovals } from '@/api/approval'
+import { ArrowDown, Box } from '@element-plus/icons-vue'
 
 const userStore = useUserStore()
 const $router = useRouter()
@@ -155,11 +214,20 @@ const getRoutePrefix = () => {
   return '/student'
 }
 
-// 快捷操作跳转方法
-const goToReservation = () => {
+// 跳转到预约页面
+const goToReservation = (type) => {
   const prefix = getRoutePrefix()
-  // 默认跳转到场地预约
-  $router.push(`${prefix}/lab-room-reservation`)
+  const routeMap = {
+    'lab_room': '/lab-room-reservation',
+    'equipment': '/equipment-reservation',
+    'consumable': '/consumable-reservation'
+  }
+  $router.push(`${prefix}${routeMap[type]}`)
+}
+
+// 预约资源下拉选择（保留兼容性）
+const handleReservationCommand = (command) => {
+  goToReservation(command)
 }
 
 const goToMyReservations = () => {
@@ -203,14 +271,14 @@ const loadStatistics = async () => {
       getLabRoomList({ pageNum: 1, pageSize: 1 }),
       getEquipmentList({ pageNum: 1, pageSize: 1 }),
       canApprove.value ? getPendingApprovals({ pageNum: 1, pageSize: 1 }) : Promise.resolve({ data: { total: 0 } }),
-      getWarningList().catch(() => ({ data: [] }))
+      getWarningList({ pageNum: 1, pageSize: 1 }).catch(() => ({ data: { total: 0 } }))
     ])
 
     statistics.value = {
       labRoomCount: labRoomRes.data?.total || 0,
       equipmentCount: equipmentRes.data?.total || 0,
       pendingCount: pendingRes.data?.total || 0,
-      warningCount: warningRes.data?.length || 0
+      warningCount: warningRes.data?.total || 0
     }
   } catch (error) {
     console.error('加载统计数据失败', error)
@@ -279,6 +347,79 @@ onMounted(async () => {
             margin-top: 4px;
           }
         }
+      }
+    }
+  }
+
+  .reservation-entrance {
+    margin-bottom: 20px;
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 16px;
+      font-weight: bold;
+      color: #303133;
+
+      .el-icon {
+        font-size: 20px;
+        color: #409eff;
+      }
+    }
+
+    .reservation-card {
+      background: #f5f7fa;
+      border-radius: 8px;
+      padding: 30px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      border: 2px solid transparent;
+      height: 220px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+
+      &:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        border-color: #409eff;
+        background: #fff;
+      }
+
+      .reservation-icon {
+        width: 70px;
+        height: 70px;
+        border-radius: 50%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        color: #fff;
+        font-size: 32px;
+        margin: 0 auto 15px;
+      }
+
+      h3 {
+        font-size: 18px;
+        font-weight: bold;
+        color: #303133;
+        margin: 0 0 8px 0;
+      }
+
+      p {
+        font-size: 13px;
+        color: #909399;
+        margin: 0 0 15px 0;
+        line-height: 1.5;
+        flex-grow: 1;
+        display: flex;
+        align-items: center;
+      }
+
+      .el-button {
+        width: 120px;
       }
     }
   }

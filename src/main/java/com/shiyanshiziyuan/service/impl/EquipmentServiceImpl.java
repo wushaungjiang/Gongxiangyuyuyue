@@ -12,10 +12,13 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
+import jakarta.persistence.criteria.Predicate;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -33,6 +36,8 @@ import java.util.stream.Collectors;
 public class EquipmentServiceImpl implements EquipmentService {
 
     private final EquipmentRepository equipmentRepository;
+    private final com.shiyanshiziyuan.repository.DepartmentRepository departmentRepository;
+    private final com.shiyanshiziyuan.repository.ResourceCategoryRepository categoryRepository;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -252,6 +257,49 @@ public class EquipmentServiceImpl implements EquipmentService {
     }
 
     @Override
+    public PageResult<EquipmentVO> listAvailableEquipmentPaged(Long deptId, Long categoryId, Integer minStock,
+                                                                Integer pageNum, Integer pageSize) {
+        log.info("分页查询可用设备列表，deptId={}, categoryId={}, minStock={}, pageNum={}, pageSize={}",
+                deptId, categoryId, minStock, pageNum, pageSize);
+
+        Pageable pageable = PageRequest.of(pageNum - 1, pageSize, Sort.by(Sort.Direction.DESC, "createTime"));
+        Page<EquipmentDO> page;
+
+        // 构建查询条件
+        Specification<EquipmentDO> spec = (root, query, cb) -> {
+            List<Predicate> predicates = new ArrayList<>();
+            
+            // 只查询状态正常的设备
+            predicates.add(cb.equal(root.get("status"), "0"));
+            
+            // 所属院系
+            if (deptId != null) {
+                predicates.add(cb.equal(root.get("deptId"), deptId));
+            }
+            
+            // 分类
+            if (categoryId != null) {
+                predicates.add(cb.equal(root.get("categoryId"), categoryId));
+            }
+            
+            // 最小库存
+            if (minStock != null) {
+                predicates.add(cb.ge(root.get("availableQuantity"), minStock));
+            }
+            
+            return cb.and(predicates.toArray(new Predicate[0]));
+        };
+        
+        page = equipmentRepository.findAll(spec, pageable);
+
+        List<EquipmentVO> voList = page.getContent().stream()
+                .map(this::convertToVO)
+                .collect(Collectors.toList());
+
+        return new PageResult<>(voList, page.getTotalElements(), pageNum, pageSize);
+    }
+
+    @Override
     @Transactional(rollbackFor = Exception.class)
     public Boolean uploadEquipmentImage(Long id, String imageUrl) {
         log.info("上传设备图片，设备ID：{}，图片路径：{}", id, imageUrl);
@@ -307,9 +355,28 @@ public class EquipmentServiceImpl implements EquipmentService {
         vo.setImageUrl(equipment.getImageUrl());
         vo.setCreateTime(equipment.getCreateTime());
         vo.setUpdateTime(equipment.getUpdateTime());
+        vo.setDeptId(equipment.getDeptId());
 
         // 设置状态名称
         vo.setStatusName(getStatusName(equipment.getStatus()));
+
+        // 查询院系名称
+        if (equipment.getDeptId() != null) {
+            departmentRepository.findById(equipment.getDeptId())
+                    .ifPresent(dept -> vo.setDeptName(dept.getDeptName()));
+        }
+
+        // 查询分类名称
+        if (equipment.getCategory() != null) {
+            try {
+                Long categoryId = Long.parseLong(equipment.getCategory());
+                categoryRepository.findById(categoryId)
+                        .ifPresent(category -> vo.setCategoryName(category.getCategoryName()));
+            } catch (NumberFormatException e) {
+                // 如果category不是数字ID，直接使用作为名称
+                vo.setCategoryName(equipment.getCategory());
+            }
+        }
 
         return vo;
     }

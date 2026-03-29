@@ -204,4 +204,47 @@ public class UsageRecordServiceImpl implements UsageRecordService {
         return "未知";
     }
 
+    /**
+     * 更新使用记录
+     * 
+     * @param id 使用记录ID
+     * @param dto 使用记录创建DTO
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void updateUsageRecord(Long id, UsageRecordCreateDTO dto) {
+        log.info("更新使用记录，ID: {}", id);
+        
+        UsageRecordDO usageRecord = usageRecordRepository.findById(id)
+                .orElseThrow(() -> new BusinessException("使用记录不存在"));
+        
+        usageRecord.setResourceType(dto.getResourceType());
+        usageRecord.setResourceId(dto.getResourceId());
+        usageRecord.setResourceName(dto.getResourceName());
+        usageRecord.setStartTime(dto.getStartTime());
+        usageRecord.setEndTime(dto.getEndTime());
+        usageRecord.setUsageContent(dto.getUsageContent());
+        
+        usageRecordRepository.save(usageRecord);
+        log.info("使用记录更新成功，ID: {}", id);
+    }
+
+    /**
+     * 完成使用记录
+     * 
+     * @param id 使用记录ID
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void completeUsageRecord(Long id) {
+        log.info("完成使用记录，ID: {}", id);
+        
+        UsageRecordDO usageRecord = usageRecordRepository.findById(id)
+                .orElseThrow(() -> new BusinessException("使用记录不存在"));
+        
+        usageRecord.setStatus("COMPLETED");
+        usageRecordRepository.save(usageRecord);
+        log.info("使用记录已完成，ID: {}", id);
+    }
+
 }

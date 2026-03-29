@@ -7,6 +7,7 @@ CREATE TABLE t_reservation (
     resource_id BIGINT NOT NULL COMMENT '资源ID',
     resource_name VARCHAR(100) DEFAULT NULL COMMENT '资源名称',
     dept_id BIGINT DEFAULT NULL COMMENT '所属院系ID',
+    reservation_date DATE DEFAULT NULL COMMENT '预约日期',
     start_time DATETIME DEFAULT NULL COMMENT '开始时间（场地/设备）',
     end_time DATETIME DEFAULT NULL COMMENT '结束时间（场地/设备）',
     quantity INT DEFAULT 1 COMMENT '预约数量（耗材）',

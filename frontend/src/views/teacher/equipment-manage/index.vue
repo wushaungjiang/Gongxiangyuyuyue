@@ -265,12 +265,12 @@ export default {
       loading.value = true
       try {
         const res = await getEquipmentList({
-          page: pagination.page,
-          size: pagination.size,
+          pageNum: pagination.page,
+          pageSize: pagination.size,
           ...searchForm
         })
-        equipmentList.value = res.data.content
-        pagination.total = res.data.totalElements
+        equipmentList.value = res.data.list
+        pagination.total = res.data.total
       } catch (error) {
         ElMessage.error('加载数据失败')
       } finally {

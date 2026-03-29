@@ -1,3 +1,4 @@
+
 package com.shiyanshiziyuan.interceptor.entity;
 
 import jakarta.persistence.*;
@@ -26,21 +27,15 @@ public class ViolationRecordDO extends BaseEntity {
     private Long userId;
 
     /**
-     * 用户类型（1学生 2教师）
-     */
-    @Column(name = "user_type", length = 1)
-    private String userType;
-
-    /**
      * 用户姓名
      */
     @Column(name = "user_name", length = 50)
     private String userName;
 
     /**
-     * 资源类型（1场地 2设备 3耗材）
+     * 资源类型（lab-场地，equipment-设备，consumable-耗材）
      */
-    @Column(name = "resource_type", length = 1)
+    @Column(name = "resource_type", length = 20)
     private String resourceType;
 
     /**
@@ -56,9 +51,15 @@ public class ViolationRecordDO extends BaseEntity {
     private String resourceName;
 
     /**
-     * 违规类型（1超时使用 2设备损坏 3未按规定使用 4其他）
+     * 关联预约ID
      */
-    @Column(name = "violation_type", length = 1, nullable = false)
+    @Column(name = "reservation_id")
+    private Long reservationId;
+
+    /**
+     * 违规类型（damage-设备损坏，late_return-逾期归还，misuse-违规使用，safety-安全违规，other-其他）
+     */
+    @Column(name = "violation_type", length = 50, nullable = false)
     private String violationType;
 
     /**
@@ -68,28 +69,34 @@ public class ViolationRecordDO extends BaseEntity {
     private String violationDesc;
 
     /**
-     * 处罚类型（1警告 2限制预约 3禁止使用）
+     * 处罚类型（warning-警告，ban-禁用，score-扣分）
      */
-    @Column(name = "penalty_type", length = 1)
+    @Column(name = "penalty_type", length = 20)
     private String penaltyType;
 
     /**
-     * 处罚天数
+     * 禁用天数
      */
     @Column(name = "penalty_days")
     private Integer penaltyDays;
 
     /**
-     * 处罚分数
+     * 扣分分数
      */
     @Column(name = "penalty_score")
     private Integer penaltyScore;
 
     /**
-     * 处罚截止日期
+     * 状态（PENDING-待处理，RESOLVED-已处理）
      */
-    @Column(name = "penalty_end_date")
-    private LocalDate penaltyEndDate;
+    @Column(name = "status", length = 20)
+    private String status;
+
+    /**
+     * 处理时间
+     */
+    @Column(name = "handle_time")
+    private LocalDateTime handleTime;
 
     /**
      * 处理人ID
@@ -104,13 +111,13 @@ public class ViolationRecordDO extends BaseEntity {
     private String handlerName;
 
     /**
-     * 状态（0待处理 1已处理）
+     * 处理意见
      */
-    @Column(name = "status", length = 1)
-    private String status;
+    @Column(name = "handle_comment", length = 500)
+    private String handleComment;
 
     /**
-     * 删除标志（0未删除 1已删除）
+     * 删除标志（0-正常，1-删除）
      */
     @Column(name = "del_flag", length = 1)
     private String delFlag;

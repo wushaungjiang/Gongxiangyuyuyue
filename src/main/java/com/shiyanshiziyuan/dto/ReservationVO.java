@@ -2,6 +2,7 @@ package com.shiyanshiziyuan.dto;
 
 import lombok.Data;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 /**
@@ -59,6 +60,11 @@ public class ReservationVO {
     private String deptName;
 
     /**
+     * 预约日期
+     */
+    private LocalDate reservationDate;
+
+    /**
      * 开始时间
      */
     private LocalDateTime startTime;
@@ -97,5 +103,40 @@ public class ReservationVO {
      * 备注
      */
     private String remark;
+
+    /**
+     * 位置
+     */
+    private String location;
+
+    /**
+     * 容量（场地）
+     */
+    private Integer capacity;
+
+    /**
+     * 库存数量（仅耗材）
+     */
+    private Integer stock;
+
+    /**
+     * 可用数量（仅设备）
+     */
+    private Integer availableQuantity;
+
+    /**
+     * 分类名称
+     */
+    private String categoryName;
+
+    /**
+     * 联系人
+     */
+    private String contactPerson;
+
+    /**
+     * 联系电话
+     */
+    private String contactPhone;
 
 }

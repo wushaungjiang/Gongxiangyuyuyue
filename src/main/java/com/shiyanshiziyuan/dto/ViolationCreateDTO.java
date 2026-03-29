@@ -16,11 +16,24 @@ public class ViolationCreateDTO {
     @NotNull(message = "用户ID不能为空")
     private Long userId;
 
-    @NotBlank(message = "资源类型不能为空")
+    private String userName;
+
+    private String userType;
+
+    /**
+     * 资源类型: lab, equipment, consumable
+     */
     private String resourceType;
 
-    @NotNull(message = "资源ID不能为空")
+    /**
+     * 资源ID
+     */
     private Long resourceId;
+
+    /**
+     * 资源名称
+     */
+    private String resourceName;
 
     @NotBlank(message = "违规类型不能为空")
     private String violationType;
@@ -28,8 +41,18 @@ public class ViolationCreateDTO {
     @NotBlank(message = "违规描述不能为空")
     private String violationDesc;
 
-    @NotBlank(message = "处罚措施不能为空")
-    private String penalty;
+    /**
+     * 处罚类型: warning, ban, score
+     */
+    private String penaltyType;
 
-    private String remark;
+    /**
+     * 禁用天数
+     */
+    private Integer penaltyDays;
+
+    /**
+     * 扣分分数
+     */
+    private Integer penaltyScore;
 }

@@ -1,8 +1,8 @@
+
 package com.shiyanshiziyuan.interceptor.entity;
 
 import jakarta.persistence.*;
 import lombok.Data;
-import lombok.EqualsAndHashCode;
 
 import java.time.LocalDateTime;
 
@@ -13,69 +13,89 @@ import java.time.LocalDateTime;
  * @since 2024-01-01
  */
 @Data
-@EqualsAndHashCode(callSuper = true)
 @Entity
-@Table(name = "t_maintenance_plan")
-public class MaintenancePlanDO extends BaseEntity {
+@Table(name = "maintenance_plan")
+public class MaintenancePlanDO {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
 
     /**
-     * 资源类型（1场地 2设备）
+     * 资源类型（1实验室 2设备）
      */
-    @Column(name = "resource_type", nullable = false, length = 1)
+    @Column(name = "resource_type", length = 1)
     private String resourceType;
 
     /**
      * 资源ID
      */
-    @Column(name = "resource_id", nullable = false)
+    @Column(name = "resource_id")
     private Long resourceId;
-
-    /**
-     * 资源名称
-     */
-    @Column(name = "resource_name", length = 100)
-    private String resourceName;
 
     /**
      * 计划名称
      */
-    @Column(name = "plan_name", nullable = false, length = 100)
+    @Column(name = "plan_name", length = 100)
     private String planName;
 
     /**
-     * 计划维护时间
+     * 计划类型（daily日常 weekly周度 monthly月度 quarterly季度 yearly年度）
      */
-    @Column(name = "plan_time", nullable = false)
-    private LocalDateTime planTime;
+    @Column(name = "plan_type", length = 20)
+    private String planType;
 
     /**
-     * 维护范围
+     * 计划时间
      */
-    @Column(name = "scope", length = 500)
-    private String scope;
+    @Column(name = "plan_time")
+    private LocalDateTime planTime;
 
     /**
      * 维护内容
      */
-    @Column(name = "content", length = 1000)
+    @Column(name = "content", columnDefinition = "TEXT")
     private String content;
 
     /**
-     * 执行人ID
+     * 负责人ID
      */
-    @Column(name = "executor_id")
-    private Long executorId;
+    @Column(name = "manager_id")
+    private Long managerId;
 
     /**
-     * 执行人姓名
+     * 负责人姓名
      */
-    @Column(name = "executor_name", length = 50)
-    private String executorName;
+    @Column(name = "manager_name", length = 50)
+    private String managerName;
 
     /**
-     * 状态（0待执行 1执行中 2已完成 3已取消）
+     * 状态（pending待执行 executing执行中 completed已完成 cancelled已取消）
      */
-    @Column(name = "status", length = 1)
+    @Column(name = "status", length = 20)
     private String status;
 
+    /**
+     * 创建人ID
+     */
+    @Column(name = "creator_id")
+    private Long creatorId;
+
+    /**
+     * 创建人姓名
+     */
+    @Column(name = "creator_name", length = 50)
+    private String creatorName;
+
+    /**
+     * 创建时间
+     */
+    @Column(name = "create_time")
+    private LocalDateTime createTime;
+
+    /**
+     * 更新时间
+     */
+    @Column(name = "update_time")
+    private LocalDateTime updateTime;
 }

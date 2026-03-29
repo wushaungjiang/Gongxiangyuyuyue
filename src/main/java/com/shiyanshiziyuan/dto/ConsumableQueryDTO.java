@@ -46,4 +46,9 @@ public class ConsumableQueryDTO {
      */
     private String status;
 
+    /**
+     * 规格型号
+     */
+    private String specification;
+
 }

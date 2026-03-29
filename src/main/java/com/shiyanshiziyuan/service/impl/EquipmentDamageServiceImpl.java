@@ -40,21 +40,17 @@ public class EquipmentDamageServiceImpl implements EquipmentDamageService {
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public Long reportDamage(DamageReportDTO dto, Long userId) {
+    public Long reportDamage(DamageReportDTO dto, Long userId, String userName) {
         // 查询设备信息
         EquipmentDO equipment = equipmentRepository.findById(dto.getEquipmentId())
                 .orElseThrow(() -> new BusinessException("设备不存在"));
-
-        // 查询上报人信息
-        UserDO reporter = userRepository.findById(userId)
-                .orElseThrow(() -> new BusinessException("用户不存在"));
 
         // 创建损耗记录
         EquipmentDamageDO damage = new EquipmentDamageDO();
         damage.setEquipmentId(dto.getEquipmentId());
         damage.setEquipmentName(equipment.getEquipmentName());
         damage.setReporterId(userId);
-        damage.setReporterName(reporter.getRealName());
+        damage.setReporterName(userName);
         damage.setDamageDegree(dto.getDamageDegree());
         damage.setDamageDesc(dto.getDamageDesc());
         damage.setImageUrl(dto.getImageUrl());
@@ -68,7 +64,7 @@ public class EquipmentDamageServiceImpl implements EquipmentDamageService {
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public void handleDamage(Long id) {
+    public void handleDamage(Long id, String handleResult, String handleComment) {
         EquipmentDamageDO damage = damageRepository.findById(id)
                 .orElseThrow(() -> new BusinessException("损耗记录不存在"));
 
@@ -78,6 +74,8 @@ public class EquipmentDamageServiceImpl implements EquipmentDamageService {
 
         // 更新处理状态
         damage.setStatus("1");
+        damage.setHandleResult(handleResult);
+        damage.setHandleComment(handleComment);
         damageRepository.save(damage);
 
         log.info("设备损耗处理成功，损耗ID：{}", id);
@@ -110,6 +108,20 @@ public class EquipmentDamageServiceImpl implements EquipmentDamageService {
         EquipmentDamageDO damage = damageRepository.findById(id)
                 .orElseThrow(() -> new BusinessException("损耗记录不存在"));
         return convertToVO(damage);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public String uploadDamageImage(Long id, org.springframework.web.multipart.MultipartFile file) {
+        EquipmentDamageDO damage = damageRepository.findById(id)
+                .orElseThrow(() -> new BusinessException("损耗记录不存在"));
+        
+        // 这里应该调用文件存储服务，暂时返回模拟URL
+        String imageUrl = "/uploads/damage/" + id + "/" + file.getOriginalFilename();
+        damage.setImageUrl(imageUrl);
+        damageRepository.save(damage);
+        
+        return imageUrl;
     }
 
     /**
