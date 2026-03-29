@@ -53,6 +53,12 @@ public class EquipmentServiceImpl implements EquipmentService {
         if (dto.getLabRoomId() != null) {
             // TODO: 添加实验室存在性检查
         }
+        
+        // 校验院系是否存在（允许为空或0，表示公共资源）
+        if (dto.getDeptId() != null && dto.getDeptId() > 0) {
+            departmentRepository.findById(dto.getDeptId())
+                    .orElseThrow(() -> new BusinessException("院系不存在"));
+        }
 
         // 创建设备实体
         EquipmentDO equipment = new EquipmentDO();
@@ -68,6 +74,7 @@ public class EquipmentServiceImpl implements EquipmentService {
         equipment.setDescription(dto.getDescription());
         equipment.setStatus("0"); // 默认正常状态
         equipment.setImageUrl(dto.getImageUrl());
+        equipment.setDeptId(dto.getDeptId());
 
         // 保存设备
         EquipmentDO savedEquipment = equipmentRepository.save(equipment);
@@ -129,6 +136,13 @@ public class EquipmentServiceImpl implements EquipmentService {
         }
         if (dto.getImageUrl() != null) {
             equipment.setImageUrl(dto.getImageUrl());
+        }
+        if (dto.getDeptId() != null) {
+            // 校验院系是否存在（允许为空或0，表示公共资源）
+            if (dto.getDeptId() > 0 && !departmentRepository.existsById(dto.getDeptId())) {
+                throw new BusinessException("院系不存在");
+            }
+            equipment.setDeptId(dto.getDeptId());
         }
 
         // 保存更新

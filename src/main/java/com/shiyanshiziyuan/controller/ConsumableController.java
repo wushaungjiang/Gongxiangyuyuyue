@@ -11,9 +11,19 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.UUID;
 
 /**
  * 耗材管理控制器
@@ -28,6 +38,9 @@ import java.util.List;
 public class ConsumableController {
 
     private final ConsumableService consumableService;
+    
+    @Value("${file.upload.path:./uploads}")
+    private String uploadPath;
 
     /**
      * 创建耗材
@@ -248,6 +261,72 @@ public class ConsumableController {
         PageResult<ConsumableVO> result = consumableService.listAvailableConsumables(
                 consumableName, deptId, categoryId, minStock, pageNum, pageSize);
         return Result.success(result);
+    }
+
+    /**
+     * 上传耗材图片
+     *
+     * @param id 耗材ID
+     * @param file 图片文件
+     * @return 图片访问路径
+     */
+    @PostMapping("/{id}/image")
+    @RequireRole({SystemConstants.ROLE_ADMIN, "manager"})
+    public Result<String> uploadImage(@PathVariable Long id, @RequestParam("file") MultipartFile file) {
+        log.info("上传耗材图片，耗材ID：{}", id);
+        
+        // 校验文件
+        if (file.isEmpty()) {
+            return Result.error("上传文件不能为空");
+        }
+        
+        // 获取原始文件名
+        String originalFilename = file.getOriginalFilename();
+        if (originalFilename == null || originalFilename.isEmpty()) {
+            return Result.error("文件名不能为空");
+        }
+        
+        // 获取文件扩展名
+        String extension = "";
+        int lastDotIndex = originalFilename.lastIndexOf('.');
+        if (lastDotIndex > 0) {
+            extension = originalFilename.substring(lastDotIndex);
+        }
+        
+        // 校验文件类型
+        String contentType = file.getContentType();
+        if (contentType == null || !contentType.startsWith("image/")) {
+            return Result.error("只能上传图片文件");
+        }
+        
+        // 生成新文件名
+        String newFilename = UUID.randomUUID().toString() + extension;
+        
+        // 按日期创建子目录
+        String datePath = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy/MM/dd"));
+        String relativePath = "consumables/" + datePath;
+        
+        try {
+            // 创建目录
+            Path directoryPath = Paths.get(uploadPath, relativePath);
+            Files.createDirectories(directoryPath);
+            
+            // 保存文件
+            Path filePath = directoryPath.resolve(newFilename);
+            file.transferTo(filePath.toFile());
+            
+            // 构建访问路径
+            String imageUrl = "/uploads/" + relativePath + "/" + newFilename;
+            
+            // 更新耗材图片
+            consumableService.uploadConsumableImage(id, imageUrl);
+            
+            log.info("耗材图片上传成功，路径：{}", imageUrl);
+            return Result.success(imageUrl);
+        } catch (IOException e) {
+            log.error("上传文件失败", e);
+            return Result.error("上传文件失败：" + e.getMessage());
+        }
     }
 
 }

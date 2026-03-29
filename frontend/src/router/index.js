@@ -16,6 +16,12 @@ const routes = [
     meta: { title: '注册' }
   },
   {
+    path: '/password-recovery',
+    name: 'PasswordRecovery',
+    component: () => import('@/views/password-recovery/index.vue'),
+    meta: { title: '找回密码' }
+  },
+  {
     path: '/',
     component: Layout,
     redirect: '/dashboard',
@@ -52,7 +58,7 @@ const routes = [
       {
         path: 'consumable-reservation',
         name: 'StudentConsumableReservation',
-        component: () => import('@/views/consumable-reservation/index.vue'),
+        component: () => import('@/views/reservation/index.vue'),
         meta: { title: '耗材预约', icon: 'Box', resourceType: 'consumable' }
       },
       // 我的预约
@@ -217,7 +223,7 @@ const routes = [
       {
         path: 'consumable-reservation',
         name: 'TeacherConsumableReservation',
-        component: () => import('@/views/consumable-reservation/index.vue'),
+        component: () => import('@/views/reservation/index.vue'),
         meta: { title: '耗材预约', icon: 'Box', resourceType: 'consumable' }
       },
       // 预约管理（审核）
@@ -457,7 +463,7 @@ const routes = [
       {
         path: 'consumable-reservation',
         name: 'AdminConsumableReservation',
-        component: () => import('@/views/consumable-reservation/index.vue'),
+        component: () => import('@/views/reservation/index.vue'),
         meta: { title: '耗材预约', icon: 'Box', resourceType: 'consumable' }
       },
       // 我的预约

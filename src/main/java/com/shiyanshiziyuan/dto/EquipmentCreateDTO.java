@@ -84,4 +84,9 @@ public class EquipmentCreateDTO {
      */
     private String imageUrl;
 
+    /**
+     * 所属院系ID
+     */
+    private Long deptId;
+
 }

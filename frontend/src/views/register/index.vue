@@ -57,6 +57,10 @@
           </el-button>
           <el-button @click="$router.push('/login')">返回登录</el-button>
         </el-form-item>
+
+        <div class="forgot-link">
+          <router-link to="/password-recovery">忘记密码？</router-link>
+        </div>
       </el-form>
     </div>
   </div>
@@ -161,6 +165,22 @@ const handleRegister = async () => {
     p {
       font-size: 14px;
       color: #909399;
+    }
+  }
+
+  .forgot-link {
+    text-align: center;
+    font-size: 14px;
+    color: #909399;
+    margin-top: 15px;
+
+    a {
+      color: #409eff;
+      text-decoration: none;
+
+      &:hover {
+        text-decoration: underline;
+      }
     }
   }
 }

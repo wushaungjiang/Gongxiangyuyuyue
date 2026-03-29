@@ -60,9 +60,12 @@ public class LabRoomServiceImpl implements LabRoomService {
                     });
         }
 
-        // 验证院系是否存在
-        DepartmentDO department = departmentRepository.findById(createDTO.getDeptId())
-                .orElseThrow(() -> new BusinessException("院系不存在"));
+        // 验证院系是否存在（如果指定了院系ID且不为空）
+        DepartmentDO department = null;
+        if (createDTO.getDeptId() != null && createDTO.getDeptId() > 0) {
+            department = departmentRepository.findById(createDTO.getDeptId())
+                    .orElseThrow(() -> new BusinessException("院系不存在"));
+        }
 
         // 验证分类是否存在（如果指定了分类）
         ResourceCategoryDO category = null;
@@ -121,9 +124,9 @@ public class LabRoomServiceImpl implements LabRoomService {
                     });
         }
 
-        // 验证院系是否存在（如果要更新院系）
+        // 验证院系是否存在（如果要更新院系且院系ID不为空）
         DepartmentDO department = null;
-        if (updateDTO.getDeptId() != null) {
+        if (updateDTO.getDeptId() != null && updateDTO.getDeptId() > 0) {
             department = departmentRepository.findById(updateDTO.getDeptId())
                     .orElseThrow(() -> new BusinessException("院系不存在"));
         }

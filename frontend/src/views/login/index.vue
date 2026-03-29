@@ -45,6 +45,10 @@
           </el-button>
         </el-form-item>
 
+        <div class="extra-links">
+          <router-link to="/password-recovery" class="forgot-link">忘记密码？</router-link>
+        </div>
+
         <div class="register-link">
           还没有账号？<router-link to="/register">立即注册</router-link>
         </div>
@@ -125,6 +129,21 @@ const handleLogin = async () => {
   .login-form {
     .login-btn {
       width: 100%;
+    }
+
+    .extra-links {
+      text-align: right;
+      margin-bottom: 15px;
+
+      .forgot-link {
+        color: #409eff;
+        font-size: 14px;
+        text-decoration: none;
+
+        &:hover {
+          text-decoration: underline;
+        }
+      }
     }
 
     .register-link {

@@ -116,3 +116,30 @@ export const resetPassword = (userId) => {
 // 兼容旧版本导出
 export const updatePassword = changePassword
 export const verifyIdentity = realNameAuth
+
+// 申请密码重置
+export const requestPasswordRecovery = (data) => {
+  return request({
+    url: '/api/users/password/recovery',
+    method: 'post',
+    data
+  })
+}
+
+// 验证重置令牌
+export const validateResetToken = (token) => {
+  return request({
+    url: '/api/users/password/reset/validate',
+    method: 'get',
+    params: { token }
+  })
+}
+
+// 通过令牌重置密码
+export const resetPasswordByToken = (data) => {
+  return request({
+    url: '/api/users/password/reset-by-token',
+    method: 'post',
+    data
+  })
+}

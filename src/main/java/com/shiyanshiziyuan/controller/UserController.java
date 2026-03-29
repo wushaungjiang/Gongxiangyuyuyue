@@ -119,9 +119,14 @@ public class UserController {
     }
 
     /**
-     * 重置密码
+     * 重置密码（管理员操作）
+     * 管理员重置用户密码，无需旧密码验证
+     * 
+     * @param dto 重置密码信息
+     * @return 操作结果
      */
     @PostMapping("/password/reset")
+    @Operation(summary = "重置密码（管理员操作）", description = "管理员重置用户密码，无需旧密码验证")
     public Result<Void> resetPassword(@RequestBody PasswordResetDTO dto) {
         userService.resetPassword(dto);
         return Result.success();
@@ -229,4 +234,50 @@ public class UserController {
         return Result.success("角色分配成功", success);
     }
 
+    /**
+     * 申请密码重置
+     * 用户通过用户名、邮箱、手机号申请密码重置
+     * 
+     * @param dto 密码找回信息
+     * @return 操作结果
+     */
+    @PostMapping("/password/recovery")
+    @Operation(summary = "申请密码重置", description = "用户通过用户名、邮箱、手机号申请密码重置")
+    public Result<String> requestPasswordRecovery(@Valid @RequestBody PasswordRecoveryDTO dto) {
+        boolean success = userService.requestPasswordRecovery(dto);
+        if (success) {
+            return Result.success("密码重置链接已发送到您的邮箱，请在24小时内完成重置");
+        }
+        return Result.error("密码重置申请失败");
+    }
+
+    /**
+     * 验证密码重置令牌
+     * 
+     * @param token 重置令牌
+     * @return 操作结果
+     */
+    @GetMapping("/password/reset/validate")
+    @Operation(summary = "验证重置令牌", description = "验证密码重置令牌是否有效")
+    public Result<Boolean> validateResetToken(@Parameter(description = "重置令牌") @RequestParam String token) {
+        boolean valid = userService.validateResetToken(token);
+        return Result.success(valid);
+    }
+
+    /**
+     * 通过令牌重置密码
+     * 用于忘记密码场景，用户通过邮件中的重置令牌设置新密码
+     * 
+     * @param dto 重置密码信息（包含token和新密码）
+     * @return 操作结果
+     */
+    @PostMapping("/password/reset-by-token")
+    @Operation(summary = "通过令牌重置密码", description = "用户通过邮件中的重置令牌设置新密码（忘记密码场景）")
+    public Result<String> resetPasswordByToken(@Valid @RequestBody PasswordResetByTokenDTO dto) {
+        boolean success = userService.resetPasswordByToken(dto);
+        if (success) {
+            return Result.success("密码重置成功，请使用新密码登录");
+        }
+        return Result.error("密码重置失败");
+    }
 }

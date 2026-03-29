@@ -158,4 +158,13 @@ public interface ConsumableService {
     PageResult<ConsumableVO> listAvailableConsumables(String consumableName, Long deptId, Long categoryId, Integer minStock,
                                                        Integer pageNum, Integer pageSize);
 
+    /**
+     * 上传耗材图片
+     *
+     * @param id 耗材ID
+     * @param imageUrl 图片路径
+     * @return 是否成功
+     */
+    Boolean uploadConsumableImage(Long id, String imageUrl);
+
 }

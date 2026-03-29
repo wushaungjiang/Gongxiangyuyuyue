@@ -114,6 +114,32 @@
         <el-form-item label="数量" prop="quantity">
           <el-input-number v-model="form.quantity" :min="1" style="width: 100%" />
         </el-form-item>
+        <el-form-item label="所属院系" prop="deptId">
+          <el-select v-model="form.deptId" placeholder="请选择所属院系" style="width: 100%">
+            <el-option label="公共资源" :value="0" />
+            <el-option
+              v-for="dept in departmentList"
+              :key="dept.id"
+              :label="dept.deptName"
+              :value="dept.id"
+            />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="设备图片" prop="imageUrl">
+          <el-upload
+            class="image-uploader"
+            :action="uploadUrl"
+            :headers="uploadHeaders"
+            :show-file-list="false"
+            :on-success="handleUploadSuccess"
+            :before-upload="beforeUpload"
+            accept="image/*"
+          >
+            <img v-if="form.imageUrl" :src="form.imageUrl" class="uploaded-image" />
+            <el-icon v-else class="upload-icon"><Plus /></el-icon>
+          </el-upload>
+          <div class="upload-tip">支持上传 jpg、png 格式图片，大小不超过 2MB</div>
+        </el-form-item>
         <el-form-item label="设备描述">
           <el-input
               v-model="form.description"
@@ -155,7 +181,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, onMounted } from 'vue'
+import { ref, reactive, onMounted, computed } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Plus, Search, Refresh } from '@element-plus/icons-vue'
 import {
@@ -165,6 +191,7 @@ import {
   deleteEquipment,
   updateEquipmentStatus
 } from '@/api/equipment'
+import { getDepartmentList } from '@/api/system'
 
 // 数据定义
 const loading = ref(false)
@@ -177,6 +204,7 @@ const statusDialogVisible = ref(false)
 const currentEquipment = ref(null)
 const newStatus = ref('')
 const formRef = ref(null)
+const departmentList = ref([])
 
 const queryParams = reactive({
   pageNum: 1,
@@ -194,6 +222,8 @@ const form = reactive({
   supplier: '',
   purchasePrice: 0,
   quantity: 1,
+  deptId: 0,
+  imageUrl: '',
   description: ''
 })
 
@@ -201,7 +231,8 @@ const rules = {
   equipmentName: [{ required: true, message: '请输入设备名称', trigger: 'blur' }],
   category: [{ required: true, message: '请输入设备类型', trigger: 'blur' }],
   specification: [{ required: true, message: '请输入设备型号', trigger: 'blur' }],
-  quantity: [{ required: true, message: '请输入数量', trigger: 'blur' }]
+  quantity: [{ required: true, message: '请输入数量', trigger: 'blur' }],
+  deptId: [{ required: true, message: '请选择所属院系', trigger: 'change' }]
 }
 
 // 方法
@@ -223,6 +254,15 @@ const getStatusText = (status) => {
     '3': '已报废'
   }
   return map[status] || '未知'
+}
+
+const loadDepartments = async () => {
+  try {
+    const res = await getDepartmentList()
+    departmentList.value = res.data || []
+  } catch (error) {
+    console.error('加载院系列表失败:', error)
+  }
 }
 
 const getList = async () => {
@@ -317,6 +357,36 @@ const submitStatus = async () => {
   }
 }
 
+// 图片上传配置
+const uploadUrl = ref('/api/equipment/upload-image')
+const uploadHeaders = computed(() => ({
+  Authorization: `Bearer ${localStorage.getItem('token')}`
+}))
+
+const beforeUpload = (file) => {
+  const isImage = file.type.startsWith('image/')
+  const isLt2M = file.size / 1024 / 1024 < 2
+
+  if (!isImage) {
+    ElMessage.error('只能上传图片文件!')
+    return false
+  }
+  if (!isLt2M) {
+    ElMessage.error('图片大小不能超过 2MB!')
+    return false
+  }
+  return true
+}
+
+const handleUploadSuccess = (response) => {
+  if (response.code === 200) {
+    form.imageUrl = response.data
+    ElMessage.success('图片上传成功')
+  } else {
+    ElMessage.error(response.message || '图片上传失败')
+  }
+}
+
 const resetForm = () => {
   formRef.value?.resetFields()
   Object.assign(form, {
@@ -327,11 +397,14 @@ const resetForm = () => {
     supplier: '',
     purchasePrice: 0,
     quantity: 1,
+    deptId: 0,
+    imageUrl: '',
     description: ''
   })
 }
 
 onMounted(() => {
+  loadDepartments()
   getList()
 })
 </script>
@@ -344,5 +417,43 @@ onMounted(() => {
 .el-pagination {
   margin-top: 20px;
   justify-content: flex-end;
+}
+
+.image-uploader {
+  :deep(.el-upload) {
+    border: 1px dashed #d9d9d9;
+    border-radius: 6px;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s;
+    width: 178px;
+    height: 178px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    &:hover {
+      border-color: #409eff;
+    }
+  }
+
+  .uploaded-image {
+    width: 178px;
+    height: 178px;
+    display: block;
+    object-fit: cover;
+  }
+
+  .upload-icon {
+    font-size: 28px;
+    color: #8c939d;
+  }
+}
+
+.upload-tip {
+  font-size: 12px;
+  color: #909399;
+  margin-top: 8px;
 }
 </style>

@@ -57,9 +57,12 @@ public class ConsumableServiceImpl implements ConsumableService {
             throw new BusinessException("耗材编号已存在");
         }
         
-        // 校验院系是否存在
-        DepartmentDO department = departmentRepository.findById(dto.getDeptId())
-                .orElseThrow(() -> new BusinessException("院系不存在"));
+        // 校验院系是否存在（允许为空或0，表示公共资源）
+        DepartmentDO department = null;
+        if (dto.getDeptId() != null && dto.getDeptId() > 0) {
+            department = departmentRepository.findById(dto.getDeptId())
+                    .orElseThrow(() -> new BusinessException("院系不存在"));
+        }
         
         // 创建耗材实体
         ConsumableDO consumable = new ConsumableDO();
@@ -112,8 +115,8 @@ public class ConsumableServiceImpl implements ConsumableService {
             consumable.setCategoryId(dto.getCategoryId());
         }
         if (dto.getDeptId() != null) {
-            // 校验院系是否存在
-            if (!departmentRepository.existsById(dto.getDeptId())) {
+            // 校验院系是否存在（允许为空或0，表示公共资源）
+            if (dto.getDeptId() > 0 && !departmentRepository.existsById(dto.getDeptId())) {
                 throw new BusinessException("院系不存在");
             }
             consumable.setDeptId(dto.getDeptId());
@@ -618,5 +621,22 @@ public class ConsumableServiceImpl implements ConsumableService {
         warningRepository.save(warning);
         
         log.info("耗材预警阈值设置成功");
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Boolean uploadConsumableImage(Long id, String imageUrl) {
+        log.info("上传耗材图片，耗材ID：{}，图片路径：{}", id, imageUrl);
+        
+        // 查询耗材
+        ConsumableDO consumable = consumableRepository.findById(id)
+                .orElseThrow(() -> new BusinessException("耗材不存在"));
+        
+        // 更新图片路径
+        consumable.setImageUrl(imageUrl);
+        consumableRepository.save(consumable);
+        
+        log.info("耗材图片上传成功");
+        return true;
     }
 }

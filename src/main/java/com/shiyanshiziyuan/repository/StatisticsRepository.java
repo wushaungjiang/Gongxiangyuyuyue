@@ -52,4 +52,22 @@ public interface StatisticsRepository extends JpaRepository<StatisticsDO, Long> 
      */
     @Query("SELECT NEW MAP(DATE(r.createTime) as date, COUNT(r) as count) FROM ReservationDO r WHERE r.createTime BETWEEN :startTime AND :endTime GROUP BY DATE(r.createTime) ORDER BY DATE(r.createTime)")
     List<Map<String, Object>> getReservationTrend(@Param("startTime") LocalDateTime startTime, @Param("endTime") LocalDateTime endTime);
+    
+    /**
+     * 获取场地使用数据
+     */
+    @Query("SELECT NEW MAP(DATE(r.createTime) as date, COUNT(r) as count) FROM ReservationDO r WHERE r.createTime BETWEEN :startTime AND :endTime AND r.resourceType = 'LAB_ROOM' GROUP BY DATE(r.createTime) ORDER BY DATE(r.createTime)")
+    List<Map<String, Object>> getLabRoomUsageData(@Param("startTime") LocalDateTime startTime, @Param("endTime") LocalDateTime endTime);
+    
+    /**
+     * 获取设备使用数据
+     */
+    @Query("SELECT NEW MAP(DATE(r.createTime) as date, COUNT(r) as count) FROM ReservationDO r WHERE r.createTime BETWEEN :startTime AND :endTime AND r.resourceType = 'EQUIPMENT' GROUP BY DATE(r.createTime) ORDER BY DATE(r.createTime)")
+    List<Map<String, Object>> getEquipmentUsageData(@Param("startTime") LocalDateTime startTime, @Param("endTime") LocalDateTime endTime);
+    
+    /**
+     * 获取耗材使用数据
+     */
+    @Query("SELECT NEW MAP(DATE(r.createTime) as date, COUNT(r) as count) FROM ReservationDO r WHERE r.createTime BETWEEN :startTime AND :endTime AND r.resourceType = 'CONSUMABLE' GROUP BY DATE(r.createTime) ORDER BY DATE(r.createTime)")
+    List<Map<String, Object>> getConsumableUsageData(@Param("startTime") LocalDateTime startTime, @Param("endTime") LocalDateTime endTime);
 }

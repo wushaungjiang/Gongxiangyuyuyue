@@ -123,3 +123,22 @@ export function getConsumableList(params) {
     params
   })
 }
+
+/**
+ * 上传耗材图片
+ * @param {number} id 耗材ID
+ * @param {File} file 图片文件
+ * @returns {Promise}
+ */
+export function uploadImage(id, file) {
+  const formData = new FormData()
+  formData.append('file', file)
+  return request({
+    url: `/api/consumables/${id}/image`,
+    method: 'post',
+    data: formData,
+    headers: {
+      'Content-Type': 'multipart/form-data'
+    }
+  })
+}

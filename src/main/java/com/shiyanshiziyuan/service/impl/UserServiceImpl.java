@@ -5,9 +5,11 @@ import com.shiyanshiziyuan.common.constant.SystemConstants;
 import com.shiyanshiziyuan.common.exception.BusinessException;
 import com.shiyanshiziyuan.common.util.JwtUtils;
 import com.shiyanshiziyuan.dto.*;
+import com.shiyanshiziyuan.entity.PasswordResetTokenDO;
 import com.shiyanshiziyuan.interceptor.entity.RoleDO;
 import com.shiyanshiziyuan.interceptor.entity.UserDO;
 import com.shiyanshiziyuan.interceptor.entity.UserRoleDO;
+import com.shiyanshiziyuan.repository.PasswordResetTokenRepository;
 import com.shiyanshiziyuan.repository.RoleRepository;
 import com.shiyanshiziyuan.repository.UserRepository;
 import com.shiyanshiziyuan.repository.UserRoleRepository;
@@ -26,8 +28,10 @@ import org.springframework.util.StringUtils;
 
 import jakarta.persistence.criteria.Predicate;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 /**
@@ -46,6 +50,7 @@ public class UserServiceImpl implements UserService {
     private final UserRoleRepository userRoleRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtUtils jwtUtils;
+    private final PasswordResetTokenRepository passwordResetTokenRepository;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -404,6 +409,108 @@ public class UserServiceImpl implements UserService {
         Long userId = jwtUtils.getCurrentUserId();
         dto.setId(userId);
         updateUser(dto);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public boolean requestPasswordRecovery(PasswordRecoveryDTO dto) {
+        log.info("申请密码重置，用户名：{}", dto.getUserName());
+
+        // 验证用户信息
+        UserDO user = userRepository.findByUserName(dto.getUserName())
+                .orElseThrow(() -> new BusinessException("用户不存在"));
+
+        // 验证邮箱和手机号是否匹配
+        if (!user.getEmail().equals(dto.getEmail())) {
+            throw new BusinessException("邮箱不匹配");
+        }
+        if (!user.getPhone().equals(dto.getPhone())) {
+            throw new BusinessException("手机号不匹配");
+        }
+
+        // 删除该用户之前未使用的令牌
+        passwordResetTokenRepository.deleteByUserId(user.getId());
+
+        // 生成重置令牌
+        String token = UUID.randomUUID().toString().replace("-", "");
+        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime expireTime = now.plusHours(24); // 24小时后过期
+
+        PasswordResetTokenDO resetToken = PasswordResetTokenDO.builder()
+                .userId(user.getId())
+                .token(token)
+                .createTime(now)
+                .expireTime(expireTime)
+                .used(false)
+                .build();
+
+        passwordResetTokenRepository.save(resetToken);
+
+        // TODO: 发送邮件通知用户（这里可以集成邮件服务）
+        // String resetLink = "http://localhost:8080/reset-password?token=" + token;
+        // emailService.sendPasswordResetEmail(user.getEmail(), resetLink);
+
+        log.info("密码重置令牌已生成，用户ID：{}，令牌：{}", user.getId(), token);
+        return true;
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public boolean resetPasswordByToken(PasswordResetByTokenDTO dto) {
+        log.info("通过令牌重置密码");
+
+        // 验证密码和确认密码是否一致
+        if (!dto.getNewPassword().equals(dto.getConfirmPassword())) {
+            throw new BusinessException("两次输入的密码不一致");
+        }
+
+        // 查询令牌
+        PasswordResetTokenDO resetToken = passwordResetTokenRepository.findByToken(dto.getToken())
+                .orElseThrow(() -> new BusinessException("重置令牌无效"));
+
+        // 验证令牌是否已使用
+        if (resetToken.getUsed()) {
+            throw new BusinessException("重置令牌已使用");
+        }
+
+        // 验证令牌是否过期
+        if (resetToken.getExpireTime().isBefore(LocalDateTime.now())) {
+            throw new BusinessException("重置令牌已过期");
+        }
+
+        // 更新用户密码
+        UserDO user = userRepository.findById(resetToken.getUserId())
+                .orElseThrow(() -> new BusinessException("用户不存在"));
+
+        user.setPassword(passwordEncoder.encode(dto.getNewPassword()));
+        userRepository.save(user);
+
+        // 标记令牌为已使用
+        resetToken.setUsed(true);
+        passwordResetTokenRepository.save(resetToken);
+
+        log.info("密码重置成功，用户ID：{}", user.getId());
+        return true;
+    }
+
+    @Override
+    public boolean validateResetToken(String token) {
+        PasswordResetTokenDO resetToken = passwordResetTokenRepository.findByToken(token)
+                .orElse(null);
+
+        if (resetToken == null) {
+            return false;
+        }
+
+        if (resetToken.getUsed()) {
+            return false;
+        }
+
+        if (resetToken.getExpireTime().isBefore(LocalDateTime.now())) {
+            return false;
+        }
+
+        return true;
     }
 
     /**

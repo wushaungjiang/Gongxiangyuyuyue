@@ -129,4 +129,29 @@ public interface UserService {
      */
     void updateUserInfo(UserUpdateDTO dto);
 
+    /**
+     * 申请密码重置
+     * 发送重置链接到用户邮箱
+     * 
+     * @param dto 密码找回信息
+     * @return 是否成功
+     */
+    boolean requestPasswordRecovery(PasswordRecoveryDTO dto);
+
+    /**
+     * 通过令牌重置密码
+     * 
+     * @param dto 重置密码信息
+     * @return 是否成功
+     */
+    boolean resetPasswordByToken(PasswordResetByTokenDTO dto);
+
+    /**
+     * 验证重置令牌是否有效
+     * 
+     * @param token 重置令牌
+     * @return 是否有效
+     */
+    boolean validateResetToken(String token);
+
 }

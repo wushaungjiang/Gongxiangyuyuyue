@@ -9,10 +9,12 @@ import com.shiyanshiziyuan.dto.LabRoomQueryDTO;
 import com.shiyanshiziyuan.dto.LabRoomUpdateDTO;
 import com.shiyanshiziyuan.dto.LabRoomVO;
 import com.shiyanshiziyuan.service.LabRoomService;
+import com.shiyanshiziyuan.util.FileUploadUtil;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -29,6 +31,7 @@ import java.util.List;
 public class LabRoomController {
 
     private final LabRoomService labRoomService;
+    private final FileUploadUtil fileUploadUtil;
 
     /**
      * 创建场地
@@ -142,18 +145,40 @@ public class LabRoomController {
     }
 
     /**
-     * 上传场地图片
+     * 上传场地图片（通过URL）
      * 
      * @param id 场地ID
      * @param imageUrl 图片路径
      * @return 成功响应
      */
-    @PostMapping("/{id}/image")
+    @PostMapping("/{id}/image-url")
     @RequireRole({SystemConstants.ROLE_ADMIN, SystemConstants.ROLE_TEACHER})
-    public Result<Void> uploadImage(@PathVariable Long id, @RequestParam String imageUrl) {
+    public Result<Void> uploadImageByUrl(@PathVariable Long id, @RequestParam String imageUrl) {
         log.info("上传场地图片请求，场地ID：{}，图片路径：{}", id, imageUrl);
         labRoomService.uploadImage(id, imageUrl);
         return Result.success();
+    }
+
+    /**
+     * 上传场地图片（通过文件）
+     *
+     * @param id 场地ID
+     * @param file 图片文件
+     * @return 图片访问路径
+     */
+    @PostMapping("/{id}/image")
+    @RequireRole({SystemConstants.ROLE_ADMIN, SystemConstants.ROLE_TEACHER})
+    public Result<String> uploadImage(@PathVariable Long id, @RequestParam("file") MultipartFile file) {
+        log.info("上传场地图片文件，场地ID：{}", id);
+        try {
+            String imageUrl = fileUploadUtil.uploadImage(file, "lab-rooms");
+            labRoomService.uploadImage(id, imageUrl);
+            log.info("场地图片上传成功，路径：{}", imageUrl);
+            return Result.success(imageUrl);
+        } catch (Exception e) {
+            log.error("上传场地图片失败", e);
+            return Result.error("上传图片失败：" + e.getMessage());
+        }
     }
 
     /**

@@ -57,6 +57,20 @@ public interface ReservationRepository extends JpaRepository<ReservationDO, Long
      */
     long countByCreateTimeAfter(LocalDateTime createTime);
 
+    long countByResourceTypeAndCreateTimeBetween(String resourceType, LocalDateTime startTime, LocalDateTime endTime);
+
+    long countByResourceTypeAndStatusInAndCreateTimeBetween(String resourceType, List<String> statuses, LocalDateTime startTime, LocalDateTime endTime);
+
+    long countByStatusInAndCreateTimeBetween(List<String> statuses, LocalDateTime startTime, LocalDateTime endTime);
+
+    @Query("SELECT r.resourceType, COUNT(r) as total, " +
+           "SUM(CASE WHEN r.status IN ('APPROVED', 'COMPLETED') THEN 1 ELSE 0 END) as success " +
+           "FROM ReservationDO r " +
+           "WHERE r.createTime BETWEEN :startTime AND :endTime " +
+           "GROUP BY r.resourceType")
+    List<Object[]> countByResourceTypeAndSuccessRate(@Param("startTime") LocalDateTime startTime, 
+                                                       @Param("endTime") LocalDateTime endTime);
+
     /**
      * 根据用户ID和状态查询预约
      */

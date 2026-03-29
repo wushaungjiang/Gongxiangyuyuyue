@@ -159,8 +159,15 @@
             </template>
           </el-table-column>
           <el-table-column prop="userName" label="预约人" width="100" />
-          <el-table-column prop="startTime" label="开始时间" width="160" />
-          <el-table-column prop="endTime" label="结束时间" width="160" />
+          <!-- 耗材显示数量，场地和设备显示时间 -->
+          <template v-if="routeResourceType === 'consumable'">
+            <el-table-column prop="quantity" label="领用数量" width="100" />
+            <el-table-column prop="purpose" label="领用原因" min-width="150" />
+          </template>
+          <template v-else>
+            <el-table-column prop="startTime" label="开始时间" width="160" />
+            <el-table-column prop="endTime" label="结束时间" width="160" />
+          </template>
           <el-table-column prop="status" label="状态" width="100">
             <template #default="{ row }">
               <el-tag :type="getStatusTag(row.status)">
@@ -168,7 +175,7 @@
               </el-tag>
             </template>
           </el-table-column>
-          <el-table-column prop="createTime" label="创建时间" width="160" />
+          <el-table-column prop="createTime" label="申请时间" width="160" />
           <el-table-column label="操作" width="150" fixed="right">
             <template #default="{ row }">
               <el-button type="primary" link @click="handleView(row)">查看</el-button>
@@ -359,7 +366,7 @@ import { getMyReservations, getReservationById, submitReservation, cancelReserva
 import { getAvailableLabRoomsPage } from '@/api/labRoom'
 import { getAvailableEquipmentPage } from '@/api/equipment'
 import { getAvailableConsumablesPage } from '@/api/consumable'
-import { createConsumableReservation } from '@/api/consumableReservation'
+import { createConsumableReservation, getMyConsumableReservations } from '@/api/consumableReservation'
 import { getCategoryList } from '@/api/category'
 import { getDepartmentList } from '@/api/system'
 
@@ -572,13 +579,14 @@ const loadResources = async () => {
         pageSize: resourcePageSize.value,
         deptId: queryParams.deptId || null,
         categoryId: queryParams.resourceType,
-        keyword: queryParams.keyword
+        consumableName: queryParams.keyword
       })
       const pageData = res.data || {}
       let resources = (pageData.records || pageData.list || []).map(item => ({
         id: item.id,
         name: item.consumableName,
-        department: item.deptName || '公共',
+        deptName: item.deptName || '公共',
+        type: item.categoryName || '通用',
         stockQuantity: item.stockQuantity,
         minStock: item.minStock,
         imageUrl: item.imageUrl,
@@ -712,6 +720,52 @@ const handleReset = () => {
   queryParams.resourceType = ''
   queryParams.keyword = ''
   loadResources()
+}
+
+// 加载我的预约记录
+const loadData = async () => {
+  loading.value = true
+  try {
+    const currentResourceType = routeResourceType.value
+    
+    let res
+    if (currentResourceType === 'consumable') {
+      // 耗材预约使用独立的 API
+      res = await getMyConsumableReservations({
+        pageNum: queryParams.pageNum,
+        pageSize: queryParams.pageSize
+      })
+      const pageData = res.data || {}
+      // 转换耗材预约数据格式以适配表格
+      tableData.value = (pageData.records || pageData.list || []).map(item => ({
+        id: item.id,
+        resourceName: item.consumableName,
+        resourceType: '3',
+        userName: item.userName,
+        quantity: item.quantity,
+        purpose: item.purpose,
+        status: item.status,
+        createTime: item.createTime || item.applyTime
+      }))
+      total.value = pageData.total || 0
+    } else {
+      // 场地和设备预约
+      const resourceTypeParam = currentResourceType === 'lab_room' ? '1' : currentResourceType === 'equipment' ? '2' : currentResourceType
+      res = await getMyReservations({
+        pageNum: queryParams.pageNum,
+        pageSize: queryParams.pageSize,
+        resourceType: resourceTypeParam
+      })
+      const pageData = res.data || {}
+      tableData.value = pageData.records || pageData.list || []
+      total.value = pageData.total || 0
+    }
+  } catch (error) {
+    console.error('加载预约记录失败:', error)
+    ElMessage.error('加载预约记录失败')
+  } finally {
+    loading.value = false
+  }
 }
 
 // 处理时间范围变化（如果需要）
@@ -848,6 +902,7 @@ const handleSubmit = async () => {
     ElMessage.success('预约提交成功')
     dialogVisible.value = false
     loadResources()
+    loadData()
   } catch (error) {
     console.error('提交预约失败:', error)
     ElMessage.error(error.message || '提交预约失败')
@@ -858,6 +913,7 @@ const handleSubmit = async () => {
 
 onMounted(() => {
   loadResources()
+  loadData()
   loadCategoryList()
   loadDepartmentList()
 })

@@ -112,6 +112,31 @@
         <el-form-item label="联系电话" prop="managerPhone">
           <el-input v-model="form.managerPhone" placeholder="请输入联系电话" />
         </el-form-item>
+        <el-form-item label="所属院系" prop="deptId">
+          <el-select v-model="form.deptId" placeholder="请选择所属院系" style="width: 100%">
+            <el-option
+              v-for="dept in departmentList"
+              :key="dept.id"
+              :label="dept.deptName"
+              :value="dept.id"
+            />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="场地图片" prop="imageUrl">
+          <el-upload
+            class="image-uploader"
+            :action="uploadUrl"
+            :headers="uploadHeaders"
+            :show-file-list="false"
+            :on-success="handleUploadSuccess"
+            :before-upload="beforeUpload"
+            accept="image/*"
+          >
+            <img v-if="form.imageUrl" :src="form.imageUrl" class="uploaded-image" />
+            <el-icon v-else class="upload-icon"><Plus /></el-icon>
+          </el-upload>
+          <div class="upload-tip">支持上传 jpg、png 格式图片，大小不超过 2MB</div>
+        </el-form-item>
         <el-form-item label="是否跨院系" prop="isCrossDept">
           <el-switch v-model="form.isCrossDept" active-value="1" inactive-value="0" />
         </el-form-item>
@@ -153,6 +178,7 @@ import { ref, reactive, computed, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { useUserStore } from '@/stores/user'
 import { getLabRoomList, getLabRoomById, createLabRoom, updateLabRoom, deleteLabRoom } from '@/api/labRoom'
+import { getDepartmentList } from '@/api/system'
 
 const userStore = useUserStore()
 
@@ -182,6 +208,8 @@ const form = reactive({
   capacity: null,
   managerName: '',
   managerPhone: '',
+  deptId: 0,
+  imageUrl: '',
   isCrossDept: '0',
   remark: ''
 })
@@ -194,6 +222,49 @@ const rules = {
 
 const canEdit = computed(() => userStore.isAdmin || userStore.isTeacher)
 const canDelete = computed(() => userStore.isAdmin)
+
+// 院系列表
+const departmentList = ref([])
+
+// 加载院系列表
+const loadDepartments = async () => {
+  try {
+    const res = await getDepartmentList()
+    departmentList.value = res.data || []
+  } catch (error) {
+    console.error('加载院系列表失败', error)
+  }
+}
+
+// 图片上传配置
+const uploadUrl = ref('/api/lab-rooms/upload-image')
+const uploadHeaders = computed(() => ({
+  Authorization: `Bearer ${localStorage.getItem('token')}`
+}))
+
+const beforeUpload = (file) => {
+  const isImage = file.type.startsWith('image/')
+  const isLt2M = file.size / 1024 / 1024 < 2
+
+  if (!isImage) {
+    ElMessage.error('只能上传图片文件!')
+    return false
+  }
+  if (!isLt2M) {
+    ElMessage.error('图片大小不能超过 2MB!')
+    return false
+  }
+  return true
+}
+
+const handleUploadSuccess = (response) => {
+  if (response.code === 200) {
+    form.imageUrl = response.data
+    ElMessage.success('图片上传成功')
+  } else {
+    ElMessage.error(response.message || '图片上传失败')
+  }
+}
 
 const getStatusTag = (status) => {
   const map = { '0': 'success', '1': 'warning', '2': 'danger' }
@@ -243,6 +314,8 @@ const resetForm = () => {
   form.capacity = null
   form.managerName = ''
   form.managerPhone = ''
+  form.deptId = 0
+  form.imageUrl = ''
   form.isCrossDept = '0'
   form.remark = ''
 }
@@ -310,6 +383,7 @@ const handleSubmit = async () => {
 
 onMounted(() => {
   loadData()
+  loadDepartments()
 })
 </script>
 
@@ -330,6 +404,44 @@ onMounted(() => {
       margin-top: 20px;
       justify-content: flex-end;
     }
+  }
+
+  .image-uploader {
+    :deep(.el-upload) {
+      border: 1px dashed #d9d9d9;
+      border-radius: 6px;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.3s;
+      width: 178px;
+      height: 178px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      &:hover {
+        border-color: #409eff;
+      }
+    }
+
+    .uploaded-image {
+      width: 178px;
+      height: 178px;
+      display: block;
+      object-fit: cover;
+    }
+
+    .upload-icon {
+      font-size: 28px;
+      color: #8c939d;
+    }
+  }
+
+  .upload-tip {
+    font-size: 12px;
+    color: #909399;
+    margin-top: 8px;
   }
 }
 </style>

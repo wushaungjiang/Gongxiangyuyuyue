@@ -37,7 +37,6 @@ public class LabRoomCreateDTO {
     /**
      * 所属院系ID
      */
-    @NotNull(message = "所属院系不能为空")
     private Long deptId;
 
     /**

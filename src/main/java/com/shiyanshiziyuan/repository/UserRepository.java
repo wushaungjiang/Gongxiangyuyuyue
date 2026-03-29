@@ -213,4 +213,12 @@ public interface UserRepository extends JpaRepository<UserDO, Long>, JpaSpecific
            "WHERE r.roleName = :roleName AND u.delFlag = '0' AND u.status = '1'")
     List<UserDO> findByRole(@Param("roleName") String roleName);
 
+    /**
+     * 根据状态统计用户数量
+     * 
+     * @param status 状态
+     * @return 用户数量
+     */
+    long countByStatus(String status);
+
 }

@@ -82,3 +82,22 @@ export function exportEquipmentExcel(params) {
     responseType: 'blob'
   })
 }
+
+/**
+ * 上传设备图片
+ * @param {number} id 设备ID
+ * @param {File} file 图片文件
+ * @returns {Promise}
+ */
+export function uploadImage(id, file) {
+  const formData = new FormData()
+  formData.append('file', file)
+  return request({
+    url: `/api/equipment/${id}/image`,
+    method: 'post',
+    data: formData,
+    headers: {
+      'Content-Type': 'multipart/form-data'
+    }
+  })
+}

@@ -31,7 +31,35 @@ public interface StatisticsService {
     PageResult<StatisticsDTO.UsageRate> getResourceUsageRate(String resourceType, Integer page, Integer size);
     
     /**
-     * 导出统计报表
+     * 导出统计数据
      */
     void exportStatistics(LocalDate startDate, LocalDate endDate, HttpServletResponse response);
+
+    /**
+     * 获取预约成功率统计
+     * 
+     * @param startDate 开始日期
+     * @param endDate 结束日期
+     * @return 成功率统计
+     */
+    StatisticsDTO.SuccessRateStats getReservationSuccessRate(LocalDate startDate, LocalDate endDate);
+
+    /**
+     * 获取资源使用率深度分析
+     * 
+     * @param resourceType 资源类型
+     * @param startDate 开始日期
+     * @param endDate 结束日期
+     * @return 使用率分析
+     */
+    StatisticsDTO.UsageAnalysis getResourceUsageAnalysis(String resourceType, LocalDate startDate, LocalDate endDate);
+
+    /**
+ * 获取设备损耗数据可视化
+     * 
+     * @param startDate 开始日期
+     * @param endDate 结束日期
+     * @return 损耗数据
+     */
+    StatisticsDTO.EquipmentDamageStats getEquipmentDamageStats(LocalDate startDate, LocalDate endDate);
 }

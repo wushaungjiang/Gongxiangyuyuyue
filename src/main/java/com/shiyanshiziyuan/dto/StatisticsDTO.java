@@ -222,4 +222,304 @@ public class StatisticsDTO {
         private Long completedReservations;
         private Double usageRate;
     }
+
+    /**
+     * 预约成功率统计
+     */
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class SuccessRateStats {
+        /**
+         * 总预约数
+         */
+        private Long totalReservations;
+
+        /**
+         * 成功预约数（已批准+已完成）
+         */
+        private Long successReservations;
+
+        /**
+         * 失败预约数（已拒绝+已取消）
+         */
+        private Long failedReservations;
+
+        /**
+         * 待处理预约数
+         */
+        private Long pendingReservations;
+
+        /**
+         * 总体成功率（百分比）
+         */
+        private Double successRate;
+
+        /**
+         * 失败率（百分比）
+         */
+        private Double failureRate;
+
+        /**
+         * 按资源类型统计的成功率
+         */
+        private List<ResourceTypeSuccessRate> resourceTypeRates;
+
+        /**
+         * 按时间段统计的成功率
+         */
+        private List<TimePeriodSuccessRate> timePeriodRates;
+
+        /**
+         * 按院系统计的成功率
+         */
+        private List<DepartmentSuccessRate> departmentRates;
+    }
+
+    /**
+     * 资源类型成功率
+     */
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class ResourceTypeSuccessRate {
+        private String resourceType;
+        private Long total;
+        private Long success;
+        private Double successRate;
+    }
+
+    /**
+     * 时间段成功率
+     */
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class TimePeriodSuccessRate {
+        private String period;
+        private Long total;
+        private Long success;
+        private Double successRate;
+    }
+
+    /**
+     * 院系成功率
+     */
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class DepartmentSuccessRate {
+        private String department;
+        private Long total;
+        private Long success;
+        private Double successRate;
+    }
+
+    /**
+     * 资源使用率深度分析
+     */
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class UsageAnalysis {
+        /**
+         * 资源类型
+         */
+        private String resourceType;
+
+        /**
+         * 总资源数
+         */
+        private Long totalResources;
+
+        /**
+         * 平均使用率
+         */
+        private Double averageUsageRate;
+
+        /**
+         * 峰值使用率
+         */
+        private Double peakUsageRate;
+
+        /**
+         * 最低使用率
+         */
+        private Double minUsageRate;
+
+        /**
+         * 使用率趋势（按天/周/月）
+         */
+        private List<UsageTrend> usageTrends;
+
+        /**
+         * 同比数据
+         */
+        private YearOverYearComparison yearOverYear;
+
+        /**
+         * 环比数据
+         */
+        private MonthOverMonthComparison monthOverMonth;
+
+        /**
+         * 资源使用率排名
+         */
+        private List<ResourceUsageRanking> resourceRankings;
+    }
+
+    /**
+     * 使用率趋势
+     */
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class UsageTrend {
+        private String date;
+        private Double usageRate;
+        private Long usageCount;
+        private Long totalCount;
+    }
+
+    /**
+     * 同比数据
+     */
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class YearOverYearComparison {
+        private Double currentPeriodRate;
+        private Double lastYearRate;
+        private Double growthRate;
+        private String trend; // UP, DOWN, STABLE
+    }
+
+    /**
+     * 环比数据
+     */
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class MonthOverMonthComparison {
+        private Double currentMonthRate;
+        private Double lastMonthRate;
+        private Double growthRate;
+        private String trend; // UP, DOWN, STABLE
+    }
+
+    /**
+     * 资源使用率排名
+     */
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class ResourceUsageRanking {
+        private Long resourceId;
+        private String resourceName;
+        private Double usageRate;
+        private Long usageCount;
+        private Integer rank;
+    }
+
+    /**
+     * 设备损耗数据统计
+     */
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class EquipmentDamageStats {
+        /**
+         * 总设备数
+         */
+        private Long totalEquipment;
+
+        /**
+         * 损坏设备数
+         */
+        private Long damagedEquipment;
+
+        /**
+         * 损坏率
+         */
+        private Double damageRate;
+
+        /**
+         * 维修中设备数
+         */
+        private Long repairingEquipment;
+
+        /**
+         * 已报废设备数
+         */
+        private Long scrappedEquipment;
+
+        /**
+         * 按设备类型统计损耗
+         */
+        private List<EquipmentTypeDamage> typeDamages;
+
+        /**
+         * 损耗趋势
+         */
+        private List<DamageTrend> damageTrends;
+
+        /**
+         * 高损耗设备列表
+         */
+        private List<HighDamageEquipment> highDamageEquipments;
+    }
+
+    /**
+     * 设备类型损耗
+     */
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class EquipmentTypeDamage {
+        private String equipmentType;
+        private Long totalCount;
+        private Long damagedCount;
+        private Double damageRate;
+    }
+
+    /**
+     * 损耗趋势
+     */
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class DamageTrend {
+        private String date;
+        private Long damageCount;
+        private Long repairCount;
+        private Long scrapCount;
+    }
+
+    /**
+     * 高损耗设备
+     */
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class HighDamageEquipment {
+        private Long equipmentId;
+        private String equipmentName;
+        private String equipmentCode;
+        private Integer damageCount;
+        private String status;
+        private Double damageRate;
+    }
 }

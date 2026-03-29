@@ -92,4 +92,9 @@ public class EquipmentUpdateDTO {
     @Size(max = 255, message = "图片路径长度不能超过255个字符")
     private String imageUrl;
 
+    /**
+     * 所属院系ID
+     */
+    private Long deptId;
+
 }

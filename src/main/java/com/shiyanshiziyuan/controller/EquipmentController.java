@@ -6,12 +6,14 @@ import com.shiyanshiziyuan.common.Result;
 import com.shiyanshiziyuan.constant.SystemConstants;
 import com.shiyanshiziyuan.dto.*;
 import com.shiyanshiziyuan.service.EquipmentService;
+import com.shiyanshiziyuan.util.FileUploadUtil;
 import io.jsonwebtoken.Claims;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -28,6 +30,7 @@ import java.util.List;
 public class EquipmentController {
 
     private final EquipmentService equipmentService;
+    private final FileUploadUtil fileUploadUtil;
 
     /**
      * 创建设备
@@ -177,18 +180,40 @@ public class EquipmentController {
     }
 
     /**
-     * 上传设备图片
+     * 上传设备图片（通过URL）
      * 
      * @param id 设备ID
      * @param imageUrl 图片路径
      * @return 操作结果
      */
-    @PostMapping("/{id}/image")
+    @PostMapping("/{id}/image-url")
     @RequireRole({SystemConstants.ROLE_ADMIN, "manager"})
-    public Result<Boolean> uploadEquipmentImage(@PathVariable Long id, @RequestParam String imageUrl) {
+    public Result<Boolean> uploadEquipmentImageByUrl(@PathVariable Long id, @RequestParam String imageUrl) {
         log.info("上传设备图片，设备ID：{}，图片路径：{}", id, imageUrl);
         Boolean result = equipmentService.uploadEquipmentImage(id, imageUrl);
         return Result.success(result);
+    }
+
+    /**
+     * 上传设备图片（通过文件）
+     *
+     * @param id 设备ID
+     * @param file 图片文件
+     * @return 图片访问路径
+     */
+    @PostMapping("/{id}/image")
+    @RequireRole({SystemConstants.ROLE_ADMIN, "manager"})
+    public Result<String> uploadEquipmentImage(@PathVariable Long id, @RequestParam("file") MultipartFile file) {
+        log.info("上传设备图片文件，设备ID：{}", id);
+        try {
+            String imageUrl = fileUploadUtil.uploadImage(file, "equipment");
+            equipmentService.uploadEquipmentImage(id, imageUrl);
+            log.info("设备图片上传成功，路径：{}", imageUrl);
+            return Result.success(imageUrl);
+        } catch (Exception e) {
+            log.error("上传设备图片失败", e);
+            return Result.error("上传图片失败：" + e.getMessage());
+        }
     }
 
     /**

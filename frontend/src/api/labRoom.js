@@ -105,3 +105,36 @@ export function exportLabRoomExcel(params) {
     responseType: 'blob'
   })
 }
+
+/**
+ * 更新场地状态
+ * @param {number} id 场地ID
+ * @param {string} status 状态
+ * @returns {Promise}
+ */
+export function updateStatus(id, status) {
+  return request({
+    url: `/api/lab-rooms/${id}/status`,
+    method: 'put',
+    params: { status }
+  })
+}
+
+/**
+ * 上传场地图片
+ * @param {number} id 场地ID
+ * @param {File} file 图片文件
+ * @returns {Promise}
+ */
+export function uploadImage(id, file) {
+  const formData = new FormData()
+  formData.append('file', file)
+  return request({
+    url: `/api/lab-rooms/${id}/image`,
+    method: 'post',
+    data: formData,
+    headers: {
+      'Content-Type': 'multipart/form-data'
+    }
+  })
+}
