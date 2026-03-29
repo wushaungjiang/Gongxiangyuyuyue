@@ -165,10 +165,10 @@
         </el-form-item>
         <el-form-item label="新状态">
           <el-select v-model="newStatus" placeholder="请选择新状态" style="width: 100%">
-            <el-option label="可用" value="available" />
-            <el-option label="使用中" value="occupied" />
-            <el-option label="维护中" value="maintenance" />
-            <el-option label="已报废" value="scrapped" />
+            <el-option label="空闲" value="0" />
+            <el-option label="占用" value="1" />
+            <el-option label="维护中" value="2" />
+            <el-option label="已报废" value="3" />
           </el-select>
         </el-form-item>
       </el-form>
@@ -358,7 +358,7 @@ const submitStatus = async () => {
 }
 
 // 图片上传配置
-const uploadUrl = ref('/api/equipment/upload-image')
+const uploadUrl = ref('/api/files/upload/equipment')
 const uploadHeaders = computed(() => ({
   Authorization: `Bearer ${localStorage.getItem('token')}`
 }))

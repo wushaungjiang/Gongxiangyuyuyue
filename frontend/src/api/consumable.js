@@ -126,7 +126,7 @@ export function getConsumableList(params) {
 
 /**
  * 上传耗材图片
- * @param {number} id 耗材ID
+ * @param {number} id 耗材 ID
  * @param {File} file 图片文件
  * @returns {Promise}
  */
@@ -139,6 +139,37 @@ export function uploadImage(id, file) {
     data: formData,
     headers: {
       'Content-Type': 'multipart/form-data'
+    }
+  })
+}
+
+// ==================== 耗材预约审批相关 API ====================
+
+/**
+ * 获取待审批的耗材预约列表
+ * @param {Object} params 查询参数
+ * @returns {Promise}
+ */
+export function getConsumablePendingApprovals(params) {
+  return request({
+    url: '/api/consumable-reservation/pending',
+    method: 'get',
+    params
+  })
+}
+
+/**
+ * 审批耗材预约
+ * @param {Object} data 审批数据
+ * @returns {Promise}
+ */
+export function approveConsumableReservation(data) {
+  return request({
+    url: `/api/consumable-reservation/${data.id}/approve`,
+    method: 'put',
+    params: {
+      approved: data.status === '1',
+      comment: data.comment
     }
   })
 }

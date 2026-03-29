@@ -31,8 +31,9 @@ public class AnnouncementServiceImpl implements AnnouncementService {
     @Override
     @Transactional
     public AnnouncementDTO createAnnouncement(AnnouncementDO announcement) {
-        announcement.setStatus("DRAFT");
+        announcement.setStatus("0"); // 0-草稿
         announcement.setViewCount(0);
+        announcement.setDelFlag("0"); // 0-未删除
         AnnouncementDO saved = announcementRepository.save(announcement);
         log.info("创建公告: {}", saved.getTitle());
         return convertToDTO(saved);
@@ -68,7 +69,7 @@ public class AnnouncementServiceImpl implements AnnouncementService {
         AnnouncementDO announcement = announcementRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("公告不存在"));
         
-        announcement.setStatus("PUBLISHED");
+        announcement.setStatus("1"); // 1-已发布
         announcement.setPublisherId(publisherId);
         announcement.setPublisherName(publisherName);
         announcement.setPublishTime(LocalDateTime.now());
@@ -84,7 +85,7 @@ public class AnnouncementServiceImpl implements AnnouncementService {
         AnnouncementDO announcement = announcementRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("公告不存在"));
         
-        announcement.setStatus("DRAFT");
+        announcement.setStatus("2"); // 2-已下线
         AnnouncementDO saved = announcementRepository.save(announcement);
         log.info("撤回公告: {}", saved.getTitle());
         return convertToDTO(saved);
@@ -108,7 +109,7 @@ public class AnnouncementServiceImpl implements AnnouncementService {
     
     @Override
     public Page<AnnouncementDTO> getPublishedAnnouncements(Pageable pageable) {
-        return announcementRepository.findByStatusOrderByIsTopDescPriorityDescPublishTimeDesc("PUBLISHED", pageable)
+        return announcementRepository.findByStatusOrderByIsTopDescPriorityDescPublishTimeDesc("1", pageable)
                 .map(this::convertToDTO);
     }
     
@@ -177,9 +178,9 @@ public class AnnouncementServiceImpl implements AnnouncementService {
     
     private String getStatusText(String status) {
         return switch (status) {
-            case "DRAFT" -> "草稿";
-            case "PUBLISHED" -> "已发布";
-            case "ARCHIVED" -> "已归档";
+            case "0" -> "草稿";
+            case "1" -> "已发布";
+            case "2" -> "已下线";
             default -> "未知";
         };
     }

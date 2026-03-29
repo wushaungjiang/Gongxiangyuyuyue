@@ -23,7 +23,7 @@ import java.util.UUID;
 @Component
 public class FileUploadUtil {
 
-    @Value("${file.upload.path:uploads}")
+    @Value("${file.upload.path:E:/lab-resource-upload/}")
     private String uploadPath;
 
     /**

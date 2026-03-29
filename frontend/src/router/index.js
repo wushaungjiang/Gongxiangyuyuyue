@@ -226,6 +226,13 @@ const routes = [
         component: () => import('@/views/reservation/index.vue'),
         meta: { title: '耗材预约', icon: 'Box', resourceType: 'consumable' }
       },
+      // 耗材预约审批（新增）
+      {
+        path: 'consumable-approval',
+        name: 'TeacherConsumableApproval',
+        component: () => import('@/views/consumable-approval/index.vue'),
+        meta: { title: '耗材预约审批', icon: 'DocumentChecked', requiresAuth: true, roles: ['ADMIN', 'TEACHER'] }
+      },
       // 预约管理（审核）
       {
         path: 'approval',
@@ -465,6 +472,13 @@ const routes = [
         name: 'AdminConsumableReservation',
         component: () => import('@/views/reservation/index.vue'),
         meta: { title: '耗材预约', icon: 'Box', resourceType: 'consumable' }
+      },
+      // 耗材预约审批（新增）
+      {
+        path: 'consumable-approval',
+        name: 'AdminConsumableApproval',
+        component: () => import('@/views/consumable-approval/index.vue'),
+        meta: { title: '耗材预约审批', icon: 'DocumentChecked', requiresAuth: true, roles: ['ADMIN'] }
       },
       // 我的预约
       {

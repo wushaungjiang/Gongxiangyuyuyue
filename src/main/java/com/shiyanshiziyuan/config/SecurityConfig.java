@@ -62,7 +62,8 @@ public class SecurityConfig {
                                 "/api/captcha",
                                 "/api/public/**",
                                 "/api/safety-knowledge/public/**",
-                                "/api/announcements/public/**"
+                                "/api/announcements/public/**",
+                                "/api/files/**"
                         ).permitAll()
                         // 静态资源
                         .requestMatchers(

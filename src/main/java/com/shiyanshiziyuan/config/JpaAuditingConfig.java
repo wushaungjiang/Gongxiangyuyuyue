@@ -17,7 +17,7 @@ import java.util.Optional;
  * @since 2024-01-01
  */
 @Configuration
-
+@EnableJpaAuditing
 public class JpaAuditingConfig {
 
     /**

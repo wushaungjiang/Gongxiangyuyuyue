@@ -237,7 +237,7 @@ const loadDepartments = async () => {
 }
 
 // 图片上传配置
-const uploadUrl = ref('/api/lab-rooms/upload-image')
+const uploadUrl = ref('/api/files/upload/lab-room')
 const uploadHeaders = computed(() => ({
   Authorization: `Bearer ${localStorage.getItem('token')}`
 }))

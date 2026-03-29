@@ -11,6 +11,7 @@ E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\service\Equipm
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\dto\SystemConfigDTO.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\interceptor\entity\EquipmentDamageDO.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\dto\LabRoomScheduleDTO.java
+E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\dto\DatabaseBackupDTO.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\dto\ExportRecordDTO.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\service\MaintenanceService.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\service\DataExportService.java
@@ -27,6 +28,7 @@ E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\service\impl\S
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\service\impl\EquipmentRepairServiceImpl.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\repository\UsageArchiveRepository.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\dto\MaintenanceRecordDTO.java
+E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\dto\PasswordRecoveryDTO.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\config\JpaAuditingConfig.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\service\impl\EquipmentServiceImpl.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\controller\UserController.java
@@ -62,6 +64,7 @@ E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\dto\EquipmentV
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\controller\StatisticsController.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\dto\CategoryVO.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\dto\ConsumablePickupDTO.java
+E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\controller\FileController.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\repository\SafetyKnowledgeRepository.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\controller\CategoryController.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\dto\EquipmentRepairCreateDTO.java
@@ -134,6 +137,8 @@ E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\service\impl\S
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\controller\ConsumableReservationController.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\controller\UsageRecordController.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\dto\AnnouncementCreateDTO.java
+E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\entity\PasswordResetTokenDO.java
+E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\repository\PasswordResetTokenRepository.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\dto\UsageRecordCreateDTO.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\repository\SystemSettingsRepository.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\common\util\JwtUtils.java
@@ -141,9 +146,11 @@ E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\service\impl\R
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\interceptor\repository\UserFavoriteRepository.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\dto\ViolationRecordDTO.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\service\impl\EquipmentMaintenanceServiceImpl.java
+E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\dto\PasswordResetByTokenDTO.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\service\impl\SafetyConfirmationServiceImpl.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\interceptor\entity\ConsumableDO.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\interceptor\entity\MaintenanceRecordDO.java
+E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\service\impl\DatabaseBackupServiceImpl.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\repository\UserRepository.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\dto\EquipmentRepairDTO.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\repository\LabRoomScheduleRepository.java
@@ -200,6 +207,7 @@ E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\dto\Announceme
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\util\PasswordGenerator.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\service\impl\LabRoomServiceImpl.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\service\impl\MaintenanceReminderServiceImpl.java
+E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\entity\DatabaseBackupDO.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\dto\ConsumableCreateDTO.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\controller\UserImportController.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\interceptor\entity\UserRoleDO.java
@@ -208,6 +216,7 @@ E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\service\Violat
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\controller\EquipmentMaintenanceController.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\dto\StatisticsDTO.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\interceptor\entity\ImportRecordDO.java
+E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\util\FileUploadUtil.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\interceptor\entity\AnnouncementDO.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\service\ConsumableService.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\dto\ConsumableUpdateDTO.java
@@ -215,6 +224,7 @@ E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\service\LabRoo
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\config\SecurityConfig.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\service\EquipmentMaintenanceService.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\repository\MaintenanceRecordRepository.java
+E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\controller\DatabaseBackupController.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\dto\UserImportDTO.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\service\UserService.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\dto\ViolationCreateDTO.java
@@ -222,6 +232,7 @@ E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\repository\Res
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\service\EquipmentRepairService.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\service\impl\ReservationCancelServiceImpl.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\service\UserFavoriteService.java
+E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\service\DatabaseBackupService.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\controller\OvertimeReminderController.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\service\SafetyKnowledgeService.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\dto\ConsumableReservationRequestDTO.java
@@ -255,8 +266,10 @@ E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\service\Catego
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\dto\EquipmentDamageVO.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\interceptor\entity\ConsumableWarningDO.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\controller\LabRoomScheduleController.java
+E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\repository\DatabaseBackupRepository.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\interceptor\entity\LabRoomDO.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\interceptor\entity\ReservationReminderDO.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\controller\SafetyConfirmationController.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\dto\UserVO.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\GongxiangyuyuyueApplication.java
+E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\dto\BackupRequestDTO.java

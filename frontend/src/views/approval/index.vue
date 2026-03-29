@@ -1,5 +1,13 @@
 <template>
   <div class="approval-container">
+    <!-- 类型选择 -->
+    <el-card class="search-card" shadow="never">
+      <el-tabs v-model="activeType" @tab-change="loadData">
+        <el-tab-pane label="场地/设备预约审批" name="reservation"></el-tab-pane>
+        <el-tab-pane label="耗材预约审批" name="consumable"></el-tab-pane>
+      </el-tabs>
+    </el-card>
+
     <!-- 搜索表单 -->
     <el-card class="search-card" shadow="never">
       <el-form :model="queryParams" inline>
@@ -16,7 +24,7 @@
     <el-card class="table-card" shadow="never">
       <template #header>
         <div class="card-header">
-          <span>待审批列表</span>
+          <span>{{ activeType === 'consumable' ? '待审批列表' : '待审批列表' }}</span>
           <el-button
               type="success"
               :disabled="!selectedRows.length"
@@ -35,12 +43,16 @@
           @selection-change="handleSelectionChange"
       >
         <el-table-column type="selection" width="55" />
-        <el-table-column prop="reservationId" label="预约ID" width="100" />
-        <el-table-column prop="resourceName" label="资源名称" min-width="150" />
+        <el-table-column prop="id" label="ID" width="100" v-if="activeType === 'consumable'" />
+        <el-table-column prop="reservationId" label="预约ID" width="100" v-if="activeType !== 'consumable'" />
+        <el-table-column :prop="activeType === 'consumable' ? 'consumableName' : 'resourceName'" :label="activeType === 'consumable' ? '耗材名称' : '资源名称'" min-width="150" />
         <el-table-column prop="userName" label="预约人" width="100" />
-        <el-table-column prop="startTime" label="开始时间" width="160" />
-        <el-table-column prop="endTime" label="结束时间" width="160" />
-        <el-table-column prop="createTime" label="申请时间" width="160" />
+        <el-table-column prop="quantity" label="数量" width="80" v-if="activeType === 'consumable'" />
+        <el-table-column prop="startTime" label="申请时间" width="160" v-if="activeType === 'consumable'" />
+        <el-table-column prop="startTime" label="开始时间" width="160" v-if="activeType !== 'consumable'" />
+        <el-table-column prop="endTime" label="结束时间" width="160" v-if="activeType !== 'consumable'" />
+        <el-table-column prop="createTime" label="创建时间" width="160" v-if="activeType === 'consumable'" />
+        <el-table-column prop="purpose" label="用途" min-width="150" v-if="activeType === 'consumable'" />
         <el-table-column label="操作" width="200" fixed="right">
           <template #default="{ row }">
             <el-button type="success" link @click="handleApprove(row, '1')">通过</el-button>
@@ -87,8 +99,16 @@
     </el-dialog>
 
     <!-- 详情对话框 -->
-    <el-dialog v-model="detailVisible" title="预约详情" width="600px">
-      <el-descriptions :column="2" border>
+    <el-dialog v-model="detailVisible" :title="activeType === 'consumable' ? '耗材预约详情' : '预约详情'" width="600px">
+      <el-descriptions :column="2" border v-if="activeType === 'consumable'">
+        <el-descriptions-item label="ID">{{ detail.id }}</el-descriptions-item>
+        <el-descriptions-item label="耗材名称">{{ detail.consumableName }}</el-descriptions-item>
+        <el-descriptions-item label="预约人">{{ detail.userName }}</el-descriptions-item>
+        <el-descriptions-item label="数量">{{ detail.quantity }}</el-descriptions-item>
+        <el-descriptions-item label="申请时间">{{ detail.startTime }}</el-descriptions-item>
+        <el-descriptions-item label="用途" :span="2">{{ detail.purpose || '-' }}</el-descriptions-item>
+      </el-descriptions>
+      <el-descriptions :column="2" border v-else>
         <el-descriptions-item label="预约ID">{{ detail.id }}</el-descriptions-item>
         <el-descriptions-item label="资源名称">{{ detail.resourceName }}</el-descriptions-item>
         <el-descriptions-item label="预约人">{{ detail.userName }}</el-descriptions-item>
@@ -107,6 +127,7 @@ import { ref, reactive, computed, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
 import { getPendingApprovals, approveReservation, batchApprove, getReservationById } from '@/api/approval'
 import { getReservationById as getReservationDetail } from '@/api/reservation'
+import { getConsumablePendingApprovals, approveConsumableReservation } from '@/api/consumable'
 
 const loading = ref(false)
 const approveLoading = ref(false)
@@ -116,6 +137,7 @@ const selectedRows = ref([])
 const approveVisible = ref(false)
 const detailVisible = ref(false)
 const detail = ref({})
+const activeType = ref('reservation') // 'reservation' 或 'consumable'
 
 const queryParams = reactive({
   pageNum: 1,
@@ -135,9 +157,17 @@ const approveTitle = computed(() => {
 const loadData = async () => {
   loading.value = true
   try {
-    const res = await getPendingApprovals(queryParams)
-    tableData.value = res.data?.list || []
-    total.value = res.data?.total || 0
+    if (activeType.value === 'consumable') {
+      // 加载耗材预约审批数据
+      const res = await getConsumablePendingApprovals(queryParams)
+      tableData.value = res.data?.list || []
+      total.value = res.data?.total || 0
+    } else {
+      // 加载场地/设备预约审批数据
+      const res = await getPendingApprovals(queryParams)
+      tableData.value = res.data?.list || []
+      total.value = res.data?.total || 0
+    }
   } finally {
     loading.value = false
   }
@@ -148,16 +178,33 @@ const handleSelectionChange = (rows) => {
 }
 
 const handleApprove = (row, status) => {
-  approveForm.reservationId = row.reservationId || row.id
-  approveForm.status = status
-  approveForm.comment = ''
-  approveVisible.value = true
+  if (activeType.value === 'consumable') {
+    approveForm.reservationId = row.id
+    approveForm.status = status
+    approveForm.comment = ''
+    approveVisible.value = true
+  } else {
+    approveForm.reservationId = row.reservationId || row.id
+    approveForm.status = status
+    approveForm.comment = ''
+    approveVisible.value = true
+  }
 }
 
 const handleApproveSubmit = async () => {
   approveLoading.value = true
   try {
-    await approveReservation(approveForm)
+    if (activeType.value === 'consumable') {
+      // 耗材预约审批
+      await approveConsumableReservation({
+        id: approveForm.reservationId,
+        status: approveForm.status,
+        comment: approveForm.comment
+      })
+    } else {
+      // 场地/设备预约审批
+      await approveReservation(approveForm)
+    }
     ElMessage.success(approveForm.status === '1' ? '审批通过成功' : '审批驳回成功')
     approveVisible.value = false
     loadData()
@@ -172,20 +219,47 @@ const handleBatchApprove = async (status) => {
     return
   }
 
-  const ids = selectedRows.value.map(row => row.reservationId || row.id)
-  await batchApprove({
-    reservationIds: ids,
-    status: status,
-    comment: ''
-  })
+  if (activeType.value === 'consumable') {
+    // 耗材预约批量审批
+    const ids = selectedRows.value.map(row => row.id)
+    for (const id of ids) {
+      await approveConsumableReservation({
+        id: id,
+        status: status,
+        comment: ''
+      })
+    }
+  } else {
+    // 场地/设备预约批量审批
+    const ids = selectedRows.value.map(row => row.reservationId || row.id)
+    await batchApprove({
+      reservationIds: ids,
+      status: status,
+      comment: ''
+    })
+  }
   ElMessage.success('批量审批成功')
   loadData()
 }
 
 const handleView = async (row) => {
   try {
-    const res = await getReservationDetail(row.reservationId || row.id)
-    detail.value = res.data
+    if (activeType.value === 'consumable') {
+      // 耗材预约详情
+      detail.value = {
+        id: row.id,
+        consumableName: row.consumableName,
+        userName: row.userName,
+        quantity: row.quantity,
+        purpose: row.purpose,
+        startTime: row.startTime,
+        status: row.status
+      }
+    } else {
+      // 场地/设备预约详情
+      const res = await getReservationDetail(row.reservationId || row.id)
+      detail.value = res.data
+    }
     detailVisible.value = true
   } catch (error) {
     console.error('获取详情失败', error)

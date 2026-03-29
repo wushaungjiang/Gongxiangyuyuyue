@@ -51,6 +51,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             "/api/public/**",
             "/api/safety-knowledge/public/**",
             "/api/announcements/public/**",
+            "/api/files/**",
             "/swagger-ui/**",
             "/swagger-ui.html",
             "/v3/api-docs/**",

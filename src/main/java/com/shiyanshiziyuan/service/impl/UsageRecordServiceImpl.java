@@ -89,7 +89,9 @@ public class UsageRecordServiceImpl implements UsageRecordService {
             }
             
             if (query.getResourceType() != null && !query.getResourceType().isEmpty()) {
-                predicates.add(criteriaBuilder.equal(root.get("resourceType"), query.getResourceType()));
+                // 将前端传递的资源类型转换为数据库存储的值
+                String dbResourceType = convertResourceTypeToDb(query.getResourceType());
+                predicates.add(criteriaBuilder.equal(root.get("resourceType"), dbResourceType));
             }
             
             if (query.getResourceId() != null) {
@@ -200,8 +202,33 @@ public class UsageRecordServiceImpl implements UsageRecordService {
             return "场地";
         } else if (SystemConstants.RESOURCE_TYPE_EQUIPMENT.equals(resourceType)) {
             return "设备";
+        } else if (SystemConstants.RESOURCE_TYPE_CONSUMABLE.equals(resourceType)) {
+            return "耗材";
         }
         return "未知";
+    }
+    
+    /**
+     * 将前端传递的资源类型转换为数据库存储的值
+     * 
+     * @param resourceType 前端传递的资源类型（lab/equipment/consumable）
+     * @return 数据库存储的资源类型（1/2/3）
+     */
+    private String convertResourceTypeToDb(String resourceType) {
+        if (resourceType == null || resourceType.isEmpty()) {
+            return null;
+        }
+        switch (resourceType.toLowerCase()) {
+            case "lab":
+                return SystemConstants.RESOURCE_TYPE_LAB_ROOM;
+            case "equipment":
+                return SystemConstants.RESOURCE_TYPE_EQUIPMENT;
+            case "consumable":
+                return SystemConstants.RESOURCE_TYPE_CONSUMABLE;
+            default:
+                // 如果已经是数据库格式，直接返回
+                return resourceType;
+        }
     }
 
     /**

@@ -10,7 +10,7 @@
       <el-tab-pane label="耗材领用登记" name="consumable-pickup">
         <consumable-pickup v-if="activeTab === 'consumable-pickup'" />
       </el-tab-pane>
-      <el-tab-pane label="使用记录归档" name="usage-archive">
+      <el-tab-pane label="整体使用记录归档" name="usage-archive">
         <usage-archive v-if="activeTab === 'usage-archive'" />
       </el-tab-pane>
     </el-tabs>

@@ -282,7 +282,7 @@ const handleReset = () => {
 }
 
 // 图片上传配置
-const uploadUrl = ref('/api/consumables/upload-image')
+const uploadUrl = ref('/api/files/upload/consumable')
 const uploadHeaders = computed(() => ({
   Authorization: `Bearer ${localStorage.getItem('token')}`
 }))

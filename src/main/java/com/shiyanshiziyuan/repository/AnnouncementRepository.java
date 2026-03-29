@@ -28,7 +28,7 @@ public interface AnnouncementRepository extends JpaRepository<AnnouncementDO, Lo
     /**
      * 查找已发布且未过期的公告
      */
-    @Query("SELECT a FROM AnnouncementDO a WHERE a.status = 'PUBLISHED' " +
+    @Query("SELECT a FROM AnnouncementDO a WHERE a.status = '1' " +
            "AND (a.expireTime IS NULL OR a.expireTime > :now) " +
            "ORDER BY a.isTop DESC, a.priority DESC, a.publishTime DESC")
     List<AnnouncementDO> findActiveAnnouncements(@Param("now") LocalDateTime now);
@@ -42,7 +42,7 @@ public interface AnnouncementRepository extends JpaRepository<AnnouncementDO, Lo
     /**
      * 查找置顶公告
      */
-    @Query("SELECT a FROM AnnouncementDO a WHERE a.status = 'PUBLISHED' AND a.isTop = true " +
+    @Query("SELECT a FROM AnnouncementDO a WHERE a.status = '1' AND a.isTop = true " +
            "AND (a.expireTime IS NULL OR a.expireTime > :now)")
     List<AnnouncementDO> findTopAnnouncements(@Param("now") LocalDateTime now);
     
