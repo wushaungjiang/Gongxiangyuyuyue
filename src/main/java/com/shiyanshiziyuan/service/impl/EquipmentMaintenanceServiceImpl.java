@@ -1,9 +1,12 @@
 package com.shiyanshiziyuan.service.impl;
 
 import com.shiyanshiziyuan.dto.EquipmentMaintenanceDTO;
+import com.shiyanshiziyuan.interceptor.entity.EquipmentDO;
 import com.shiyanshiziyuan.interceptor.entity.EquipmentMaintenanceDO;
 import com.shiyanshiziyuan.repository.EquipmentMaintenanceRepository;
+import com.shiyanshiziyuan.repository.EquipmentRepository;
 import com.shiyanshiziyuan.service.EquipmentMaintenanceService;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -19,11 +22,15 @@ import java.util.List;
  * @author deqi1
  * @since 2024-01-01
  */
+@Slf4j
 @Service
 public class EquipmentMaintenanceServiceImpl implements EquipmentMaintenanceService {
 
     @Autowired
     private EquipmentMaintenanceRepository equipmentMaintenanceRepository;
+
+    @Autowired
+    private EquipmentRepository equipmentRepository;
 
     @Override
     @Transactional
@@ -63,6 +70,20 @@ public class EquipmentMaintenanceServiceImpl implements EquipmentMaintenanceServ
         maintenanceDO.setMaintainerId(maintainerId);
         maintenanceDO.setUpdateTime(LocalDateTime.now());
         equipmentMaintenanceRepository.save(maintenanceDO);
+        
+        log.info("完成维护任务，ID: {}, 设备：{}, 结果：{}", id, maintenanceDO.getEquipmentName(), result);
+    }
+
+    @Override
+    @Transactional
+    public EquipmentMaintenanceDO recordMaintenanceDetail(Long id, EquipmentMaintenanceDTO dto) {
+        EquipmentMaintenanceDO maintenanceDO = equipmentMaintenanceRepository.findById(id)
+            .orElseThrow(() -> new RuntimeException("维护记录不存在"));
+        
+        BeanUtils.copyProperties(dto, maintenanceDO, "id", "createTime", "status", "equipmentId", "equipmentName");
+        maintenanceDO.setUpdateTime(LocalDateTime.now());
+        
+        return equipmentMaintenanceRepository.save(maintenanceDO);
     }
 
     @Override
@@ -104,5 +125,34 @@ public class EquipmentMaintenanceServiceImpl implements EquipmentMaintenanceServ
     @Override
     public List<EquipmentMaintenanceDO> getMaintenanceByMaintainer(Long maintainerId) {
         return equipmentMaintenanceRepository.findByMaintainerIdOrderByPlanDateDesc(maintainerId);
+    }
+
+    @Override
+    @Transactional
+    public EquipmentMaintenanceDO executeMaintenance(EquipmentMaintenanceDTO dto) {
+        // 创建维护记录
+        EquipmentMaintenanceDO maintenanceDO = new EquipmentMaintenanceDO();
+        BeanUtils.copyProperties(dto, maintenanceDO);
+        maintenanceDO.setStatus("2"); // 已完成
+        maintenanceDO.setActualDate(dto.getActualDate() != null ? dto.getActualDate() : LocalDate.now());
+        maintenanceDO.setCreateTime(LocalDateTime.now());
+        maintenanceDO.setUpdateTime(LocalDateTime.now());
+        
+        EquipmentMaintenanceDO saved = equipmentMaintenanceRepository.save(maintenanceDO);
+        
+        // 如果维护结果是正常的，更新设备状态为可用
+        if ("1".equals(dto.getResult())) {
+            equipmentRepository.findById(dto.getEquipmentId()).ifPresent(equipment -> {
+                equipment.setStatus("0"); // 可用
+                equipment.setUpdateTime(LocalDateTime.now());
+                equipmentRepository.save(equipment);
+                log.info("维护完成，设备 {} 状态已更新为可用", equipment.getEquipmentName());
+            });
+        }
+        
+        log.info("执行维护记录，设备：{}, 类型：{}, 结果：{}", 
+                dto.getEquipmentName(), dto.getMaintenanceType(), dto.getResult());
+        
+        return saved;
     }
 }

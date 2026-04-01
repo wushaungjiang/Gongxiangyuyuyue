@@ -51,6 +51,21 @@ public class StatisticsDTO {
     private Long cancelledReservations;
     
     /**
+     * 今日预约数
+     */
+    private Long todayReservations;
+    
+    /**
+     * 本周预约数
+     */
+    private Long weekReservations;
+    
+    /**
+     * 本月预约数
+     */
+    private Long monthReservations;
+    
+    /**
      * 场地预约数
      */
     private Long venueReservations;
@@ -119,21 +134,6 @@ public class StatisticsDTO {
      * 待处理报修数
      */
     private Long pendingRepairs;
-    
-    /**
-     * 今日预约数
-     */
-    private Long todayReservations;
-    
-    /**
-     * 本周预约数
-     */
-    private Long weekReservations;
-    
-    /**
-     * 本月预约数
-     */
-    private Long monthReservations;
     
     /**
      * 预约趋势数据（按日期）

@@ -114,9 +114,45 @@ public class UserDO extends BaseEntity {
     private LocalDateTime authTime;
 
     /**
-     * 学生/教师类型（1学生 2教师）
+     * 学生/教师类型（1 学生 2 教师）
      */
     @Column(name = "user_type", length = 1)
     private String userType;
+
+    /**
+     * 是否接收库存预警邮件：0-不接收，1-接收
+     */
+    @Column(name = "enable_stock_warning_email")
+    private Integer enableStockWarningEmail;
+
+    /**
+     * 是否接收库存预警短信：0-不接收，1-接收
+     */
+    @Column(name = "enable_stock_warning_sms")
+    private Integer enableStockWarningSms;
+
+    /**
+     * 是否启用邮件通知
+     */
+    @Column(name = "enable_email_notification")
+    private Boolean enableEmailNotification;
+
+    /**
+     * 是否启用短信通知
+     */
+    @Column(name = "enable_sms_notification")
+    private Boolean enableSmsNotification;
+
+    /**
+     * 是否启用站内通知
+     */
+    @Column(name = "enable_in_app_notification")
+    private Boolean enableInAppNotification;
+
+    /**
+     * 是否启用WebSocket通知
+     */
+    @Column(name = "enable_websocket_notification")
+    private Boolean enableWebSocketNotification;
 
 }

@@ -1,8 +1,10 @@
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\controller\ConsumableStockLogController.java
+E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\task\MaintenanceTask.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\controller\ViolationController.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\interceptor\entity\RoleDO.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\service\impl\ConsumableStockLogServiceImpl.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\interceptor\entity\UserFavoriteDO.java
+E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\websocket\NotificationWebSocketHandler.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\service\ReservationCancelService.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\repository\SafetyConfirmRepository.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\interceptor\entity\LabRoomScheduleDO.java
@@ -39,6 +41,7 @@ E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\service\impl\U
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\service\SafetyConfirmationService.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\service\impl\StatisticsServiceImpl.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\dto\MaintenanceRecordVO.java
+E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\service\impl\NotificationServiceImpl.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\service\impl\UsageRecordServiceImpl.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\entity\SafetyConfirmDO.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\repository\EquipmentMaintenanceRepository.java
@@ -56,11 +59,13 @@ E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\controller\Mai
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\common\PageResult.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\dto\EquipmentRepairHandleDTO.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\interceptor\entity\ReservationDO.java
+E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\config\RedisConfig.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\dto\BatchApprovalDTO.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\repository\ReservationReminderRepository.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\repository\ApprovalRecordRepository.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\service\SystemSettingsService.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\dto\EquipmentVO.java
+E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\service\NotificationService.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\controller\StatisticsController.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\dto\CategoryVO.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\dto\ConsumablePickupDTO.java
@@ -83,6 +88,7 @@ E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\service\Reserv
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\repository\ConsumablePickupRepository.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\dto\LabRoomCreateDTO.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\interceptor\entity\EquipmentRepairDO.java
+E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\common\util\CacheUtil.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\repository\MaintenanceReminderRepository.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\service\impl\OperationLogServiceImpl.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\service\ConsumablePickupService.java
@@ -196,6 +202,7 @@ E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\interceptor\en
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\dto\ConsumableReservationResponseDTO.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\dto\EquipmentCreateDTO.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\interceptor\entity\ConsumableReservationDO.java
+E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\websocket\WebSocketHandlerConfig.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\dto\ReservationCreateDTO.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\interceptor\entity\UsageArchiveDO.java
 E:\aaaruanjian\Gongxiangyuyuyue\src\main\java\com\shiyanshiziyuan\service\impl\AnnouncementServiceImpl.java

@@ -48,6 +48,28 @@ spring:
       max-file-size: 10MB
       max-request-size: 20MB
 
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      password: # 如果有密码则填写
+      database: 0
+      timeout: 5000ms
+      lettuce:
+        pool:
+          max-active: 20
+          max-wait: -1ms
+          max-idle: 10
+          min-idle: 0
+
+  cache:
+    type: redis
+    redis:
+      time-to-live: 3600000  # 默认缓存1小时
+      cache-null-values: false
+      use-key-prefix: true
+      key-prefix: "lab_resource:"
+
 jwt:
   secret: labResourceManagementSystemJwtSecretKey2024VeryLongSecretKeyForSecurity
   expiration: 86400000
@@ -70,3 +92,5 @@ file:
   upload:
     path: E:/lab-resource-upload/
     max-size: 10485760
+
+# Redis缓存配置已合并到上方spring节点下

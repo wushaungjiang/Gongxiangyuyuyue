@@ -69,10 +69,10 @@ export function getDepartmentUsage(params) {
   })
 }
 
-// 获取统计数据（综合接口）
-export function getStatistics(params) {
+// 获取统计数据
+export const getStatistics = (params) => {
   return request({
-    url: '/statistics',
+    url: '/api/statistics',
     method: 'get',
     params
   })
@@ -81,7 +81,7 @@ export function getStatistics(params) {
 // 导出统计数据
 export function exportStatistics(params) {
   return request({
-    url: '/statistics/export',
+    url: '/api/statistics/export',
     method: 'get',
     params,
     responseType: 'blob'
@@ -91,7 +91,43 @@ export function exportStatistics(params) {
 // 获取时段分布统计
 export function getTimeDistribution(params) {
   return request({
-    url: '/statistics/time-distribution',
+    url: '/api/statistics/time-distribution',
+    method: 'get',
+    params
+  })
+}
+
+// 获取预约成功率统计
+export function getReservationSuccessRate(params) {
+  return request({
+    url: '/api/statistics/reservation-success-rate',
+    method: 'get',
+    params
+  })
+}
+
+// 获取设备损耗数据统计
+export function getEquipmentDamageStats(params) {
+  return request({
+    url: '/api/statistics/equipment-damage-stats',
+    method: 'get',
+    params
+  })
+}
+
+// 获取资源使用率深度分析
+export function getResourceUsageAnalysis(params) {
+  return request({
+    url: '/api/statistics/resource-usage-analysis',
+    method: 'get',
+    params
+  })
+}
+
+// 获取资源使用率列表
+export function getResourceUsageRate(params) {
+  return request({
+    url: '/api/statistics/usage-rate',
     method: 'get',
     params
   })

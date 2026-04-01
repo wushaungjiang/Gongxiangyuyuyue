@@ -36,6 +36,15 @@ public interface ConsumableWarningRepository extends JpaRepository<ConsumableWar
     List<ConsumableWarningDO> findByStatus(String status);
 
     /**
+     * 根据耗材 ID 和处理状态查询是否存在未处理的预警
+     * 
+     * @param consumableId 耗材 ID
+     * @param status 处理状态
+     * @return 是否存在
+     */
+    boolean existsByConsumableIdAndStatus(Long consumableId, String status);
+
+    /**
      * 分页查询预警记录
      * 
      * @param consumableName 耗材名称

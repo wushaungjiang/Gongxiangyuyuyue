@@ -1,0 +1,1 @@
+import{C as a}from"./index-CpfoLasW.js";function t(e){return a({url:"/api/consumable-reservation",method:"post",data:e})}function o(e,n){return a({url:`/api/consumable-reservation/${e}/cancel`,method:"put",data:n})}function s(e){return a({url:"/api/consumable-reservation/my",method:"get",params:e})}export{o as a,t as c,s as g};

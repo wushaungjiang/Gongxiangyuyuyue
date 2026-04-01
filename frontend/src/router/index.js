@@ -136,6 +136,20 @@ const routes = [
         component: () => import('@/views/announcement/index.vue'),
         meta: { title: '公告通知', icon: 'Bell' }
       },
+      // 我的收藏
+      {
+        path: 'my-favorites',
+        name: 'StudentMyFavorites',
+        component: () => import('@/views/my-favorites/index.vue'),
+        meta: { title: '我的收藏', icon: 'Star' }
+      },
+      // 安全须知
+      {
+        path: 'safety-knowledge',
+        name: 'StudentSafetyKnowledge',
+        component: () => import('@/views/safety-knowledge-manage/index.vue'),
+        meta: { title: '安全须知', icon: 'Document' }
+      },
       // 个人中心
       {
         path: 'profile',
@@ -315,6 +329,27 @@ const routes = [
         component: () => import('@/views/announcement/index.vue'),
         meta: { title: '公告通知', icon: 'Bell' }
       },
+      // 我的收藏
+      {
+        path: 'my-favorites',
+        name: 'TeacherMyFavorites',
+        component: () => import('@/views/my-favorites/index.vue'),
+        meta: { title: '我的收藏', icon: 'Star' }
+      },
+      // 超时提醒
+      {
+        path: 'overtime-reminder',
+        name: 'TeacherOvertimeReminder',
+        component: () => import('@/views/overtime-reminder/index.vue'),
+        meta: { title: '超时提醒', icon: 'Clock' }
+      },
+      // 安全须知管理
+      {
+        path: 'safety-knowledge',
+        name: 'TeacherSafetyKnowledge',
+        component: () => import('@/views/safety-knowledge-manage/index.vue'),
+        meta: { title: '安全须知管理', icon: 'Document' }
+      },
       // 个人中心
       {
         path: 'profile',
@@ -452,6 +487,13 @@ const routes = [
         component: () => import('@/views/equipment-repair/index.vue'),
         meta: { title: '设备报修', icon: 'Tools' }
       },
+      // 维修记录管理
+      {
+        path: 'repair-record',
+        name: 'AdminRepairRecord',
+        component: () => import('@/views/repair-record/index.vue'),
+        meta: { title: '维修记录', icon: 'Document' }
+      },
       // 场地预约（管理员也可以预约）
       {
         path: 'lab-room-reservation',
@@ -498,7 +540,7 @@ const routes = [
       {
         path: 'statistics',
         name: 'AdminStatistics',
-        component: () => import('@/views/data-export/index.vue'),
+        component: () => import('@/views/statistics/index.vue'),
         meta: { title: '数据统计', icon: 'DataAnalysis' }
       },
       // 公告管理
@@ -515,12 +557,53 @@ const routes = [
         component: () => import('@/views/system-settings-manage/index.vue'),
         meta: { title: '系统设置', icon: 'Setting' }
       },
+      {
+        path: 'notification-log',
+        name: 'AdminNotificationLog',
+        component: () => import('@/views/notification-log/index.vue'),
+        meta: { title: '通知日志', icon: 'Document' }
+      },
       // 操作日志
       {
         path: 'operation-log',
         name: 'AdminOperationLog',
         component: () => import('@/views/operation-log-manage/index.vue'),
         meta: { title: '操作日志', icon: 'Tickets' }
+      },
+      // 分类管理
+      {
+        path: 'category-manage',
+        name: 'AdminCategoryManage',
+        component: () => import('@/views/category-manage/index.vue'),
+        meta: { title: '分类管理', icon: 'Grid' }
+      },
+      // 我的收藏
+      {
+        path: 'my-favorites',
+        name: 'AdminMyFavorites',
+        component: () => import('@/views/my-favorites/index.vue'),
+        meta: { title: '我的收藏', icon: 'Star' }
+      },
+      // 超时提醒
+      {
+        path: 'overtime-reminder',
+        name: 'AdminOvertimeReminder',
+        component: () => import('@/views/overtime-reminder/index.vue'),
+        meta: { title: '超时提醒', icon: 'Clock' }
+      },
+      // 数据库备份
+      {
+        path: 'database-backup',
+        name: 'AdminDatabaseBackup',
+        component: () => import('@/views/database-backup/index.vue'),
+        meta: { title: '数据库备份', icon: 'Coin' }
+      },
+      // 安全须知管理
+      {
+        path: 'safety-knowledge',
+        name: 'AdminSafetyKnowledge',
+        component: () => import('@/views/safety-knowledge-manage/index.vue'),
+        meta: { title: '安全须知管理', icon: 'Document' }
       },
       // 个人中心
       {

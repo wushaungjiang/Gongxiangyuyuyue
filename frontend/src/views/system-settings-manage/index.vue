@@ -126,17 +126,62 @@
 
         <!-- 通知设置 -->
         <el-tab-pane label="通知设置" name="notification">
-          <el-form :model="notificationForm" label-width="150px" class="settings-form">
+          <el-form :model="notificationForm" label-width="180px" class="settings-form">
             <el-form-item label="启用邮件通知">
               <el-switch v-model="notificationForm.enableEmail" />
             </el-form-item>
+            <el-form-item label="SMTP服务器地址">
+              <el-input v-model="notificationForm.smtpHost" placeholder="smtp.example.com" :disabled="!notificationForm.enableEmail" />
+            </el-form-item>
+            <el-form-item label="SMTP端口">
+              <el-input-number v-model="notificationForm.smtpPort" :min="25" :max="65535" :disabled="!notificationForm.enableEmail" />
+            </el-form-item>
+            <el-form-item label="发件人邮箱">
+              <el-input v-model="notificationForm.senderEmail" placeholder="noreply@example.com" :disabled="!notificationForm.enableEmail" />
+            </el-form-item>
+            <el-divider />
             <el-form-item label="启用短信通知">
               <el-switch v-model="notificationForm.enableSms" />
             </el-form-item>
+            <el-form-item label="短信服务商">
+              <el-select v-model="notificationForm.smsProvider" placeholder="请选择" :disabled="!notificationForm.enableSms">
+                <el-option label="阿里云" value="aliyun" />
+                <el-option label="腾讯云" value="tencent" />
+                <el-option label="其他" value="other" />
+              </el-select>
+            </el-form-item>
+            <el-divider />
             <el-form-item label="启用站内通知">
               <el-switch v-model="notificationForm.enableInApp" />
             </el-form-item>
-            <el-divider content-position="left">通知场景</el-divider>
+            <el-form-item label="启用 WebSocket 实时推送">
+              <el-switch v-model="notificationForm.enableWebSocket" />
+            </el-form-item>
+            <el-divider content-position="left">库存预警通知配置</el-divider>
+            <el-form-item label="库存预警通知方式">
+              <el-checkbox-group v-model="notificationForm.stockWarningChannels">
+                <el-checkbox label="inApp">站内通知</el-checkbox>
+                <el-checkbox label="email">邮件通知</el-checkbox>
+                <el-checkbox label="sms">短信通知</el-checkbox>
+                <el-checkbox label="websocket">实时推送</el-checkbox>
+              </el-checkbox-group>
+            </el-form-item>
+            <el-form-item label="预警通知接收人">
+              <el-select v-model="notificationForm.stockWarningReceivers" multiple placeholder="请选择接收人" style="width: 100%">
+                <el-option label="管理员" value="admin" />
+                <el-option label="实验室管理员" value="lab_manager" />
+                <el-option label="教师" value="teacher" />
+              </el-select>
+            </el-form-item>
+            <el-form-item label="低库存阈值提醒">
+              <el-input-number v-model="notificationForm.lowStockThreshold" :min="1" :max="50" />
+              <span class="unit">件（低于此值发送提醒）</span>
+            </el-form-item>
+            <el-form-item label="紧急库存阈值提醒">
+              <el-input-number v-model="notificationForm.criticalStockThreshold" :min="1" :max="20" />
+              <span class="unit">件（低于此值发送紧急提醒）</span>
+            </el-form-item>
+            <el-divider content-position="left">其他通知场景</el-divider>
             <el-form-item label="预约成功通知">
               <el-checkbox v-model="notificationForm.notifyReservationSuccess" />
             </el-form-item>
@@ -149,11 +194,12 @@
             <el-form-item label="审核结果通知">
               <el-checkbox v-model="notificationForm.notifyApprovalResult" />
             </el-form-item>
-            <el-form-item label="库存预警通知">
-              <el-checkbox v-model="notificationForm.notifyStockWarning" />
+            <el-form-item label="设备维护提醒">
+              <el-checkbox v-model="notificationForm.notifyMaintenanceReminder" />
             </el-form-item>
             <el-form-item>
               <el-button type="primary" @click="handleSaveNotification">保存设置</el-button>
+              <el-button @click="testNotification">发送测试通知</el-button>
             </el-form-item>
           </el-form>
         </el-tab-pane>
@@ -205,13 +251,23 @@ const equipmentForm = reactive({
 
 const notificationForm = reactive({
   enableEmail: true,
+  smtpHost: 'smtp.example.com',
+  smtpPort: 587,
+  senderEmail: 'noreply@example.com',
   enableSms: false,
+  smsProvider: 'aliyun',
   enableInApp: true,
+  enableWebSocket: true,
+  stockWarningChannels: ['inApp', 'email'],
+  stockWarningReceivers: ['admin', 'lab_manager'],
+  lowStockThreshold: 10,
+  criticalStockThreshold: 5,
   notifyReservationSuccess: true,
   notifyReservationCancel: true,
   notifyReservationReminder: true,
   notifyApprovalResult: true,
-  notifyStockWarning: true
+  notifyStockWarning: true,
+  notifyMaintenanceReminder: true
 })
 
 // 方法
@@ -281,6 +337,16 @@ const handleSaveNotification = async () => {
     ElMessage.success('保存成功')
   } catch (error) {
     ElMessage.error('保存失败')
+  }
+}
+
+const testNotification = async () => {
+  try {
+    const { default: api } = await import('@/api/notification')
+    await api.sendTest()
+    ElMessage.success('测试通知已发送，请检查您的通知渠道')
+  } catch (error) {
+    ElMessage.error('发送测试通知失败')
   }
 }
 

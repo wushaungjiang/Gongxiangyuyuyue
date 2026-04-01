@@ -73,4 +73,23 @@ public interface EquipmentRepairRepository extends JpaRepository<EquipmentRepair
      * 根据处理人查询
      */
     Page<EquipmentRepairDO> findByHandlerId(Long handlerId, Pageable pageable);
+
+    /**
+     * 根据状态查询并按创建时间倒序排列
+     */
+    List<EquipmentRepairDO> findByStatusOrderByCreateTimeDesc(String status);
+
+    /**
+     * 根据状态和创建时间范围查询
+     */
+    List<EquipmentRepairDO> findByStatusAndCreateTimeBetween(
+            String status,
+            LocalDateTime startTime,
+            LocalDateTime endTime
+    );
+
+    /**
+     * 根据维修人ID查询
+     */
+    Page<EquipmentRepairDO> findByMaintainerId(Long maintainerId, Pageable pageable);
 }

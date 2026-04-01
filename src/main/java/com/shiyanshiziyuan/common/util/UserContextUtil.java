@@ -1,8 +1,12 @@
 package com.shiyanshiziyuan.common.util;
 
+import com.shiyanshiziyuan.interceptor.entity.UserDO;
+import com.shiyanshiziyuan.repository.UserRepository;
 import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.stereotype.Component;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
@@ -13,7 +17,15 @@ import org.springframework.web.context.request.ServletRequestAttributes;
  * @author deqi1
  * @since 2024-01-01
  */
+@Component
 public class UserContextUtil {
+
+    private static UserRepository userRepository;
+
+    @Autowired
+    public void setUserRepository(UserRepository userRepository) {
+        UserContextUtil.userRepository = userRepository;
+    }
 
     private UserContextUtil() {
         // 私有构造函数，防止实例化
@@ -78,5 +90,23 @@ public class UserContextUtil {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         return authentication != null && authentication.isAuthenticated() 
                 && !"anonymousUser".equals(authentication.getPrincipal());
+    }
+
+    /**
+     * 获取当前登录用户
+     * 注意：此方法需要通过 Spring 容器获取 UserRepository
+     */
+    public static UserDO getCurrentUser() {
+        Long userId = getCurrentUserId();
+        if (userId == null) {
+            return null;
+        }
+        // 通过 SpringUtil 获取 UserRepository
+        try {
+            UserRepository userRepository = SpringUtil.getBean(UserRepository.class);
+            return userRepository.findById(userId).orElse(null);
+        } catch (Exception e) {
+            return null;
+        }
     }
 }

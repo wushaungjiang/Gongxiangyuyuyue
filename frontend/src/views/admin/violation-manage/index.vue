@@ -105,8 +105,29 @@
             <el-option label="其他" value="other" />
           </el-select>
         </el-form-item>
-        <el-form-item label="相关资源" prop="resourceName">
-          <el-input v-model="form.resourceName" placeholder="请输入相关资源名称" />
+        <el-form-item label="资源类型" prop="resourceType">
+          <el-select v-model="form.resourceType" placeholder="请选择资源类型" style="width: 100%" @change="handleResourceTypeChange">
+            <el-option label="场地" value="lab" />
+            <el-option label="设备" value="equipment" />
+            <el-option label="耗材" value="consumable" />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="相关资源" prop="resourceId">
+          <el-select 
+            v-model="form.resourceId" 
+            placeholder="请选择资源" 
+            filterable 
+            style="width: 100%" 
+            :loading="loadingResources"
+            @change="handleResourceChange"
+          >
+            <el-option 
+              v-for="resource in resourceList" 
+              :key="resource.id" 
+              :label="resource.name || resource.roomName || resource.equipmentName || resource.consumableName" 
+              :value="resource.id" 
+            />
+          </el-select>
         </el-form-item>
         <el-form-item label="违规日期" prop="violationDate">
           <el-date-picker v-model="form.violationDate" type="date" placeholder="选择日期" style="width: 100%" />
@@ -153,7 +174,7 @@
 </template>
 
 <script>
-import { ref, reactive, onMounted } from 'vue'
+import { ref, reactive, onMounted, watch } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { 
   getViolationList, 
@@ -162,6 +183,9 @@ import {
   deleteViolation 
 } from '@/api/violation'
 import { getUserList } from '@/api/user-manage'
+import { getLabRoomList } from '@/api/labRoom'
+import { getEquipmentList } from '@/api/equipment'
+import { listConsumables } from '@/api/consumable'
 
 export default {
   name: 'ViolationManage',
@@ -170,12 +194,14 @@ export default {
     const submitting = ref(false)
     const violationList = ref([])
     const userList = ref([])
+    const resourceList = ref([])
     const dialogVisible = ref(false)
     const detailDialogVisible = ref(false)
     const isEdit = ref(false)
     const formRef = ref(null)
     const currentId = ref(null)
     const currentViolation = ref(null)
+    const loadingResources = ref(false)
 
     const searchForm = reactive({
       userName: '',
@@ -191,21 +217,20 @@ export default {
 
     const form = reactive({
       userId: '',
-      violationType: '',
-      resourceName: '',
+      resourceType: '',
       resourceId: '',
-      resourceType: 'lab',
-      violationDesc: '',
-      penaltyType: '',
-      penaltyDays: 0,
-      penaltyScore: 0,
-      status: 'PENDING'
+      resourceName: '',
+      violationType: '',
+      description: '',
+      penalty: ''
     })
 
     const rules = {
-      userId: [{ required: true, message: '请选择违规用户', trigger: 'change' }],
+      userId: [{ required: true, message: '请选择用户', trigger: 'change' }],
+      resourceType: [{ required: true, message: '请选择资源类型', trigger: 'change' }],
+      resourceId: [{ required: true, message: '请选择资源', trigger: 'change' }],
       violationType: [{ required: true, message: '请选择违规类型', trigger: 'change' }],
-      violationDesc: [{ required: true, message: '请输入违规描述', trigger: 'blur' }]
+      description: [{ required: true, message: '请输入违规描述', trigger: 'blur' }]
     }
 
     const loadData = async () => {
@@ -248,6 +273,57 @@ export default {
       }
     }
 
+    // 根据资源类型加载资源列表
+    const loadResourceList = async (resourceType) => {
+      if (!resourceType) {
+        resourceList.value = []
+        return
+      }
+      loadingResources.value = true
+      try {
+        let res
+        if (resourceType === 'lab') {
+          res = await getLabRoomList({ page: 0, size: 1000 })
+          resourceList.value = (res.data?.content || res.data || []).map(item => ({
+            id: item.id,
+            name: item.roomName || item.name
+          }))
+        } else if (resourceType === 'equipment') {
+          res = await getEquipmentList({ page: 0, size: 1000 })
+          resourceList.value = (res.data?.content || res.data || []).map(item => ({
+            id: item.id,
+            name: item.equipmentName || item.name
+          }))
+        } else if (resourceType === 'consumable') {
+          res = await listConsumables({ page: 0, size: 1000 })
+          resourceList.value = (res.data?.content || res.data || []).map(item => ({
+            id: item.id,
+            name: item.consumableName || item.name
+          }))
+        }
+      } catch (error) {
+        console.error('加载资源列表失败', error)
+        resourceList.value = []
+      } finally {
+        loadingResources.value = false
+      }
+    }
+
+    // 资源类型变更处理
+    const handleResourceTypeChange = () => {
+      form.resourceId = ''
+      form.resourceName = ''
+      loadResourceList(form.resourceType)
+    }
+
+    // 资源选择变更处理
+    const handleResourceChange = (resourceId) => {
+      const selectedResource = resourceList.value.find(r => r.id === resourceId)
+      if (selectedResource) {
+        form.resourceName = selectedResource.name
+      }
+    }
+
     const handleSearch = () => {
       pagination.page = 1
       loadData()
@@ -262,23 +338,32 @@ export default {
 
     const handleAdd = () => {
       isEdit.value = false
-      Object.assign(form, {
-        userId: '',
-        violationType: '',
-        resourceName: '',
-        violationDate: '',
-        description: '',
-        penalty: '',
-        status: 'PENDING',
-        handleResult: ''
-      })
+      currentId.value = null
+      form.userId = ''
+      form.resourceType = ''
+      form.resourceId = ''
+      form.resourceName = ''
+      form.violationType = ''
+      form.description = ''
+      form.penalty = ''
+      resourceList.value = []
       dialogVisible.value = true
     }
 
-    const handleEdit = (row) => {
+    const handleEdit = async (row) => {
       isEdit.value = true
       currentId.value = row.id
-      Object.assign(form, row)
+      form.userId = row.userId
+      form.resourceType = row.resourceType || ''
+      form.resourceId = row.resourceId || ''
+      form.resourceName = row.resourceName || ''
+      form.violationType = row.violationType
+      form.description = row.description
+      form.penalty = row.penalty || ''
+      // 加载资源列表
+      if (form.resourceType) {
+        await loadResourceList(form.resourceType)
+      }
       dialogVisible.value = true
     }
 
@@ -332,6 +417,8 @@ export default {
       submitting,
       violationList,
       userList,
+      resourceList,
+      loadingResources,
       dialogVisible,
       detailDialogVisible,
       isEdit,
@@ -344,6 +431,9 @@ export default {
       rules,
       loadData,
       loadUserList,
+      loadResourceList,
+      handleResourceTypeChange,
+      handleResourceChange,
       handleSearch,
       handleReset,
       handleAdd,

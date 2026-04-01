@@ -142,10 +142,21 @@ public interface ReservationRepository extends JpaRepository<ReservationDO, Long
     long countByTimeRange(@Param("startTime") LocalDateTime startTime, @Param("endTime") LocalDateTime endTime);
     
     /**
-     * 根据院系ID和开始时间范围统计数量
+     * 根据院系 ID 和开始时间范围统计数量
      */
     @Query("SELECT COUNT(r) FROM ReservationDO r WHERE r.deptId = :deptId AND r.startTime >= :startTime AND r.startTime <= :endTime")
     long countByDeptIdAndTimeRange(@Param("deptId") Long deptId, @Param("startTime") LocalDateTime startTime, @Param("endTime") LocalDateTime endTime);
+
+    /**
+     * 按院系统计预约数量和成功数量
+     */
+    @Query("SELECT r.deptId, COUNT(r) as total, " +
+           "SUM(CASE WHEN r.status IN ('APPROVED', 'COMPLETED') THEN 1 ELSE 0 END) as success " +
+           "FROM ReservationDO r " +
+           "WHERE r.createTime BETWEEN :startTime AND :endTime " +
+           "GROUP BY r.deptId")
+    List<Object[]> countByDeptIdAndSuccessRate(@Param("startTime") LocalDateTime startTime, 
+                                               @Param("endTime") LocalDateTime endTime);
 
     /**
      * 根据用户ID和资源类型查询预约（分页）

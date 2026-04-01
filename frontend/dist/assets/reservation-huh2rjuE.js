@@ -1,0 +1,1 @@
+import{C as t}from"./index-CpfoLasW.js";function a(e,r){return t({url:`/api/reservations/${e}`,method:"delete",params:{reason:r}})}function n(e){return t({url:"/api/reservations/my",method:"get",params:e})}function o(e){return t({url:`/api/reservations/${e}`,method:"get"})}function i(e){return t({url:"/api/reservations",method:"post",data:e})}export{o as a,a as c,n as g,i as s};

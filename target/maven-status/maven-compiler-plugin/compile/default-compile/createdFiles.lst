@@ -37,6 +37,7 @@ com\shiyanshiziyuan\dto\SystemConfigDTO.class
 com\shiyanshiziyuan\dto\UserVO.class
 com\shiyanshiziyuan\repository\ReservationReminderRepository.class
 com\shiyanshiziyuan\dto\ApprovalDTO.class
+com\shiyanshiziyuan\config\RedisConfig.class
 com\shiyanshiziyuan\service\impl\ApprovalServiceImpl.class
 com\shiyanshiziyuan\dto\ApiResponse.class
 com\shiyanshiziyuan\dto\StatisticsDTO$SuccessRateStats.class
@@ -54,6 +55,7 @@ com\shiyanshiziyuan\dto\UserRegisterDTO.class
 com\shiyanshiziyuan\service\ConsumablePickupService.class
 com\shiyanshiziyuan\controller\ReservationCancelController.class
 com\shiyanshiziyuan\controller\StatisticsController.class
+com\shiyanshiziyuan\service\impl\NotificationServiceImpl.class
 com\shiyanshiziyuan\service\ConsumableStockLogService.class
 com\shiyanshiziyuan\service\SafetyKnowledgeService.class
 com\shiyanshiziyuan\dto\UserImportDTO.class
@@ -65,6 +67,7 @@ com\shiyanshiziyuan\repository\UsageArchiveRepository.class
 com\shiyanshiziyuan\common\exception\BusinessException.class
 com\shiyanshiziyuan\controller\UsageRecordController.class
 com\shiyanshiziyuan\controller\ConsumableReservationController.class
+com\shiyanshiziyuan\task\MaintenanceTask.class
 com\shiyanshiziyuan\config\JpaAuditingConfig.class
 com\shiyanshiziyuan\dto\AnnouncementDTO.class
 com\shiyanshiziyuan\dto\EquipmentUpdateDTO.class
@@ -102,6 +105,7 @@ com\shiyanshiziyuan\dto\LabRoomCreateDTO.class
 com\shiyanshiziyuan\interceptor\entity\MaintenanceReminderDO.class
 com\shiyanshiziyuan\dto\SystemSettingsDTO.class
 com\shiyanshiziyuan\repository\OvertimeReminderRepository.class
+com\shiyanshiziyuan\websocket\WebSocketHandlerConfig.class
 com\shiyanshiziyuan\service\LabRoomScheduleService.class
 com\shiyanshiziyuan\dto\EquipmentRepairDTO.class
 com\shiyanshiziyuan\interceptor\entity\MaintenancePlanDO.class
@@ -145,6 +149,7 @@ com\shiyanshiziyuan\dto\ViolationRecordDTO.class
 com\shiyanshiziyuan\service\impl\UsageArchiveServiceImpl.class
 com\shiyanshiziyuan\service\UsageRecordService.class
 com\shiyanshiziyuan\controller\SystemSettingsController.class
+com\shiyanshiziyuan\service\NotificationService.class
 com\shiyanshiziyuan\controller\UserManageController.class
 com\shiyanshiziyuan\interceptor\entity\ReservationDO.class
 com\shiyanshiziyuan\interceptor\entity\UserDO.class
@@ -163,6 +168,7 @@ com\shiyanshiziyuan\dto\DatabaseBackupDTO$DatabaseBackupDTOBuilder.class
 com\shiyanshiziyuan\dto\EquipmentVO.class
 com\shiyanshiziyuan\service\AnnouncementService.class
 com\shiyanshiziyuan\interceptor\entity\EquipmentDO.class
+com\shiyanshiziyuan\websocket\NotificationWebSocketHandler.class
 com\shiyanshiziyuan\service\ViolationRecordService.class
 com\shiyanshiziyuan\repository\MaintenancePlanRepository.class
 com\shiyanshiziyuan\dto\ExportRequestDTO.class
@@ -260,6 +266,7 @@ com\shiyanshiziyuan\dto\CategoryVO.class
 com\shiyanshiziyuan\dto\ReservationCreateDTO.class
 com\shiyanshiziyuan\interceptor\entity\ConsumablePickupDO.class
 com\shiyanshiziyuan\dto\StatisticsDTO$HighDamageEquipment.class
+com\shiyanshiziyuan\websocket\WebSocketHandlerConfig$WebSocketInterceptor.class
 com\shiyanshiziyuan\entity\DatabaseBackupDO$DatabaseBackupDOBuilder.class
 com\shiyanshiziyuan\dto\MaintenanceRecordDTO.class
 com\shiyanshiziyuan\dto\OperationLogDTO.class
@@ -293,6 +300,7 @@ com\shiyanshiziyuan\repository\UserRepository.class
 com\shiyanshiziyuan\repository\OperationLogRepository.class
 com\shiyanshiziyuan\dto\StatisticsDTO$EquipmentTypeDamage$EquipmentTypeDamageBuilder.class
 com\shiyanshiziyuan\dto\PasswordChangeDTO.class
+com\shiyanshiziyuan\common\util\CacheUtil.class
 com\shiyanshiziyuan\dto\DamageReportDTO.class
 com\shiyanshiziyuan\dto\UsageRecordCreateDTO.class
 com\shiyanshiziyuan\annotation\RequireRole.class

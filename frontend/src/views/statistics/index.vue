@@ -50,8 +50,8 @@
               <el-icon size="30"><Location /></el-icon>
             </div>
             <div class="stat-info">
-              <div class="stat-value">{{ overview.totalLabRooms }}</div>
-              <div class="stat-label">场地数量</div>
+              <div class="stat-value">{{ overview.totalVenues }}</div>
+              <div class="stat-label">场地总数</div>
             </div>
           </div>
         </el-col>
@@ -152,6 +152,68 @@
           </el-card>
         </el-col>
       </el-row>
+
+      <!-- 预约成功率统计 -->
+      <el-row :gutter="20" style="margin-top: 20px">
+        <el-col :span="12">
+          <el-card shadow="never">
+            <template #header>
+              <span>预约成功率统计</span>
+            </template>
+            <div ref="successRateChartRef" style="height: 300px"></div>
+          </el-card>
+        </el-col>
+        <el-col :span="12">
+          <el-card shadow="never">
+            <template #header>
+              <span>预约状态分布</span>
+            </template>
+            <el-descriptions :column="1" border>
+              <el-descriptions-item label="总预约数">{{ successRateStats.totalReservations }}</el-descriptions-item>
+              <el-descriptions-item label="成功预约">{{ successRateStats.successfulReservations }}</el-descriptions-item>
+              <el-descriptions-item label="失败预约">{{ successRateStats.failedReservations }}</el-descriptions-item>
+              <el-descriptions-item label="成功率">
+                <el-tag type="success">{{ successRateStats.successRate }}%</el-tag>
+              </el-descriptions-item>
+              <el-descriptions-item label="失败率">
+                <el-tag type="danger">{{ successRateStats.failureRate }}%</el-tag>
+              </el-descriptions-item>
+            </el-descriptions>
+          </el-card>
+        </el-col>
+      </el-row>
+
+      <!-- 设备损耗统计 -->
+      <el-row :gutter="20" style="margin-top: 20px">
+        <el-col :span="24">
+          <el-card shadow="never">
+            <template #header>
+              <span>设备损耗数据统计</span>
+            </template>
+            <el-row :gutter="20">
+              <el-col :span="8">
+                <div class="damage-stat-card">
+                  <div class="damage-stat-value" style="color: #f56c6c">{{ equipmentDamageStats.totalDamageCount }}</div>
+                  <div class="damage-stat-label">总损耗次数</div>
+                </div>
+              </el-col>
+              <el-col :span="8">
+                <div class="damage-stat-card">
+                  <div class="damage-stat-value" style="color: #e6a23c">{{ equipmentDamageStats.averageDamageRate }}%</div>
+                  <div class="damage-stat-label">平均损耗率</div>
+                </div>
+              </el-col>
+              <el-col :span="8">
+                <div class="damage-stat-card">
+                  <div class="damage-stat-value" style="color: #409eff">{{ equipmentDamageStats.highRiskEquipmentCount }}</div>
+                  <div class="damage-stat-label">高风险设备数</div>
+                </div>
+              </el-col>
+            </el-row>
+            <div ref="equipmentDamageChartRef" style="height: 350px; margin-top: 20px"></div>
+          </el-card>
+        </el-col>
+      </el-row>
     </el-card>
   </div>
 </template>
@@ -159,26 +221,61 @@
 <script setup>
 import { ref, reactive, onMounted, onUnmounted } from 'vue'
 import { ElMessage } from 'element-plus'
-import { User, Calendar, Location, Monitor } from '@element-plus/icons-vue'
+import { User, Calendar, Location, Monitor, Box, Warning, DataAnalysis, TrendCharts } from '@element-plus/icons-vue'
 import * as echarts from 'echarts'
-import { getStatistics, exportStatistics } from '@/api/statistics'
+import { getStatistics, exportStatistics, getReservationSuccessRate, getEquipmentDamageStats, getResourceUsageRate } from '@/api/statistics'
 
 const dateRange = ref([])
 const reservationChartRef = ref(null)
 const resourceTypeChartRef = ref(null)
+const successRateChartRef = ref(null)
+const equipmentDamageChartRef = ref(null)
 let reservationChart = null
 let resourceTypeChart = null
+let successRateChart = null
+let equipmentDamageChart = null
 
 const overview = reactive({
   totalUsers: 0,
   totalReservations: 0,
-  totalLabRooms: 0,
-  totalEquipment: 0
+  totalVenues: 0,
+  totalEquipment: 0,
+  pendingReservations: 0,
+  approvedReservations: 0,
+  rejectedReservations: 0,
+  completedReservations: 0,
+  cancelledReservations: 0,
+  studentUsers: 0,
+  teacherUsers: 0,
+  availableVenues: 0,
+  availableEquipment: 0,
+  totalConsumables: 0,
+  warningConsumables: 0,
+  violationRecords: 0,
+  pendingRepairs: 0,
+  todayReservations: 0,
+  weekReservations: 0,
+  monthReservations: 0
 })
 
 const hotResources = ref([])
 const activeUsers = ref([])
 const usageRateList = ref([])
+const successRateStats = reactive({
+  totalReservations: 0,
+  successfulReservations: 0,
+  failedReservations: 0,
+  successRate: 0,
+  failureRate: 0,
+  trendData: []
+})
+const equipmentDamageStats = reactive({
+  totalDamageCount: 0,
+  averageDamageRate: 0,
+  highRiskEquipmentCount: 0,
+  damageTrend: [],
+  equipmentDamageList: []
+})
 
 const getResourceTypeTag = (type) => {
   const map = { 'lab_room': '', 'equipment': 'success', 'consumable': 'warning' }
@@ -209,35 +306,69 @@ const loadStatistics = async () => {
     }
     const res = await getStatistics(params)
     
-    // 更新概览数据
-    Object.assign(overview, res.data.overview || {})
+    // 更新概览数据 - 直接使用返回的数据
+    Object.assign(overview, res.data || {})
     
     // 更新列表数据
-    hotResources.value = res.data.hotResources || []
-    activeUsers.value = res.data.activeUsers || []
-    usageRateList.value = res.data.usageRate || []
+    hotResources.value = res.data.resourceUsageRanking || []
+    activeUsers.value = res.data.userActivityRanking || []
+    usageRateList.value = res.data.departmentUsage || []
     
     // 更新图表
     updateCharts(res.data)
+    
+    // 加载预约成功率统计
+    await loadSuccessRateStats(params)
+    
+    // 加载设备损耗统计
+    await loadEquipmentDamageStats(params)
   } catch (error) {
     console.error(error)
   }
 }
 
+const loadSuccessRateStats = async (params) => {
+  try {
+    const res = await getReservationSuccessRate(params)
+    if (res.data) {
+      Object.assign(successRateStats, res.data)
+      updateSuccessRateChart(res.data)
+    }
+  } catch (error) {
+    console.error('加载预约成功率统计失败:', error)
+  }
+}
+
+const loadEquipmentDamageStats = async (params) => {
+  try {
+    const res = await getEquipmentDamageStats(params)
+    if (res.data) {
+      Object.assign(equipmentDamageStats, res.data)
+      updateEquipmentDamageChart(res.data)
+    }
+  } catch (error) {
+    console.error('加载设备损耗统计失败:', error)
+  }
+}
+
 const updateCharts = (data) => {
   // 预约趋势图
+  const trendData = data.reservationTrend || []
+  const dates = trendData.map(item => item.date || item.day || '')
+  const counts = trendData.map(item => item.count || item.total || 0)
+  
   const reservationOption = {
     tooltip: { trigger: 'axis' },
     xAxis: {
       type: 'category',
-      data: data.trend?.dates || []
+      data: dates
     },
     yAxis: { type: 'value' },
     series: [{
       name: '预约数量',
       type: 'line',
       smooth: true,
-      data: data.trend?.counts || [],
+      data: counts,
       areaStyle: {
         color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
           { offset: 0, color: 'rgba(64, 158, 255, 0.5)' },
@@ -249,6 +380,11 @@ const updateCharts = (data) => {
   reservationChart.setOption(reservationOption)
   
   // 资源类型分布图
+  const resourceTypeData = [
+    { value: data.venueReservations || 0, name: '场地' },
+    { value: data.equipmentReservations || 0, name: '设备' },
+    { value: data.consumableReservations || 0, name: '耗材' }
+  ]
   const resourceTypeOption = {
     tooltip: { trigger: 'item' },
     legend: { orient: 'vertical', left: 'left' },
@@ -256,14 +392,124 @@ const updateCharts = (data) => {
       name: '资源类型',
       type: 'pie',
       radius: '50%',
-      data: data.resourceType || [
-        { value: 0, name: '场地' },
-        { value: 0, name: '设备' },
-        { value: 0, name: '耗材' }
-      ]
+      data: resourceTypeData
     }]
   }
   resourceTypeChart.setOption(resourceTypeOption)
+}
+
+const updateSuccessRateChart = (data) => {
+  const trendData = data.trendData || []
+  const dates = trendData.map(item => item.date || item.day || '')
+  const successRates = trendData.map(item => item.successRate || 0)
+  const failureRates = trendData.map(item => item.failureRate || 0)
+  
+  const option = {
+    tooltip: { trigger: 'axis' },
+    legend: { data: ['成功率', '失败率'] },
+    xAxis: {
+      type: 'category',
+      data: dates
+    },
+    yAxis: {
+      type: 'value',
+      axisLabel: {
+        formatter: '{value}%'
+      }
+    },
+    series: [
+      {
+        name: '成功率',
+        type: 'line',
+        smooth: true,
+        data: successRates,
+        itemStyle: { color: '#67c23a' },
+        areaStyle: {
+          color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+            { offset: 0, color: 'rgba(103, 194, 58, 0.5)' },
+            { offset: 1, color: 'rgba(103, 194, 58, 0.1)' }
+          ])
+        }
+      },
+      {
+        name: '失败率',
+        type: 'line',
+        smooth: true,
+        data: failureRates,
+        itemStyle: { color: '#f56c6c' },
+        areaStyle: {
+          color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+            { offset: 0, color: 'rgba(245, 108, 108, 0.5)' },
+            { offset: 1, color: 'rgba(245, 108, 108, 0.1)' }
+          ])
+        }
+      }
+    ]
+  }
+  successRateChart.setOption(option)
+}
+
+const updateEquipmentDamageChart = (data) => {
+  const damageTrend = data.damageTrend || []
+  const dates = damageTrend.map(item => item.date || item.day || '')
+  const damageCounts = damageTrend.map(item => item.damageCount || 0)
+  
+  const equipmentList = data.equipmentDamageList || []
+  const equipmentNames = equipmentList.slice(0, 10).map(item => item.equipmentName || '未知设备')
+  const damageRates = equipmentList.slice(0, 10).map(item => item.damageRate || 0)
+  
+  const option = {
+    tooltip: {
+      trigger: 'axis',
+      axisPointer: { type: 'shadow' }
+    },
+    grid: {
+      left: '3%',
+      right: '4%',
+      bottom: '3%',
+      containLabel: true
+    },
+    xAxis: [
+      {
+        type: 'category',
+        data: equipmentNames,
+        axisLabel: {
+          interval: 0,
+          rotate: 30
+        }
+      }
+    ],
+    yAxis: [
+      {
+        type: 'value',
+        name: '损耗率',
+        axisLabel: {
+          formatter: '{value}%'
+        }
+      }
+    ],
+    series: [
+      {
+        name: '设备损耗率',
+        type: 'bar',
+        barWidth: '50%',
+        data: damageRates,
+        itemStyle: {
+          color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+            { offset: 0, color: '#83bff6' },
+            { offset: 0.5, color: '#188df0' },
+            { offset: 1, color: '#188df0' }
+          ])
+        },
+        label: {
+          show: true,
+          position: 'top',
+          formatter: '{c}%'
+        }
+      }
+    ]
+  }
+  equipmentDamageChart.setOption(option)
 }
 
 const handleExport = async () => {
@@ -289,11 +535,15 @@ const handleExport = async () => {
 const initCharts = () => {
   reservationChart = echarts.init(reservationChartRef.value)
   resourceTypeChart = echarts.init(resourceTypeChartRef.value)
+  successRateChart = echarts.init(successRateChartRef.value)
+  equipmentDamageChart = echarts.init(equipmentDamageChartRef.value)
 }
 
 const handleResize = () => {
   reservationChart?.resize()
   resourceTypeChart?.resize()
+  successRateChart?.resize()
+  equipmentDamageChart?.resize()
 }
 
 onMounted(() => {
@@ -306,6 +556,8 @@ onUnmounted(() => {
   window.removeEventListener('resize', handleResize)
   reservationChart?.dispose()
   resourceTypeChart?.dispose()
+  successRateChart?.dispose()
+  equipmentDamageChart?.dispose()
 })
 </script>
 
@@ -351,6 +603,25 @@ onUnmounted(() => {
           margin-top: 5px;
         }
       }
+    }
+  }
+
+  .damage-stat-card {
+    padding: 20px;
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+    text-align: center;
+
+    .damage-stat-value {
+      font-size: 32px;
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+
+    .damage-stat-label {
+      font-size: 14px;
+      color: #909399;
     }
   }
 }

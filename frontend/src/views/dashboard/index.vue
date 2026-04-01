@@ -132,16 +132,57 @@
             我的预约
           </el-button>
         </el-col>
+        <el-col :span="6">
+          <el-button type="warning" size="large" @click="goToMyFavorites">
+            <el-icon><Star /></el-icon>
+            我的收藏
+          </el-button>
+        </el-col>
+        <el-col :span="6">
+          <el-button type="info" size="large" @click="goToEquipmentRepair">
+            <el-icon><Tools /></el-icon>
+            设备报修
+          </el-button>
+        </el-col>
+      </el-row>
+    </el-card>
+
+    <!-- 管理功能（仅管理员/教师可见） -->
+    <el-card class="admin-actions" shadow="never" v-if="canApprove">
+      <template #header>
+        <span>管理功能</span>
+      </template>
+      <el-row :gutter="20">
         <el-col :span="6" v-if="canApprove">
           <el-button type="warning" size="large" @click="goToApproval">
             <el-icon><Stamp /></el-icon>
             审批管理
           </el-button>
         </el-col>
-        <el-col :span="6">
-          <el-button type="info" size="large" @click="goToUsageRecords">
-            <el-icon><Tickets /></el-icon>
-            使用记录
+        <el-col :span="6" v-if="canApprove">
+          <el-button type="danger" size="large" @click="goToOvertimeReminder">
+            <el-icon><Clock /></el-icon>
+            超时提醒
+          </el-button>
+        </el-col>
+        <el-col :span="6" v-if="canApprove">
+          <el-button type="info" size="large" @click="goToRepairRecord">
+            <el-icon><Document /></el-icon>
+            维修记录
+          </el-button>
+        </el-col>
+        <el-col :span="6" v-if="isAdmin">
+          <el-button type="primary" size="large" @click="goToCategoryManage">
+            <el-icon><Grid /></el-icon>
+            分类管理
+          </el-button>
+        </el-col>
+      </el-row>
+      <el-row :gutter="20" style="margin-top: 15px">
+        <el-col :span="6" v-if="isAdmin">
+          <el-button type="success" size="large" @click="goToDatabaseBackup">
+            <el-icon><Coin /></el-icon>
+            数据库备份
           </el-button>
         </el-col>
       </el-row>
@@ -181,15 +222,33 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
+import { ElMessage } from 'element-plus'
+import {
+  Calendar,
+  OfficeBuilding,
+  Monitor,
+  Box,
+  Document,
+  Star,
+  Tickets,
+  Warning,
+  ArrowDown,
+  Clock,
+  Grid,
+  Coin,
+  Tools,
+  DataAnalysis,
+  List,
+  Stamp
+} from '@element-plus/icons-vue'
 import { useUserStore } from '@/stores/user'
 import { getMyReservations } from '@/api/reservation'
 import { getLabRoomList } from '@/api/labRoom'
 import { getEquipmentList } from '@/api/equipment'
 import { getWarningList } from '@/api/consumable'
 import { getPendingApprovals } from '@/api/approval'
-import { ArrowDown, Box } from '@element-plus/icons-vue'
 
 const userStore = useUserStore()
 const $router = useRouter()
@@ -205,6 +264,10 @@ const recentReservations = ref([])
 
 const canApprove = computed(() => {
   return userStore.isAdmin || userStore.isTeacher
+})
+
+const isAdmin = computed(() => {
+  return userStore.isAdmin
 })
 
 // 根据角色获取路由前缀
@@ -241,8 +304,34 @@ const goToApproval = () => {
 }
 
 const goToUsageRecords = () => {
+  $router.push('/usage-records')
+}
+
+const goToEquipmentRepair = () => {
   const prefix = getRoutePrefix()
-  $router.push(`${prefix}/usage-record`)
+  $router.push(`${prefix}/equipment-repair`)
+}
+
+const goToMyFavorites = () => {
+  const prefix = getRoutePrefix()
+  $router.push(`${prefix}/my-favorites`)
+}
+
+const goToOvertimeReminder = () => {
+  const prefix = getRoutePrefix()
+  $router.push(`${prefix}/overtime-reminder`)
+}
+
+const goToCategoryManage = () => {
+  $router.push('/admin/category-manage')
+}
+
+const goToDatabaseBackup = () => {
+  $router.push('/admin/database-backup')
+}
+
+const goToRepairRecord = () => {
+  $router.push('/admin/repair-record')
 }
 
 const getResourceTypeTag = (type) => {
@@ -443,6 +532,20 @@ onMounted(async () => {
       display: flex;
       justify-content: space-between;
       align-items: center;
+    }
+  }
+
+  .admin-actions {
+    margin-bottom: 20px;
+
+    .el-button {
+      width: 100%;
+      height: 60px;
+      font-size: 16px;
+
+      .el-icon {
+        margin-right: 8px;
+      }
     }
   }
 }

@@ -58,6 +58,11 @@ public interface EquipmentMaintenanceRepository extends JpaRepository<EquipmentM
      * 根据状态和计划日期范围查询维护记录，按计划日期升序
      */
     List<EquipmentMaintenanceDO> findByStatusAndPlanDateBetweenOrderByPlanDateAsc(String status, LocalDate startDate, LocalDate endDate);
+
+    /**
+     * 根据状态和计划日期之前查询维护记录，按计划日期升序
+     */
+    List<EquipmentMaintenanceDO> findByStatusAndPlanDateBeforeOrderByPlanDateAsc(String status, LocalDate planDate);
     
     /**
      * 根据计划日期范围查询维护记录，按计划日期升序

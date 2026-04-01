@@ -49,10 +49,22 @@ public class ConsumableWarningDO {
     private Integer threshold;
 
     /**
+     * 单位
+     */
+    @Column(name = "unit", length = 20)
+    private String unit;
+
+    /**
      * 预警时间
      */
     @Column(name = "warning_time")
     private LocalDateTime warningTime;
+
+    /**
+     * 通知状态（PENDING-待发送, SENT-已发送, FAILED-发送失败）
+     */
+    @Column(name = "notification_status", length = 20)
+    private String notificationStatus;
 
     /**
      * 处理状态（0未处理 1已处理）

@@ -9,16 +9,32 @@ export const getOvertimeReminders = (params) => {
   })
 }
 
-// 获取未读提醒数量
-export const getUnreadReminderCount = () => {
+// 获取所有提醒（分页）
+export const getAllReminders = (userId) => {
   return request({
-    url: '/api/overtime-reminder/unread-count',
+    url: `/api/overtime-reminder/user/${userId}`,
+    method: 'get'
+  })
+}
+
+// 获取未读提醒
+export const getUnreadReminders = (userId) => {
+  return request({
+    url: `/api/overtime-reminder/user/${userId}/unread`,
+    method: 'get'
+  })
+}
+
+// 获取未读提醒数量
+export const getUnreadCount = (userId) => {
+  return request({
+    url: `/api/overtime-reminder/user/${userId}/unread-count`,
     method: 'get'
   })
 }
 
 // 标记提醒为已读
-export const markReminderAsRead = (id) => {
+export const markAsRead = (id) => {
   return request({
     url: `/api/overtime-reminder/${id}/read`,
     method: 'put'
@@ -26,9 +42,9 @@ export const markReminderAsRead = (id) => {
 }
 
 // 批量标记为已读
-export const markAllRemindersAsRead = () => {
+export const markAllAsRead = (userId) => {
   return request({
-    url: '/api/overtime-reminder/read-all',
+    url: `/api/overtime-reminder/user/${userId}/read-all`,
     method: 'put'
   })
 }

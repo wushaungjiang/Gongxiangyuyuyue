@@ -18,10 +18,19 @@ export function getUserFavorites(params) {
   })
 }
 
-// 取消收藏
-export function removeFavorite(id) {
+// 获取收藏列表（分页）
+export function listFavorites(resourceType, pageNum, pageSize) {
   return request({
-    url: `/api/favorites/${id}`,
+    url: '/api/favorites/list',
+    method: 'get',
+    params: { resourceType, pageNum, pageSize }
+  })
+}
+
+// 取消收藏
+export function removeFavorite(resourceType, resourceId) {
+  return request({
+    url: `/api/favorites/${resourceType}/${resourceId}`,
     method: 'delete'
   })
 }

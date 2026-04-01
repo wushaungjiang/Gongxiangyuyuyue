@@ -62,11 +62,13 @@ public class EquipmentRepairServiceImpl implements EquipmentRepairService {
         STATUS_MAP.put("1", "处理中");
         STATUS_MAP.put("2", "已完成");
         STATUS_MAP.put("3", "已关闭");
+        STATUS_MAP.put("4", "已驳回");
         // 兼容旧格式
         STATUS_MAP.put("PENDING", "待处理");
         STATUS_MAP.put("PROCESSING", "处理中");
         STATUS_MAP.put("COMPLETED", "已完成");
         STATUS_MAP.put("CANCELLED", "已取消");
+        STATUS_MAP.put("REJECTED", "已驳回");
     }
 
     @Override
@@ -215,6 +217,120 @@ public class EquipmentRepairServiceImpl implements EquipmentRepairService {
                 .map(this::convertToDTO)
                 .collect(Collectors.toList());
         return new PageResult<>(list, page.getTotalElements(), page.getTotalPages());
+    }
+
+    @Override
+    @Transactional
+    public EquipmentRepairDTO approveRepair(Long id, Long auditorId, String auditorName, String remark) {
+        EquipmentRepairDO entity = equipmentRepairRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("报修记录不存在"));
+        
+        if (!"0".equals(entity.getStatus())) {
+            throw new RuntimeException("只能审核待处理的报修申请");
+        }
+        
+        entity.setStatus("1");  // 审核通过，状态流转为处理中
+        entity.setAuditorId(auditorId);
+        entity.setAuditorName(auditorName);
+        entity.setAuditTime(LocalDateTime.now());
+        entity.setAuditRemark(remark);
+        
+        EquipmentRepairDO updated = equipmentRepairRepository.save(entity);
+        return convertToDTO(updated);
+    }
+
+    @Override
+    @Transactional
+    public EquipmentRepairDTO rejectRepair(Long id, Long auditorId, String auditorName, String reason) {
+        EquipmentRepairDO entity = equipmentRepairRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("报修记录不存在"));
+        
+        if (!"0".equals(entity.getStatus())) {
+            throw new RuntimeException("只能审核待处理的报修申请");
+        }
+        
+        entity.setStatus("4");  // 4-已驳回
+        entity.setAuditorId(auditorId);
+        entity.setAuditorName(auditorName);
+        entity.setAuditTime(LocalDateTime.now());
+        entity.setAuditRemark(reason);
+        
+        EquipmentRepairDO updated = equipmentRepairRepository.save(entity);
+        return convertToDTO(updated);
+    }
+
+    @Override
+    @Transactional
+    public EquipmentRepairDTO recordRepairDetail(Long id, Long maintainerId, String maintainerName,
+                                                  String repairContent, String consumablesUsed) {
+        EquipmentRepairDO entity = equipmentRepairRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("报修记录不存在"));
+        
+        // 只有处理中(1)的状态才能录入维修记录
+        if (!"1".equals(entity.getStatus())) {
+            throw new RuntimeException("只能录入处理中的维修记录");
+        }
+        
+        entity.setMaintainerId(maintainerId);
+        entity.setMaintainerName(maintainerName);
+        entity.setRepairContent(repairContent);
+        entity.setConsumablesUsed(consumablesUsed);
+        entity.setRepairStartTime(LocalDateTime.now());
+        
+        EquipmentRepairDO updated = equipmentRepairRepository.save(entity);
+        return convertToDTO(updated);
+    }
+
+    @Override
+    @Transactional
+    public EquipmentRepairDTO finishRepair(Long id, String repairContent, String consumablesUsed,
+                                            Long maintainerId, String maintainerName) {
+        EquipmentRepairDO entity = equipmentRepairRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("报修记录不存在"));
+        
+        // 只有处理中(1)的状态才能完成
+        if (!"1".equals(entity.getStatus())) {
+            throw new RuntimeException("只能完成处理中的报修工单");
+        }
+        
+        entity.setStatus("2");  // 2-已完成
+        entity.setRepairContent(repairContent);
+        entity.setConsumablesUsed(consumablesUsed);
+        entity.setMaintainerId(maintainerId);
+        entity.setMaintainerName(maintainerName);
+        entity.setRepairEndTime(LocalDateTime.now());
+        
+        EquipmentRepairDO updated = equipmentRepairRepository.save(entity);
+        
+        // TODO: 更新设备状态为可用（需要注入 EquipmentService）
+        // equipmentService.updateStatus(entity.getEquipmentId(), "AVAILABLE");
+        
+        return convertToDTO(updated);
+    }
+
+    @Override
+    public PageResult<EquipmentRepairDTO> getPendingApprovalRepairs(Pageable pageable) {
+        Page<EquipmentRepairDO> page = equipmentRepairRepository.findByStatus("0", pageable);
+        List<EquipmentRepairDTO> list = page.getContent().stream()
+                .map(this::convertToDTO)
+                .collect(Collectors.toList());
+        return new PageResult<>(list, page.getTotalElements(), page.getTotalPages());
+    }
+
+    @Override
+    public PageResult<EquipmentRepairDTO> getInProgressRepairs(Pageable pageable) {
+        Page<EquipmentRepairDO> page = equipmentRepairRepository.findByStatus("1", pageable);
+        List<EquipmentRepairDTO> list = page.getContent().stream()
+                .map(this::convertToDTO)
+                .collect(Collectors.toList());
+        return new PageResult<>(list, page.getTotalElements(), page.getTotalPages());
+    }
+
+    @Override
+    public EquipmentRepairDTO getDetailWithRecords(Long id) {
+        EquipmentRepairDO entity = equipmentRepairRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("报修记录不存在"));
+        return convertToDTO(entity);
     }
 
     private EquipmentRepairDTO convertToDTO(EquipmentRepairDO entity) {

@@ -62,7 +62,7 @@ public class WebSocketService {
     }
 
     /**
-     * 发送库存预警
+     * 发送库存预警（增强版，支持多种通知渠道）
      */
     public void sendStockAlert(Long consumableId, String consumableName, Integer currentStock, Integer minStock) {
         Map<String, Object> data = new HashMap<>();
@@ -74,6 +74,42 @@ public class WebSocketService {
 
         // 发送给所有管理员和教师
         messagingTemplate.convertAndSend("/topic/stock-alert", data);
+    }
+
+    /**
+     * 发送库存预警给指定用户
+     * 
+     * @param userId 接收人 ID
+     * @param consumableId 耗材 ID
+     * @param consumableName 耗材名称
+     * @param currentStock 当前库存
+     * @param threshold 预警阈值
+     * @param unit 单位
+     * @param warningLevel 预警级别
+     */
+    public void sendStockWarningToUser(Long userId, Long consumableId, String consumableName, 
+                                       Integer currentStock, Integer threshold, String unit,
+                                       String warningLevel) {
+        String content = String.format("【库存预警】%s库存不足，当前库存：%d%s，预警阈值：%d%s，请及时处理。",
+                consumableName, currentStock, unit != null ? unit : "", threshold, unit != null ? unit : "");
+        
+        Map<String, Object> data = new HashMap<>();
+        data.put("type", "STOCK_WARNING");
+        data.put("consumableId", consumableId);
+        data.put("consumableName", consumableName);
+        data.put("currentStock", currentStock);
+        data.put("threshold", threshold);
+        data.put("unit", unit);
+        data.put("warningLevel", warningLevel);
+        data.put("title", "库存预警通知");
+        data.put("content", content);
+        data.put("timestamp", System.currentTimeMillis());
+
+        messagingTemplate.convertAndSendToUser(
+                userId.toString(),
+                "/queue/notification",
+                data
+        );
     }
 
     /**

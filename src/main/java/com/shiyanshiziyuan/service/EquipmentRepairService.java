@@ -76,4 +76,41 @@ public interface EquipmentRepairService {
      * 统计待处理报修数量
      */
     Long countPendingRepairs();
+
+    /**
+     * 审核报修申请（通过）
+     */
+    EquipmentRepairDTO approveRepair(Long id, Long auditorId, String auditorName, String remark);
+
+    /**
+     * 驳回报修申请
+     */
+    EquipmentRepairDTO rejectRepair(Long id, Long auditorId, String auditorName, String reason);
+
+    /**
+     * 录入维修详情
+     */
+    EquipmentRepairDTO recordRepairDetail(Long id, Long maintainerId, String maintainerName,
+                                           String repairContent, String consumablesUsed);
+
+    /**
+     * 完成维修并更新设备状态
+     */
+    EquipmentRepairDTO finishRepair(Long id, String repairContent, String consumablesUsed,
+                                     Long maintainerId, String maintainerName);
+
+    /**
+     * 获取待审核的报修列表
+     */
+    PageResult<EquipmentRepairDTO> getPendingApprovalRepairs(Pageable pageable);
+
+    /**
+     * 获取处理中的报修列表
+     */
+    PageResult<EquipmentRepairDTO> getInProgressRepairs(Pageable pageable);
+
+    /**
+     * 获取报修工单详情（包含维修记录）
+     */
+    EquipmentRepairDTO getDetailWithRecords(Long id);
 }

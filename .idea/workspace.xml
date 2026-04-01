@@ -1,0 +1,351 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="SELECTIVE" />
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="efbe4167-91d2-46a7-8c5f-b95ef6608b1e" name="Changes" comment="">
+      <change afterPath="$PROJECT_DIR$/.idea/libraries/Maven__io_lettuce_lettuce_core_6_3_0_RELEASE.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/libraries/Maven__io_netty_netty_buffer_4_1_101_Final.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/libraries/Maven__io_netty_netty_codec_4_1_101_Final.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/libraries/Maven__io_netty_netty_common_4_1_101_Final.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/libraries/Maven__io_netty_netty_handler_4_1_101_Final.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/libraries/Maven__io_netty_netty_resolver_4_1_101_Final.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/libraries/Maven__io_netty_netty_transport_4_1_101_Final.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/libraries/Maven__io_netty_netty_transport_native_unix_common_4_1_101_Final.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/libraries/Maven__io_projectreactor_reactor_core_3_6_0.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/libraries/Maven__org_eclipse_angus_jakarta_mail_2_0_2.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/libraries/Maven__org_reactivestreams_reactive_streams_1_0_4.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/libraries/Maven__org_springframework_boot_spring_boot_starter_cache_3_2_0.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/libraries/Maven__org_springframework_boot_spring_boot_starter_data_redis_3_2_0.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/libraries/Maven__org_springframework_boot_spring_boot_starter_mail_3_2_0.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/libraries/Maven__org_springframework_data_spring_data_keyvalue_3_2_0.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/libraries/Maven__org_springframework_data_spring_data_redis_3_2_0.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/libraries/Maven__org_springframework_spring_context_support_6_1_1.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/libraries/Maven__org_springframework_spring_oxm_6_1_1.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/API_DOCUMENTATION_ENHANCED.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/DATABASE_UPGRADE_GUIDE.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/DEPLOYMENT_CHECKLIST.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ENHANCED_FEATURES_IMPLEMENTATION.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/EQUIPMENT_REPAIR_MAINTENANCE_UPGRADE.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/FEATURE_CHECKLIST.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/FEATURE_COMPLETE_SUMMARY.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/FEATURE_IMPLEMENTATION_COMPLETE.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/FINAL_SUMMARY_REPORT.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/FRONTEND_DEVELOPMENT_COMPLETE_GUIDE.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/FRONTEND_DEVELOPMENT_GUIDE.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/FRONTEND_USAGE_GUIDE.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/IMPLEMENTATION_REPORT.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/IMPLEMENTATION_SUMMARY.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/QUICKSTART_ENHANCED.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/QUICKSTART_REPAIR_MAINTENANCE.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/README_ENHANCED.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/README_REPAIR_MAINTENANCE.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/STOCK_WARNING_NOTIFICATION_OPTIMIZATION.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/database_upgrade_enhanced.sql" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/database_upgrade_repair_maintenance.sql" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/frontend/EQUIPMENT_REPAIR_CLOSED_LOOP_UPDATE.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/frontend/EQUIPMENT_REPAIR_PROCESS.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/frontend/FRONTEND_DEVELOPMENT_SUMMARY.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/frontend/FRONTEND_FEATURE_CHECK_REPORT.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/frontend/src/api/databaseBackup.js" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/frontend/src/api/notification.js" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/frontend/src/api/repair-record.js" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/frontend/src/components/LoadingOverlay.vue" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/frontend/src/components/NotificationCenter.vue" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/frontend/src/components/ReservationForm.vue" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/frontend/src/components/ResourceCalendar.vue" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/frontend/src/components/StatisticsChart.vue" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/frontend/src/utils/notification.js" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/frontend/src/views/category-manage/index.vue" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/frontend/src/views/database-backup/index.vue" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/frontend/src/views/my-favorites/index.vue" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/frontend/src/views/notification-log/index.vue" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/frontend/src/views/notification-test/index.vue" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/frontend/src/views/overtime-reminder/index.vue" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/frontend/src/views/repair-record/index.vue" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/frontend/src/views/safety-knowledge-manage/index.vue" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/frontend/src/views/system/notification-settings/index.vue" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/sql/add_stock_warning_settings.sql" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/sql/add_user_notification_preference.sql" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/sql/create_notification_log_table.sql" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/sql/enhance_stock_warning_notification.sql" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/sql/fix_equipment_repair_table.sql" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/shiyanshiziyuan/common/util/SpringUtil.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/shiyanshiziyuan/config/RedisConfig.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/shiyanshiziyuan/controller/NotificationController.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/shiyanshiziyuan/controller/RepairRecordController.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/shiyanshiziyuan/dto/NotificationDTO.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/shiyanshiziyuan/dto/RepairRecordDTO.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/shiyanshiziyuan/interceptor/entity/NotificationLogDO.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/shiyanshiziyuan/interceptor/entity/RepairRecordDO.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/shiyanshiziyuan/repository/NotificationLogRepository.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/shiyanshiziyuan/repository/RepairRecordRepository.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/shiyanshiziyuan/service/NotificationService.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/shiyanshiziyuan/service/RepairRecordService.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/shiyanshiziyuan/service/impl/NotificationServiceImpl.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/shiyanshiziyuan/service/impl/RepairRecordServiceImpl.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/shiyanshiziyuan/task/MaintenanceTask.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/shiyanshiziyuan/websocket/NotificationWebSocketHandler.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/shiyanshiziyuan/websocket/WebSocketHandlerConfig.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/test/java/com/shiyanshiziyuan/GongxiangyuyuyueApplicationTests.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/test/java/com/shiyanshiziyuan/controller/EquipmentControllerTest.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/test/java/com/shiyanshiziyuan/repository/ReservationRepositoryTest.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/test/java/com/shiyanshiziyuan/service/EquipmentServiceTest.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/test/java/com/shiyanshiziyuan/service/ReservationServiceTest.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/test/resources/application-test.yml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/node_modules/.vite/deps/_metadata.json" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/node_modules/.vite/deps/_metadata.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/api/equipment-repair.js" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/api/equipment-repair.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/api/favorite.js" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/api/favorite.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/api/overtimeReminder.js" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/api/overtimeReminder.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/api/statistics.js" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/api/statistics.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/layout/index.vue" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/layout/index.vue" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/router/index.js" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/router/index.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/views/admin/violation-manage/index.vue" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/views/admin/violation-manage/index.vue" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/views/dashboard/index.vue" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/views/dashboard/index.vue" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/views/equipment-repair/index.vue" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/views/equipment-repair/index.vue" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/views/statistics/index.vue" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/views/statistics/index.vue" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/views/system-settings-manage/index.vue" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/views/system-settings-manage/index.vue" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/gongxiangyuyuyue.iml" beforeDir="false" afterPath="$PROJECT_DIR$/gongxiangyuyuyue.iml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/logs/lab-resource.log" beforeDir="false" afterPath="$PROJECT_DIR$/logs/lab-resource.log" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/pom.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/shiyanshiziyuan/common/util/UserContextUtil.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/shiyanshiziyuan/common/util/UserContextUtil.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/shiyanshiziyuan/controller/EquipmentMaintenanceController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/shiyanshiziyuan/controller/EquipmentMaintenanceController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/shiyanshiziyuan/controller/EquipmentRepairController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/shiyanshiziyuan/controller/EquipmentRepairController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/shiyanshiziyuan/dto/EquipmentRepairDTO.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/shiyanshiziyuan/dto/EquipmentRepairDTO.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/shiyanshiziyuan/dto/StatisticsDTO.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/shiyanshiziyuan/dto/StatisticsDTO.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/shiyanshiziyuan/interceptor/entity/ConsumableWarningDO.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/shiyanshiziyuan/interceptor/entity/ConsumableWarningDO.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/shiyanshiziyuan/interceptor/entity/EquipmentRepairDO.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/shiyanshiziyuan/interceptor/entity/EquipmentRepairDO.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/shiyanshiziyuan/interceptor/entity/UserDO.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/shiyanshiziyuan/interceptor/entity/UserDO.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/shiyanshiziyuan/repository/ConsumableWarningRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/shiyanshiziyuan/repository/ConsumableWarningRepository.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/shiyanshiziyuan/repository/EquipmentMaintenanceRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/shiyanshiziyuan/repository/EquipmentMaintenanceRepository.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/shiyanshiziyuan/repository/EquipmentRepairRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/shiyanshiziyuan/repository/EquipmentRepairRepository.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/shiyanshiziyuan/repository/ReservationRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/shiyanshiziyuan/repository/ReservationRepository.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/shiyanshiziyuan/repository/UserRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/shiyanshiziyuan/repository/UserRepository.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/shiyanshiziyuan/service/EquipmentMaintenanceService.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/shiyanshiziyuan/service/EquipmentMaintenanceService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/shiyanshiziyuan/service/EquipmentRepairService.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/shiyanshiziyuan/service/EquipmentRepairService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/shiyanshiziyuan/service/WebSocketService.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/shiyanshiziyuan/service/WebSocketService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/shiyanshiziyuan/service/impl/EquipmentMaintenanceServiceImpl.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/shiyanshiziyuan/service/impl/EquipmentMaintenanceServiceImpl.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/shiyanshiziyuan/service/impl/EquipmentRepairServiceImpl.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/shiyanshiziyuan/service/impl/EquipmentRepairServiceImpl.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/shiyanshiziyuan/service/impl/StatisticsServiceImpl.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/shiyanshiziyuan/service/impl/StatisticsServiceImpl.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/application.yml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/application.yml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/application.yml" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/application.yml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/shiyanshiziyuan/common/util/UserContextUtil.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/shiyanshiziyuan/common/util/UserContextUtil.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/shiyanshiziyuan/controller/EquipmentMaintenanceController.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/shiyanshiziyuan/controller/EquipmentMaintenanceController.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/shiyanshiziyuan/controller/EquipmentRepairController.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/shiyanshiziyuan/controller/EquipmentRepairController.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/shiyanshiziyuan/dto/EquipmentRepairDTO.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/shiyanshiziyuan/dto/EquipmentRepairDTO.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/shiyanshiziyuan/dto/StatisticsDTO$StatisticsDTOBuilder.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/shiyanshiziyuan/dto/StatisticsDTO$StatisticsDTOBuilder.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/shiyanshiziyuan/dto/StatisticsDTO.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/shiyanshiziyuan/dto/StatisticsDTO.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/shiyanshiziyuan/interceptor/entity/ConsumableWarningDO.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/shiyanshiziyuan/interceptor/entity/ConsumableWarningDO.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/shiyanshiziyuan/interceptor/entity/EquipmentRepairDO.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/shiyanshiziyuan/interceptor/entity/EquipmentRepairDO.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/shiyanshiziyuan/interceptor/entity/UserDO.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/shiyanshiziyuan/interceptor/entity/UserDO.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/shiyanshiziyuan/repository/ConsumableWarningRepository.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/shiyanshiziyuan/repository/ConsumableWarningRepository.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/shiyanshiziyuan/repository/EquipmentMaintenanceRepository.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/shiyanshiziyuan/repository/EquipmentMaintenanceRepository.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/shiyanshiziyuan/repository/EquipmentRepairRepository.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/shiyanshiziyuan/repository/EquipmentRepairRepository.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/shiyanshiziyuan/repository/ReservationRepository.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/shiyanshiziyuan/repository/ReservationRepository.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/shiyanshiziyuan/repository/UserRepository.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/shiyanshiziyuan/repository/UserRepository.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/shiyanshiziyuan/service/EquipmentMaintenanceService.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/shiyanshiziyuan/service/EquipmentMaintenanceService.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/shiyanshiziyuan/service/EquipmentRepairService.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/shiyanshiziyuan/service/EquipmentRepairService.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/shiyanshiziyuan/service/WebSocketService.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/shiyanshiziyuan/service/WebSocketService.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/shiyanshiziyuan/service/impl/EquipmentMaintenanceServiceImpl.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/shiyanshiziyuan/service/impl/EquipmentMaintenanceServiceImpl.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/shiyanshiziyuan/service/impl/EquipmentRepairServiceImpl.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/shiyanshiziyuan/service/impl/EquipmentRepairServiceImpl.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/shiyanshiziyuan/service/impl/StatisticsServiceImpl.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/shiyanshiziyuan/service/impl/StatisticsServiceImpl.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/maven-status/maven-compiler-plugin/compile/default-compile/createdFiles.lst" beforeDir="false" afterPath="$PROJECT_DIR$/target/maven-status/maven-compiler-plugin/compile/default-compile/createdFiles.lst" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/maven-status/maven-compiler-plugin/compile/default-compile/inputFiles.lst" beforeDir="false" afterPath="$PROJECT_DIR$/target/maven-status/maven-compiler-plugin/compile/default-compile/inputFiles.lst" afterDir="false" />
+    </list>
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="FileTemplateManagerImpl">
+    <option name="RECENT_TEMPLATES">
+      <list>
+        <option value="HTML File" />
+        <option value="JavaScript File" />
+        <option value="Vue Single File Component" />
+      </list>
+    </option>
+  </component>
+  <component name="MarkdownSettingsMigration">
+    <option name="stateVersion" value="1" />
+  </component>
+  <component name="MavenImportPreferences">
+    <option name="generalSettings">
+      <MavenGeneralSettings>
+        <option name="localRepository" value="E:\aaaruanjian\software\green\apache-maven-3.6.3\repository" />
+        <option name="mavenHome" value="$PROJECT_DIR$/../software/green/apache-maven-3.6.3" />
+        <option name="useMavenConfig" value="true" />
+        <option name="userSettingsFile" value="E:\aaaruanjian\software\green\apache-maven-3.6.3\conf\settings.xml" />
+      </MavenGeneralSettings>
+    </option>
+  </component>
+  <component name="ProblemsViewState">
+    <option name="selectedTabId" value="ProjectErrors" />
+  </component>
+  <component name="ProjectId" id="3ATDb6Ib09ZhNePfyecsoFkk6t6" />
+  <component name="ProjectLevelVcsManager" settingsEditedManually="true">
+    <ConfirmationsSetting value="2" id="Add" />
+  </component>
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "DefaultHtmlFileTemplate": "HTML File",
+    "RequestMappingsPanelOrder0": "0",
+    "RequestMappingsPanelOrder1": "1",
+    "RequestMappingsPanelWidth0": "75",
+    "RequestMappingsPanelWidth1": "75",
+    "RunOnceActivity.OpenProjectViewOnStart": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "SHARE_PROJECT_CONFIGURATION_FILES": "true",
+    "WebServerToolWindowFactoryState": "false",
+    "last_opened_file_path": "E:/aaaruanjian/Gongxiangyuyuyue",
+    "node.js.detected.package.eslint": "true",
+    "node.js.detected.package.tslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "nodejs_package_manager_path": "npm",
+    "project.structure.last.edited": "Project",
+    "project.structure.proportion": "0.15039062",
+    "project.structure.side.proportion": "0.4045977",
+    "settings.editor.selected.configurable": "vcs.Git",
+    "spring.configuration.checksum": "ed051a3167d9b95f6b72bb87508d93eb",
+    "vue.rearranger.settings.migration": "true"
+  },
+  "keyToStringList": {
+    "DatabaseDriversLRU": [
+      "mysql"
+    ],
+    "com.intellij.ide.scratch.ScratchImplUtil$2/New Scratch File": [
+      "AspectJ"
+    ]
+  }
+}]]></component>
+  <component name="RecentsManager">
+    <key name="MoveFile.RECENT_KEYS">
+      <recent name="E:\aaaruanjian\Gongxiangyuyuyue\frontend\src\/views/consumable/index.vue" />
+      <recent name="E:\aaaruanjian\Gongxiangyuyuyue\frontend\src\views\lab-room" />
+      <recent name="E:\aaaruanjian\Gongxiangyuyuyue\frontend\src\api" />
+      <recent name="E:\aaaruanjian\Gongxiangyuyuyue\frontend\src\utils" />
+      <recent name="E:\aaaruanjian\Gongxiangyuyuyue\frontend\src\stores" />
+    </key>
+  </component>
+  <component name="RunManager">
+    <configuration name="GongxiangyuyuyueApplication" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot" nameIsGenerated="true">
+      <module name="gongxiangyuyuyue" />
+      <option name="SPRING_BOOT_MAIN_CLASS" value="com.shiyanshiziyuan.GongxiangyuyuyueApplication" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+  </component>
+  <component name="SpellCheckerSettings" RuntimeDictionaries="0" Folders="0" CustomDictionaries="0" DefaultDictionary="application-level" UseSingleDictionary="true" transferred="true" />
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="efbe4167-91d2-46a7-8c5f-b95ef6608b1e" name="Changes" comment="" />
+      <created>1772607735367</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1772607735367</updated>
+      <workItem from="1772607736555" duration="1714000" />
+      <workItem from="1772614686356" duration="3252000" />
+      <workItem from="1772629712890" duration="5642000" />
+      <workItem from="1772876883301" duration="81000" />
+      <workItem from="1772876982352" duration="10167000" />
+      <workItem from="1772949844111" duration="6430000" />
+      <workItem from="1773049009198" duration="6860000" />
+      <workItem from="1773132202023" duration="614000" />
+      <workItem from="1773223138388" duration="4554000" />
+      <workItem from="1773238028177" duration="578000" />
+      <workItem from="1773245261981" duration="9195000" />
+      <workItem from="1773282543788" duration="11305000" />
+      <workItem from="1773329629609" duration="11117000" />
+      <workItem from="1773400076284" duration="314000" />
+      <workItem from="1773400403865" duration="10922000" />
+      <workItem from="1773417377176" duration="8292000" />
+      <workItem from="1773481760332" duration="7562000" />
+      <workItem from="1773551791438" duration="4695000" />
+      <workItem from="1773558179670" duration="58000" />
+      <workItem from="1773558247373" duration="1049000" />
+      <workItem from="1773560805092" duration="217000" />
+      <workItem from="1773561035871" duration="7954000" />
+      <workItem from="1773588966009" duration="88000" />
+      <workItem from="1773589138122" duration="1203000" />
+      <workItem from="1773597503548" duration="4036000" />
+      <workItem from="1773627779187" duration="14244000" />
+      <workItem from="1773653787408" duration="3172000" />
+      <workItem from="1774134409404" duration="7671000" />
+      <workItem from="1774175104456" duration="350000" />
+      <workItem from="1774175467645" duration="639000" />
+      <workItem from="1774176954405" duration="2853000" />
+      <workItem from="1774246629788" duration="4810000" />
+      <workItem from="1774264102297" duration="3520000" />
+      <workItem from="1774268830129" duration="5290000" />
+      <workItem from="1774325964146" duration="7674000" />
+      <workItem from="1774338910649" duration="10688000" />
+      <workItem from="1774413742826" duration="3874000" />
+      <workItem from="1774425933072" duration="7143000" />
+      <workItem from="1774501486303" duration="18374000" />
+      <workItem from="1774545194224" duration="22529000" />
+      <workItem from="1774615536995" duration="5357000" />
+      <workItem from="1774626795340" duration="19799000" />
+      <workItem from="1774686456094" duration="3848000" />
+      <workItem from="1774691454063" duration="10821000" />
+      <workItem from="1774708353847" duration="603000" />
+      <workItem from="1774713978402" duration="8424000" />
+      <workItem from="1774743393041" duration="23610000" />
+      <workItem from="1774783756762" duration="4063000" />
+      <workItem from="1774801905823" duration="6023000" />
+      <workItem from="1774919454107" duration="779000" />
+      <workItem from="1774920245652" duration="8004000" />
+      <workItem from="1774952484531" duration="201000" />
+      <workItem from="1774956498968" duration="4185000" />
+      <workItem from="1774962941539" duration="7482000" />
+      <workItem from="1775027116580" duration="677000" />
+    </task>
+    <task id="LOCAL-00001" summary="01">
+      <created>1774350744846</created>
+      <option name="number" value="00001" />
+      <option name="presentableId" value="LOCAL-00001" />
+      <option name="project" value="LOCAL" />
+      <updated>1774350744846</updated>
+    </task>
+    <task id="LOCAL-00002" summary="01">
+      <created>1774743757618</created>
+      <option name="number" value="00002" />
+      <option name="presentableId" value="LOCAL-00002" />
+      <option name="project" value="LOCAL" />
+      <updated>1774743757618</updated>
+    </task>
+    <task id="LOCAL-00003" summary="01">
+      <created>1774773532143</created>
+      <option name="number" value="00003" />
+      <option name="presentableId" value="LOCAL-00003" />
+      <option name="project" value="LOCAL" />
+      <updated>1774773532143</updated>
+    </task>
+    <task id="LOCAL-00004" summary="01">
+      <created>1774783823112</created>
+      <option name="number" value="00004" />
+      <option name="presentableId" value="LOCAL-00004" />
+      <option name="project" value="LOCAL" />
+      <updated>1774783823112</updated>
+    </task>
+    <option name="localTasksCounter" value="5" />
+    <servers />
+  </component>
+  <component name="TypeScriptGeneratedFilesManager">
+    <option name="version" value="3" />
+  </component>
+  <component name="VcsManagerConfiguration">
+    <MESSAGE value="01" />
+    <option name="LAST_COMMIT_MESSAGE" value="01" />
+  </component>
+  <component name="XSLT-Support.FileAssociations.UIState">
+    <expand />
+    <select />
+  </component>
+</project>

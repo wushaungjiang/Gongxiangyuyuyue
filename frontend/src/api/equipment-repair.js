@@ -49,8 +49,43 @@ export function deleteRepair(id) {
 export function handleRepair(id, data) {
   return request({
     url: `/api/equipment-repair/${id}/handle`,
+    method: 'put',
+    data
+  })
+}
+
+// 审核报修申请 - 通过
+export function approveRepair(id, data) {
+  return request({
+    url: `/api/equipment-repair/${id}/approve`,
     method: 'post',
     data
+  })
+}
+
+// 审核报修申请 - 驳回
+export function rejectRepair(id, data) {
+  return request({
+    url: `/api/equipment-repair/${id}/reject`,
+    method: 'post',
+    data
+  })
+}
+
+// 录入维修记录
+export function recordRepairDetail(id, data) {
+  return request({
+    url: `/api/equipment-repair/${id}/record`,
+    method: 'post',
+    data
+  })
+}
+
+// 获取报修工单详情（包含维修记录）
+export function getRepairDetailWithRecords(id) {
+  return request({
+    url: `/api/equipment-repair/${id}/detail-with-records`,
+    method: 'get'
   })
 }
 
@@ -59,5 +94,14 @@ export function getEquipmentRepairHistory(equipmentId) {
   return request({
     url: `/api/equipment-repair/equipment/${equipmentId}`,
     method: 'get'
+  })
+}
+
+// 完成维修
+export function completeRepair(id, data) {
+  return request({
+    url: `/api/equipment-repair/${id}/complete`,
+    method: 'post',
+    data
   })
 }

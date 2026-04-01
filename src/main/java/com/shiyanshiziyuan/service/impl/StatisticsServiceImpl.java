@@ -7,10 +7,17 @@ import com.shiyanshiziyuan.service.StatisticsService;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.domain.Page;
+import org.apache.poi.ss.usermodel.*;
+import org.apache.poi.ss.util.CellRangeAddress;
+import org.apache.poi.xssf.usermodel.XSSFCellStyle;
+import org.apache.poi.xssf.usermodel.XSSFFont;
+import org.apache.poi.xssf.usermodel.XSSFSheet;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
+import java.io.IOException;
+import java.net.URLEncoder;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -26,24 +33,56 @@ import java.util.*;
  */
 @Slf4j
 @Service
-@RequiredArgsConstructor
 public class StatisticsServiceImpl implements StatisticsService {
     
     private final ReservationRepository reservationRepository;
-    private final UserRepository userRepository;
-    private final UserRoleRepository userRoleRepository;
-    private final LabRoomRepository labRoomRepository;
     private final EquipmentRepository equipmentRepository;
+    private final LabRoomRepository labRoomRepository;
+    private final UsageRecordRepository usageRecordRepository;
+    private final EquipmentRepairRepository repairRepository;
+    private final UserRepository userRepository;
     private final ConsumableRepository consumableRepository;
     private final ViolationRecordRepository violationRecordRepository;
-    private final EquipmentRepairRepository equipmentRepairRepository;
     private final StatisticsRepository statisticsRepository;
     private final RoleRepository roleRepository;
+    private final UserRoleRepository userRoleRepository;
+    private final EquipmentRepairRepository equipmentRepairRepository;
+    
+    // 构造函数注入
+    public StatisticsServiceImpl(ReservationRepository reservationRepository,
+                                 EquipmentRepository equipmentRepository,
+                                 LabRoomRepository labRoomRepository,
+                                 UsageRecordRepository usageRecordRepository,
+                                 EquipmentRepairRepository repairRepository,
+                                 UserRepository userRepository,
+                                 ConsumableRepository consumableRepository,
+                                 ViolationRecordRepository violationRecordRepository,
+                                 StatisticsRepository statisticsRepository,
+                                 RoleRepository roleRepository,
+                                 UserRoleRepository userRoleRepository,
+                                 EquipmentRepairRepository equipmentRepairRepository) {
+        this.reservationRepository = reservationRepository;
+        this.equipmentRepository = equipmentRepository;
+        this.labRoomRepository = labRoomRepository;
+        this.usageRecordRepository = usageRecordRepository;
+        this.repairRepository = repairRepository;
+        this.userRepository = userRepository;
+        this.consumableRepository = consumableRepository;
+        this.violationRecordRepository = violationRecordRepository;
+        this.statisticsRepository = statisticsRepository;
+        this.roleRepository = roleRepository;
+        this.userRoleRepository = userRoleRepository;
+        this.equipmentRepairRepository = equipmentRepairRepository;
+    }
     
     @Override
     public StatisticsDTO getStatistics(LocalDate startDate, LocalDate endDate) {
         LocalDateTime startTime = startDate.atStartOfDay();
         LocalDateTime endTime = endDate.atTime(LocalTime.MAX);
+        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime startOfDay = now.toLocalDate().atStartOfDay();
+        LocalDateTime startOfWeek = now.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)).toLocalDate().atStartOfDay();
+        LocalDateTime startOfMonth = now.withDayOfMonth(1).toLocalDate().atStartOfDay();
         
         // 基础统计
         long totalReservations = reservationRepository.countByCreateTimeBetween(startTime, endTime);
@@ -52,6 +91,16 @@ public class StatisticsServiceImpl implements StatisticsService {
         long rejectedReservations = reservationRepository.countByStatus("REJECTED");
         long completedReservations = reservationRepository.countByStatus("COMPLETED");
         long cancelledReservations = reservationRepository.countByStatus("CANCELLED");
+        
+        // 时间段统计
+        long todayReservations = reservationRepository.countByCreateTimeAfter(startOfDay);
+        long weekReservations = reservationRepository.countByCreateTimeAfter(startOfWeek);
+        long monthReservations = reservationRepository.countByCreateTimeAfter(startOfMonth);
+        
+        // 资源类型统计
+        long venueReservations = reservationRepository.countByResourceTypeAndCreateTimeBetween("VENUE", startTime, endTime);
+        long equipmentReservations = reservationRepository.countByResourceTypeAndCreateTimeBetween("EQUIPMENT", startTime, endTime);
+        long consumableReservations = reservationRepository.countByResourceTypeAndCreateTimeBetween("CONSUMABLE", startTime, endTime);
         
         // 用户统计
         long totalUsers = userRepository.count();
@@ -70,6 +119,9 @@ public class StatisticsServiceImpl implements StatisticsService {
         long violationRecords = violationRecordRepository.count();
         long pendingRepairs = equipmentRepairRepository.countByStatus("PENDING");
         
+        // 预约趋势数据
+        List<Map<String, Object>> reservationTrend = statisticsRepository.getReservationTrend(startTime, endTime);
+        
         return StatisticsDTO.builder()
                 .totalReservations(totalReservations)
                 .pendingReservations(pendingReservations)
@@ -77,6 +129,12 @@ public class StatisticsServiceImpl implements StatisticsService {
                 .rejectedReservations(rejectedReservations)
                 .completedReservations(completedReservations)
                 .cancelledReservations(cancelledReservations)
+                .todayReservations(todayReservations)
+                .weekReservations(weekReservations)
+                .monthReservations(monthReservations)
+                .venueReservations(venueReservations)
+                .equipmentReservations(equipmentReservations)
+                .consumableReservations(consumableReservations)
                 .totalUsers(totalUsers)
                 .studentUsers(studentUsers)
                 .teacherUsers(teacherUsers)
@@ -88,6 +146,7 @@ public class StatisticsServiceImpl implements StatisticsService {
                 .warningConsumables(warningConsumables)
                 .violationRecords(violationRecords)
                 .pendingRepairs(pendingRepairs)
+                .reservationTrend(reservationTrend)
                 .build();
     }
     
@@ -166,22 +225,291 @@ public class StatisticsServiceImpl implements StatisticsService {
     
     @Override
     public PageResult<StatisticsDTO.UsageRate> getResourceUsageRate(String resourceType, Integer page, Integer size) {
-        // 简化实现，返回空分页结果
-        return new PageResult<>(new ArrayList<>(), 0L, page, size);
+        // 获取所有资源使用率数据
+        List<StatisticsDTO.UsageRate> allRates = new ArrayList<>();
+        
+        // 实验室场地使用率
+        if (resourceType == null || "LAB_ROOM".equals(resourceType)) {
+            List<Map<String, Object>> labRoomData = statisticsRepository.getLabRoomUsageData(
+                LocalDateTime.now().minusMonths(1), LocalDateTime.now());
+            for (Map<String, Object> data : labRoomData) {
+                allRates.add(StatisticsDTO.UsageRate.builder()
+                    .resourceId((Long) data.get("resourceId"))
+                    .resourceName((String) data.get("resourceName"))
+                    .resourceType("LAB_ROOM")
+                    .totalReservations((Long) data.get("totalReservations"))
+                    .completedReservations((Long) data.get("completedReservations"))
+                    .usageRate((Double) data.get("usageRate"))
+                    .build());
+            }
+        }
+        
+        // 设备使用率
+        if (resourceType == null || "EQUIPMENT".equals(resourceType)) {
+            List<Map<String, Object>> equipmentData = statisticsRepository.getEquipmentUsageData(
+                LocalDateTime.now().minusMonths(1), LocalDateTime.now());
+            for (Map<String, Object> data : equipmentData) {
+                allRates.add(StatisticsDTO.UsageRate.builder()
+                    .resourceId((Long) data.get("resourceId"))
+                    .resourceName((String) data.get("resourceName"))
+                    .resourceType("EQUIPMENT")
+                    .totalReservations((Long) data.get("totalReservations"))
+                    .completedReservations((Long) data.get("completedReservations"))
+                    .usageRate((Double) data.get("usageRate"))
+                    .build());
+            }
+        }
+        
+        // 分页
+        int total = allRates.size();
+        int fromIndex = (page - 1) * size;
+        int toIndex = Math.min(fromIndex + size, total);
+        
+        List<StatisticsDTO.UsageRate> pageData = fromIndex < total ? 
+            allRates.subList(fromIndex, toIndex) : new ArrayList<>();
+        
+        return new PageResult<>(pageData, (long) total, page, size);
     }
     
     @Override
     public void exportStatistics(LocalDate startDate, LocalDate endDate, HttpServletResponse response) {
-        // 导出统计报表实现
         try {
+            // 获取统计数据
             StatisticsDTO statistics = getStatistics(startDate, endDate);
+            
+            // 创建工作簿
+            XSSFWorkbook workbook = new XSSFWorkbook();
+            XSSFSheet sheet = workbook.createSheet("统计数据");
+            
+            // 创建标题样式
+            XSSFFont titleFont = workbook.createFont();
+            titleFont.setBold(true);
+            titleFont.setFontHeightInPoints((short) 14);
+            XSSFCellStyle titleStyle = workbook.createCellStyle();
+            titleStyle.setFont(titleFont);
+            titleStyle.setAlignment(HorizontalAlignment.CENTER);
+            titleStyle.setVerticalAlignment(VerticalAlignment.CENTER);
+            
+            // 创建表头样式
+            XSSFFont headerFont = workbook.createFont();
+            headerFont.setBold(true);
+            headerFont.setFontHeightInPoints((short) 11);
+            XSSFCellStyle headerStyle = workbook.createCellStyle();
+            headerStyle.setFont(headerFont);
+            headerStyle.setFillForegroundColor(IndexedColors.GREY_25_PERCENT.getIndex());
+            headerStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
+            headerStyle.setBorderBottom(BorderStyle.THIN);
+            headerStyle.setBorderTop(BorderStyle.THIN);
+            headerStyle.setBorderLeft(BorderStyle.THIN);
+            headerStyle.setBorderRight(BorderStyle.THIN);
+            headerStyle.setAlignment(HorizontalAlignment.CENTER);
+            headerStyle.setVerticalAlignment(VerticalAlignment.CENTER);
+            
+            // 创建单元格样式
+            XSSFCellStyle cellStyle = workbook.createCellStyle();
+            cellStyle.setBorderBottom(BorderStyle.THIN);
+            cellStyle.setBorderTop(BorderStyle.THIN);
+            cellStyle.setBorderLeft(BorderStyle.THIN);
+            cellStyle.setBorderRight(BorderStyle.THIN);
+            cellStyle.setVerticalAlignment(VerticalAlignment.CENTER);
+            
+            // 创建标题行
+            Row titleRow = sheet.createRow(0);
+            Cell titleCell = titleRow.createCell(0);
+            titleCell.setCellValue("实验室资源管理系统 - 统计报表");
+            titleCell.setCellStyle(titleStyle);
+            sheet.addMergedRegion(new CellRangeAddress(0, 0, 0, 3));
+            
+            // 创建时间范围行
+            Row dateRow = sheet.createRow(1);
+            Cell dateCell = dateRow.createCell(0);
+            dateCell.setCellValue("统计时间：" + startDate + " 至 " + endDate);
+            dateCell.setCellStyle(cellStyle);
+            sheet.addMergedRegion(new CellRangeAddress(1, 1, 0, 3));
+            
+            // 设置列宽
+            sheet.setColumnWidth(0, 30 * 256);
+            sheet.setColumnWidth(1, 20 * 256);
+            sheet.setColumnWidth(2, 20 * 256);
+            sheet.setColumnWidth(3, 20 * 256);
+            
+            // 填充基础统计数据
+            int rowNum = 3;
+            Row baseHeaderRow = sheet.createRow(rowNum++);
+            String[] baseHeaders = {"类别", "数值", "类别", "数值"};
+            for (int i = 0; i < baseHeaders.length; i++) {
+                Cell cell = baseHeaderRow.createCell(i);
+                cell.setCellValue(baseHeaders[i]);
+                cell.setCellStyle(headerStyle);
+            }
+            
+            // 填充预约统计数据
+            addRow(sheet, rowNum++, "总预约数", String.valueOf(statistics.getTotalReservations()), 
+                   "待审核预约数", String.valueOf(statistics.getPendingReservations()), cellStyle);
+            addRow(sheet, rowNum++, "已通过预约数", String.valueOf(statistics.getApprovedReservations()), 
+                   "已拒绝预约数", String.valueOf(statistics.getRejectedReservations()), cellStyle);
+            addRow(sheet, rowNum++, "已完成预约数", String.valueOf(statistics.getCompletedReservations()), 
+                   "已取消预约数", String.valueOf(statistics.getCancelledReservations()), cellStyle);
+            addRow(sheet, rowNum++, "今日预约数", String.valueOf(statistics.getTodayReservations()), 
+                   "本周预约数", String.valueOf(statistics.getWeekReservations()), cellStyle);
+            addRow(sheet, rowNum++, "本月预约数", String.valueOf(statistics.getMonthReservations()), cellStyle);
+            
+            // 空一行
+            rowNum++;
+            
+            // 用户统计数据
+            Row userHeaderRow = sheet.createRow(rowNum++);
+            String[] userHeaders = {"用户类型", "数量"};
+            for (int i = 0; i < userHeaders.length; i++) {
+                Cell cell = userHeaderRow.createCell(i);
+                cell.setCellValue(userHeaders[i]);
+                cell.setCellStyle(headerStyle);
+            }
+            addRow(sheet, rowNum++, "总用户数", String.valueOf(statistics.getTotalUsers()), cellStyle);
+            addRow(sheet, rowNum++, "学生用户数", String.valueOf(statistics.getStudentUsers()), cellStyle);
+            addRow(sheet, rowNum++, "教师用户数", String.valueOf(statistics.getTeacherUsers()), cellStyle);
+            
+            // 空一行
+            rowNum++;
+            
+            // 资源统计数据
+            Row resourceHeaderRow = sheet.createRow(rowNum++);
+            String[] resourceHeaders = {"资源类型", "总数", "可用数"};
+            for (int i = 0; i < resourceHeaders.length; i++) {
+                Cell cell = resourceHeaderRow.createCell(i);
+                cell.setCellValue(resourceHeaders[i]);
+                cell.setCellStyle(headerStyle);
+            }
+            addRow(sheet, rowNum++, "实验室场地", String.valueOf(statistics.getTotalVenues()), 
+                   String.valueOf(statistics.getAvailableVenues()), cellStyle);
+            addRow(sheet, rowNum++, "设备", String.valueOf(statistics.getTotalEquipment()), 
+                   String.valueOf(statistics.getAvailableEquipment()), cellStyle);
+            addRow(sheet, rowNum++, "耗材", String.valueOf(statistics.getTotalConsumables()), 
+                   String.valueOf(statistics.getWarningConsumables()) + " (预警)", cellStyle);
+            
+            // 空一行
+            rowNum++;
+            
+            // 其他统计
+            Row otherHeaderRow = sheet.createRow(rowNum++);
+            String[] otherHeaders = {"项目", "数量"};
+            for (int i = 0; i < otherHeaders.length; i++) {
+                Cell cell = otherHeaderRow.createCell(i);
+                cell.setCellValue(otherHeaders[i]);
+                cell.setCellStyle(headerStyle);
+            }
+            addRow(sheet, rowNum++, "违规记录数", String.valueOf(statistics.getViolationRecords()), cellStyle);
+            addRow(sheet, rowNum++, "待处理报修数", String.valueOf(statistics.getPendingRepairs()), cellStyle);
+            
+            // 自动调整列宽
+            for (int i = 0; i < 4; i++) {
+                sheet.autoSizeColumn(i);
+            }
+            
+            // 输出 Excel 文件
             response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
-            response.setHeader("Content-Disposition", "attachment; filename=statistics.xlsx");
-            // 实际导出逻辑需要使用 Apache POI 等库
-            log.info("导出统计数据: {} - {}", startDate, endDate);
+            response.setCharacterEncoding("utf-8");
+            String fileName = URLEncoder.encode("统计报表_" + startDate + "_" + endDate + ".xlsx", "UTF-8").replaceAll("\\+", "%20");
+            response.setHeader("Content-disposition", "attachment; filename=" + fileName);
+            
+            workbook.write(response.getOutputStream());
+            response.getOutputStream().flush();
+            response.getOutputStream().close();
+            workbook.close();
         } catch (Exception e) {
-            log.error("导出统计数据失败", e);
+            throw new RuntimeException("导出统计报表失败", e);
         }
+    }
+    
+    /**
+     * 辅助方法：添加一行数据
+     */
+    private void addRow(Sheet sheet, int rowNum, String... values) {
+        Row row = sheet.createRow(rowNum);
+        for (int i = 0; i < values.length; i++) {
+            Cell cell = row.createCell(i);
+            cell.setCellValue(values[i]);
+        }
+    }
+    
+    /**
+     * 辅助方法：添加一行数据（带样式，2 列）
+     */
+    private void addRow(Sheet sheet, int rowNum, String col1, String col2, XSSFCellStyle cellStyle) {
+        Row row = sheet.createRow(rowNum);
+        Cell cell1 = row.createCell(0);
+        cell1.setCellValue(col1);
+        cell1.setCellStyle(cellStyle);
+        
+        Cell cell2 = row.createCell(1);
+        cell2.setCellValue(col2);
+        cell2.setCellStyle(cellStyle);
+    }
+    
+    /**
+     * 辅助方法：添加一行数据（带样式，3 列）
+     */
+    private void addRow(Sheet sheet, int rowNum, String col1, String col2, String col3, XSSFCellStyle cellStyle) {
+        Row row = sheet.createRow(rowNum);
+        Cell cell1 = row.createCell(0);
+        cell1.setCellValue(col1);
+        cell1.setCellStyle(cellStyle);
+        
+        Cell cell2 = row.createCell(1);
+        cell2.setCellValue(col2);
+        cell2.setCellStyle(cellStyle);
+        
+        Cell cell3 = row.createCell(2);
+        cell3.setCellValue(col3);
+        cell3.setCellStyle(cellStyle);
+    }
+    
+    /**
+     * 辅助方法：添加一行数据（带样式，4 列）
+     */
+    private void addRow(Sheet sheet, int rowNum, String col1, String col2, String col3, String col4, XSSFCellStyle cellStyle) {
+        Row row = sheet.createRow(rowNum);
+        Cell cell1 = row.createCell(0);
+        cell1.setCellValue(col1);
+        cell1.setCellStyle(cellStyle);
+        
+        Cell cell2 = row.createCell(1);
+        cell2.setCellValue(col2);
+        cell2.setCellStyle(cellStyle);
+        
+        Cell cell3 = row.createCell(2);
+        cell3.setCellValue(col3);
+        cell3.setCellStyle(cellStyle);
+        
+        Cell cell4 = row.createCell(3);
+        cell4.setCellValue(col4);
+        cell4.setCellStyle(cellStyle);
+    }
+    
+    /**
+     * 辅助方法：添加一行数据（带样式，5 列）
+     */
+    private void addRow(Sheet sheet, int rowNum, String col1, String col2, String col3, String col4, String col5, XSSFCellStyle cellStyle) {
+        Row row = sheet.createRow(rowNum);
+        Cell cell1 = row.createCell(0);
+        cell1.setCellValue(col1);
+        cell1.setCellStyle(cellStyle);
+        
+        Cell cell2 = row.createCell(1);
+        cell2.setCellValue(col2);
+        cell2.setCellStyle(cellStyle);
+        
+        Cell cell3 = row.createCell(2);
+        cell3.setCellValue(col3);
+        cell3.setCellStyle(cellStyle);
+        
+        Cell cell4 = row.createCell(3);
+        cell4.setCellValue(col4);
+        cell4.setCellStyle(cellStyle);
+        
+        Cell cell5 = row.createCell(4);
+        cell5.setCellValue(col5);
+        cell5.setCellStyle(cellStyle);
     }
     
     private long countUsersByRole(String roleName) {
@@ -413,12 +741,35 @@ public class StatisticsServiceImpl implements StatisticsService {
     }
 
     private List<StatisticsDTO.DepartmentSuccessRate> getDepartmentSuccessRates(LocalDateTime startTime, LocalDateTime endTime) {
-        // 简化实现，实际应该从数据库查询各院系的预约数据
         List<StatisticsDTO.DepartmentSuccessRate> rates = new ArrayList<>();
-
-        // TODO: 实现按院系统计的逻辑
-        // 这里需要关联用户表和院系表进行统计
-
+        
+        // 查询所有有预约的院系 ID
+        List<Object[]> deptStats = reservationRepository.countByDeptIdAndSuccessRate(startTime, endTime);
+        
+        for (Object[] stat : deptStats) {
+            Long deptId = (Long) stat[0];
+            Long total = ((Number) stat[1]).longValue();
+            Long success = ((Number) stat[2]).longValue();
+            
+            // 获取院系名称
+            String deptName = "未知院系";
+            try {
+                // 这里可以根据 deptId 查询院系名称，简化处理使用 ID
+                deptName = "院系-" + deptId;
+            } catch (Exception e) {
+                // 忽略异常
+            }
+            
+            double successRate = total > 0 ? (double) success / total * 100 : 0;
+            
+            rates.add(StatisticsDTO.DepartmentSuccessRate.builder()
+                    .department(deptName)
+                    .total(total)
+                    .success(success)
+                    .successRate(Math.round(successRate * 100.0) / 100.0)
+                    .build());
+        }
+        
         return rates;
     }
 
@@ -543,7 +894,7 @@ public class StatisticsServiceImpl implements StatisticsService {
         List<StatisticsDTO.HighDamageEquipment> equipments = new ArrayList<>();
         equipments.add(StatisticsDTO.HighDamageEquipment.builder()
                 .equipmentId(1L)
-                .equipmentName("计算机-01")
+                .equipmentName("计算机 -01")
                 .equipmentCode("COMP-001")
                 .damageCount(5)
                 .status("REPAIRING")

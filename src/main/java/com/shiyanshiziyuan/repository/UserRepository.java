@@ -214,6 +214,18 @@ public interface UserRepository extends JpaRepository<UserDO, Long>, JpaSpecific
     List<UserDO> findByRole(@Param("roleName") String roleName);
 
     /**
+     * 根据多个角色查询用户列表
+     *
+     * @param roleNames 角色名称列表
+     * @return 用户列表
+     */
+    @Query("SELECT DISTINCT u FROM UserDO u " +
+           "JOIN UserRoleDO ur ON u.id = ur.userId " +
+           "JOIN RoleDO r ON ur.roleId = r.id " +
+           "WHERE r.roleName IN :roleNames AND u.delFlag = '0' AND u.status = '1'")
+    List<UserDO> findByRoleIn(@Param("roleNames") List<String> roleNames);
+
+    /**
      * 根据状态统计用户数量
      * 
      * @param status 状态

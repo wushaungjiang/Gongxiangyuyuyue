@@ -134,6 +134,10 @@
             <el-icon><Tools /></el-icon>
             <span>设备报修</span>
           </el-menu-item>
+          <el-menu-item index="/admin/repair-record">
+            <el-icon><Document /></el-icon>
+            <span>维修记录</span>
+          </el-menu-item>
           <el-menu-item index="/admin/statistics">
             <el-icon><DataAnalysis /></el-icon>
             <span>数据统计</span>

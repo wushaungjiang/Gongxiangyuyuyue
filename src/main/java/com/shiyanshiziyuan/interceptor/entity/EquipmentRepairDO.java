@@ -97,7 +97,67 @@ public class EquipmentRepairDO extends BaseEntity {
     private String handleResult;
 
     /**
-     * 删除标志（0未删除 1已删除）
+     * 审核人 ID
+     */
+    @Column(name = "auditor_id")
+    private Long auditorId;
+
+    /**
+     * 审核人姓名
+     */
+    @Column(name = "auditor_name", length = 50)
+    private String auditorName;
+
+    /**
+     * 审核时间
+     */
+    @Column(name = "audit_time")
+    private LocalDateTime auditTime;
+
+    /**
+     * 审核意见
+     */
+    @Column(name = "audit_remark", length = 500)
+    private String auditRemark;
+
+    /**
+     * 维修人员 ID
+     */
+    @Column(name = "maintainer_id")
+    private Long maintainerId;
+
+    /**
+     * 维修人员姓名
+     */
+    @Column(name = "maintainer_name", length = 50)
+    private String maintainerName;
+
+    /**
+     * 维修内容
+     */
+    @Column(name = "repair_content", columnDefinition = "TEXT")
+    private String repairContent;
+
+    /**
+     * 使用的耗材
+     */
+    @Column(name = "consumables_used", length = 500)
+    private String consumablesUsed;
+
+    /**
+     * 维修开始时间
+     */
+    @Column(name = "repair_start_time")
+    private LocalDateTime repairStartTime;
+
+    /**
+     * 维修完成时间
+     */
+    @Column(name = "repair_end_time")
+    private LocalDateTime repairEndTime;
+
+    /**
+     * 删除标志（0 未删除 1 已删除）
      */
     @Column(name = "del_flag", length = 1)
     private String delFlag;

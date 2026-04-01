@@ -1,0 +1,1 @@
+import{C as r}from"./index-CpfoLasW.js";function t(p){return r({url:"/api/approvals/pending",method:"get",params:p})}function o(p){return r({url:"/api/approvals",method:"post",data:p})}function e(p){return r({url:"/api/approvals/batch",method:"post",data:p})}export{o as a,e as b,t as g};

@@ -68,4 +68,14 @@ public interface EquipmentMaintenanceService {
      * 获取维护人的维护任务
      */
     List<EquipmentMaintenanceDO> getMaintenanceByMaintainer(Long maintainerId);
+
+    /**
+     * 记录维护详情（维修内容、更换耗材等）
+     */
+    EquipmentMaintenanceDO recordMaintenanceDetail(Long id, EquipmentMaintenanceDTO dto);
+
+    /**
+     * 执行维护记录（临时维护需求）
+     */
+    EquipmentMaintenanceDO executeMaintenance(EquipmentMaintenanceDTO dto);
 }

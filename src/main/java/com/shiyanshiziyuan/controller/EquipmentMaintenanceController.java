@@ -110,4 +110,22 @@ public class EquipmentMaintenanceController {
     public Result<List<EquipmentMaintenanceDO>> getMaintenanceByMaintainer(@PathVariable Long maintainerId) {
         return Result.success(equipmentMaintenanceService.getMaintenanceByMaintainer(maintainerId));
     }
+
+    /**
+     * 记录维护详情（维修内容、更换耗材等）
+     */
+    @PutMapping("/record-detail/{id}")
+    public Result<EquipmentMaintenanceDO> recordMaintenanceDetail(
+            @PathVariable Long id,
+            @RequestBody EquipmentMaintenanceDTO dto) {
+        return Result.success(equipmentMaintenanceService.recordMaintenanceDetail(id, dto));
+    }
+
+    /**
+     * 执行维护记录（临时维护需求）
+     */
+    @PostMapping("/execute")
+    public Result<EquipmentMaintenanceDO> executeMaintenance(@RequestBody EquipmentMaintenanceDTO dto) {
+        return Result.success(equipmentMaintenanceService.executeMaintenance(dto));
+    }
 }

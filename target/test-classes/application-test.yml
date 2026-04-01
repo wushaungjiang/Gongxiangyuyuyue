@@ -1,0 +1,33 @@
+spring:
+  datasource:
+    url: jdbc:mysql://localhost:3306/lab_resource_test?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+    username: null
+    password: null
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.MySQL8Dialect
+        
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      database: 1
+      
+  cache:
+    type: redis
+    
+jwt:
+  secret: test-secret-key-for-unit-testing
+  expiration: 86400000
+
+logging:
+  level:
+    com.shiyanshiziyuan: DEBUG
+    org.springframework.web: DEBUG
